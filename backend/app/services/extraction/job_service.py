@@ -136,14 +136,24 @@ class ExtractionJobService:
             extraction = client.extract_events(article)
             raw_output = extraction.model_dump(mode="json")
             raw_response = client.raw_response_for_staging(extraction)
-            validation = self.validator.validate_raw(raw_output)
+            validation = self.validator.validate_raw(
+                raw_output,
+                article_text=f"{article.title or ''}\n{article.body}",
+                published_at=article.published_at,
+            )
+            if validation.result is not None:
+                raw_output = validation.result.model_dump(mode="json")
             confidence = max((event.confidence for event in extraction.events), default=0.0)
             staging = ExtractedEventStaging(
                 article_id=article.id,
                 raw_output=raw_output,
                 raw_response=raw_response,
                 validation_status=validation.status,
-                validation_errors={"errors": validation.errors} if validation.errors else None,
+                validation_errors=(
+                    {"errors": validation.errors, "warnings": validation.warnings}
+                    if validation.errors or validation.warnings
+                    else None
+                ),
                 confidence=confidence,
                 model_name=client.model_name,
             )

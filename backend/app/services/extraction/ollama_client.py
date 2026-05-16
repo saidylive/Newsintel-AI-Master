@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.models import Article
 from app.schemas.extraction import ArticleEventExtractionResult
+from app.services.bengali.text_utils import contains_bengali
 from app.services.extraction.client import LLMExtractionClient, LLMExtractionError
 
 logger = logging.getLogger(__name__)
@@ -30,6 +31,25 @@ Rules:
 - Every extracted event must include evidence_sentences from the article text.
 - Return has_event=false when there is no target event in the article.
 - Output must match the supplied JSON schema exactly.
+"""
+
+BENGALI_SYSTEM_PROMPT = """আপনি একটি strict JSON news event extraction engine।
+
+টার্গেট event_type:
+- road_accident
+- crime
+- fire_disaster
+- unknown
+
+নিয়ম:
+- শুধু প্রতিবেদনে স্পষ্টভাবে লেখা তথ্য extract করুন।
+- অনুমান করবেন না।
+- সংখ্যা অনুমান করবেন না। কোনো count স্পষ্টভাবে না থাকলে null দিন।
+- অজানা scalar value এর জন্য null ব্যবহার করুন।
+- entity বা evidence না থাকলে empty list ব্যবহার করুন।
+- প্রতিটি event এর evidence_sentences প্রতিবেদনের মূল বাংলা বাক্য থেকে দিন।
+- কোনো target event না থাকলে has_event=false দিন।
+- JSON schema-এর key ইংরেজিতেই রাখুন এবং schema ঠিকভাবে অনুসরণ করুন।
 """
 
 
@@ -58,7 +78,7 @@ class OllamaExtractionClient(LLMExtractionClient):
             response = self.client.chat(
                 model=self.model_name,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": self._system_prompt(article_payload)},
                     {"role": "user", "content": self._user_prompt(article_payload)},
                 ],
                 format=schema,
@@ -98,6 +118,7 @@ class OllamaExtractionClient(LLMExtractionClient):
                 "published_at": article.get("published_at"),
                 "title": article.get("title"),
                 "body": article.get("body"),
+                "language": article.get("language"),
             }
 
         return {
@@ -105,10 +126,20 @@ class OllamaExtractionClient(LLMExtractionClient):
             "published_at": _serialize_datetime(article.published_at),
             "title": article.title,
             "body": article.body,
+            "language": article.language,
         }
 
     @staticmethod
     def _user_prompt(article: dict[str, Any]) -> str:
+        if _is_bengali_article(article):
+            return (
+                f"published_at: {article.get('published_at') or ''}\n"
+                f"title: {article.get('title') or ''}\n"
+                f"body:\n{article.get('body') or ''}\n\n"
+                "একটি ArticleEventExtractionResult JSON object return করুন। "
+                f"article_id হিসেবে {article.get('id') or ''} ব্যবহার করুন। "
+                "evidence_sentences অবশ্যই মূল বাংলা বাক্য হবে।"
+            )
         return (
             f"Published at: {article.get('published_at') or ''}\n"
             f"Title: {article.get('title') or ''}\n"
@@ -116,6 +147,10 @@ class OllamaExtractionClient(LLMExtractionClient):
             "Return one ArticleEventExtractionResult JSON object. "
             f"Use article_id: {article.get('id') or ''}."
         )
+
+    @staticmethod
+    def _system_prompt(article: dict[str, Any]) -> str:
+        return BENGALI_SYSTEM_PROMPT if _is_bengali_article(article) else SYSTEM_PROMPT
 
     @staticmethod
     def _response_to_dict(response: Any) -> dict:
@@ -137,3 +172,9 @@ class OllamaExtractionClient(LLMExtractionClient):
 
 def _serialize_datetime(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _is_bengali_article(article: dict[str, Any]) -> bool:
+    if str(article.get("language") or "").lower() == "bn":
+        return True
+    return contains_bengali(f"{article.get('title') or ''}\n{article.get('body') or ''}")
