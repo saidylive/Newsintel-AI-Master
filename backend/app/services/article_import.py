@@ -19,7 +19,19 @@ class ArticleImportResult:
 
 
 class ArticleImportService:
-    optional_columns = {"title", "source", "url", "published_at", "language", "external_id"}
+    optional_columns = {
+        "title",
+        "source",
+        "source_type",
+        "url",
+        "published_at",
+        "language",
+        "external_id",
+        "section",
+        "author",
+        "published_text",
+        "word_count",
+    }
 
     def __init__(self, db: Session):
         self.db = db
@@ -73,11 +85,16 @@ class ArticleImportService:
         return Article(
             external_id=self._clean(row.get("external_id")),
             source=source,
+            source_type=self._clean(row.get("source_type")) or "csv",
             title=title,
             body=body,
             url=self._clean(row.get("url")),
-            language=self._clean(row.get("language")),
+            section=self._clean(row.get("section")),
+            author=self._clean(row.get("author")),
+            language=self._clean(row.get("language")) or "bn",
             published_at=self._parse_datetime(row.get("published_at")),
+            published_text=self._clean(row.get("published_text")),
+            word_count=self._parse_int(row.get("word_count")),
             content_hash=self.compute_content_hash(title=title, body=body, source=source),
         )
 
@@ -101,3 +118,12 @@ class ArticleImportService:
         if cleaned.endswith("Z"):
             cleaned = cleaned.replace("Z", "+00:00")
         return datetime.fromisoformat(cleaned)
+
+    @staticmethod
+    def _parse_int(value: str | None) -> int | None:
+        if value is None or value == "":
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None

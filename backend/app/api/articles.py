@@ -9,10 +9,28 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models import Article
-from app.schemas.articles import ArticleImportSummary, ArticleRead
+from app.schemas.articles import (
+    ArticleImportRequest,
+    ArticleImportSummary,
+    ArticleRead,
+    UnifiedArticleImportSummary,
+)
 from app.services.article_import import ArticleImportService
+from app.services.importers.article_import_service import import_articles
 
 router = APIRouter(prefix="/articles", tags=["articles"])
+
+
+@router.post("/import", response_model=UnifiedArticleImportSummary)
+def import_article_file(
+    request: ArticleImportRequest,
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    try:
+        result = import_articles(request.file_path, request.file_type, db)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return result.__dict__
 
 
 @router.post("/import-csv", response_model=ArticleImportSummary)

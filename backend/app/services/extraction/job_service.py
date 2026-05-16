@@ -106,7 +106,12 @@ class ExtractionJobService:
             job.finished_at = datetime.now(UTC)
             return job
 
-        prefilter_result = self.prefilter.classify(article.title, article.body)
+        prefilter_result = self.prefilter.classify(
+            article.title,
+            article.body,
+            section=article.section,
+            tags=article.tags,
+        )
         logger.info(
             "Keyword prefilter completed",
             extra={

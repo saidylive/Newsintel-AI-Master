@@ -102,6 +102,11 @@ Bengali-first extraction notebooks:
 7. `07_batch_bengali_extraction_experiment.ipynb`: run Bengali batch extraction and save `bengali_ollama_results.jsonl`.
 8. `08_bengali_extraction_quality_review.ipynb`: flatten and review Bengali extraction outputs.
 
+JSONL import notebooks:
+
+1. `01_load_bengali_jsonl_articles.ipynb`: load Bengali JSONL rows, inspect article metadata, normalize fields, and save `sample_20_bengali_articles.jsonl`.
+2. `02_compare_csv_jsonl_import.ipynb`: compare CSV and JSONL samples after normalizing to common article columns.
+
 ## Experimentation Only
 
 Notebook code is intentionally simple and readable. It is not production worker code.

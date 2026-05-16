@@ -60,6 +60,9 @@ def test_ollama_uses_bengali_prompt_when_language_is_bn() -> None:
     article = Article(
         id=1,
         language="bn",
+        source="Prothom Alo",
+        section="জেলা",
+        tags=["ঢাকা", "সড়ক দুর্ঘটনা"],
         title="সড়ক দুর্ঘটনা",
         body="ঢাকায় সড়ক দুর্ঘটনায় ৩ জন নিহত।",
         content_hash="x",
@@ -69,7 +72,12 @@ def test_ollama_uses_bengali_prompt_when_language_is_bn() -> None:
 
     assert result.has_event is True
     assert fake.calls[0]["messages"][0]["content"] == BENGALI_SYSTEM_PROMPT
-    assert "evidence_sentences অবশ্যই মূল বাংলা বাক্য হবে" in fake.calls[0]["messages"][1]["content"]
+    user_prompt = fake.calls[0]["messages"][1]["content"]
+    assert "source: Prothom Alo" in user_prompt
+    assert "section: জেলা" in user_prompt
+    assert "tags: ঢাকা, সড়ক দুর্ঘটনা" in user_prompt
+    assert "section ও tags শুধু hint হিসেবে ব্যবহার করুন" in user_prompt
+    assert "evidence_sentences অবশ্যই মূল বাংলা বাক্য হবে" in user_prompt
 
 
 def test_ollama_uses_bengali_prompt_when_text_contains_bengali() -> None:

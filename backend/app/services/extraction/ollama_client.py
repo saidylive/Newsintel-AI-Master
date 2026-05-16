@@ -116,6 +116,10 @@ class OllamaExtractionClient(LLMExtractionClient):
             return {
                 "id": article.get("id") or article.get("article_id"),
                 "published_at": article.get("published_at"),
+                "published_text": article.get("published_text"),
+                "source": article.get("source"),
+                "section": article.get("section"),
+                "tags": article.get("tags"),
                 "title": article.get("title"),
                 "body": article.get("body"),
                 "language": article.get("language"),
@@ -124,6 +128,10 @@ class OllamaExtractionClient(LLMExtractionClient):
         return {
             "id": article.id,
             "published_at": _serialize_datetime(article.published_at),
+            "published_text": article.published_text,
+            "source": article.source,
+            "section": article.section,
+            "tags": article.tags,
             "title": article.title,
             "body": article.body,
             "language": article.language,
@@ -133,18 +141,28 @@ class OllamaExtractionClient(LLMExtractionClient):
     def _user_prompt(article: dict[str, Any]) -> str:
         if _is_bengali_article(article):
             return (
+                f"source: {article.get('source') or ''}\n"
+                f"section: {article.get('section') or ''}\n"
+                f"tags: {_format_tags(article.get('tags'))}\n"
                 f"published_at: {article.get('published_at') or ''}\n"
+                f"published_text: {article.get('published_text') or ''}\n"
                 f"title: {article.get('title') or ''}\n"
                 f"body:\n{article.get('body') or ''}\n\n"
                 "একটি ArticleEventExtractionResult JSON object return করুন। "
                 f"article_id হিসেবে {article.get('id') or ''} ব্যবহার করুন। "
+                "section ও tags শুধু hint হিসেবে ব্যবহার করুন; title/body-তে target event স্পষ্ট না থাকলে event তৈরি করবেন না। "
                 "evidence_sentences অবশ্যই মূল বাংলা বাক্য হবে।"
             )
         return (
+            f"Source: {article.get('source') or ''}\n"
+            f"Section: {article.get('section') or ''}\n"
+            f"Tags: {_format_tags(article.get('tags'))}\n"
             f"Published at: {article.get('published_at') or ''}\n"
+            f"Published text: {article.get('published_text') or ''}\n"
             f"Title: {article.get('title') or ''}\n"
             f"Body:\n{article.get('body') or ''}\n\n"
             "Return one ArticleEventExtractionResult JSON object. "
+            "Use source, section, and tags only as hints; do not create an event unless title/body clearly describe a target event. "
             f"Use article_id: {article.get('id') or ''}."
         )
 
@@ -178,3 +196,9 @@ def _is_bengali_article(article: dict[str, Any]) -> bool:
     if str(article.get("language") or "").lower() == "bn":
         return True
     return contains_bengali(f"{article.get('title') or ''}\n{article.get('body') or ''}")
+
+
+def _format_tags(tags: Any) -> str:
+    if isinstance(tags, list):
+        return ", ".join(str(tag) for tag in tags)
+    return str(tags or "")

@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Text, func
+from sqlalchemy import DateTime, Integer, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.types import BigIntPrimaryKey
+from app.models.types import BigIntPrimaryKey, JSONBType
 
 
 class Article(Base):
@@ -13,14 +13,24 @@ class Article(Base):
     id: Mapped[int] = mapped_column(BigIntPrimaryKey, primary_key=True, autoincrement=True)
     external_id: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str | None] = mapped_column(Text)
+    source_type: Mapped[str | None] = mapped_column(Text, default="csv", server_default="csv")
     title: Mapped[str | None] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     url: Mapped[str | None] = mapped_column(Text)
-    language: Mapped[str | None] = mapped_column(Text)
+    section: Mapped[str | None] = mapped_column(Text)
+    author: Mapped[str | None] = mapped_column(Text)
+    tags: Mapped[list[str] | None] = mapped_column(JSONBType)
+    language: Mapped[str | None] = mapped_column(Text, default="bn", server_default="bn")
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_text: Mapped[str | None] = mapped_column(Text)
+    word_count: Mapped[int | None] = mapped_column(Integer)
     content_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False, index=True)
+    raw_payload: Mapped[dict | None] = mapped_column(JSONBType)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
     jobs = relationship("EventExtractionJob", back_populates="article")

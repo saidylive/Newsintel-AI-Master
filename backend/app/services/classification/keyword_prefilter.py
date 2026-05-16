@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from app.services.bengali.text_utils import clean_bengali_text
+
 
 @dataclass(frozen=True)
 class PrefilterResult:
@@ -77,8 +79,15 @@ class KeywordPrefilterService:
         ),
     }
 
-    def classify(self, title: str | None, body: str) -> PrefilterResult:
-        text = f"{title or ''}\n{body}".lower()
+    def classify(
+        self,
+        title: str | None,
+        body: str,
+        section: str | None = None,
+        tags: list[str] | str | None = None,
+    ) -> PrefilterResult:
+        tag_text = " ".join(tags) if isinstance(tags, list) else (tags or "")
+        text = clean_bengali_text(f"{title or ''}\n{section or ''}\n{tag_text}\n{body}").lower()
         scores: dict[str, int] = {}
         for event_type, words in self.keywords.items():
             score = sum(1 for word in words if word.lower() in text)
