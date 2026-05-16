@@ -1,0 +1,28 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "NewsIntel AI"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/newsintel_ai"
+    redis_url: str = "redis://localhost:6379/0"
+    analytics_backend: str = "postgres"
+    llm_provider: str = "fake"
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-4.1-mini"
+    ollama_host: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b-instruct"
+    extraction_max_attempts: int = 3
+    clickhouse_host: str = "localhost"
+    clickhouse_port: int = 8123
+    clickhouse_user: str = "default"
+    clickhouse_password: str = ""
+    clickhouse_database: str = "default"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

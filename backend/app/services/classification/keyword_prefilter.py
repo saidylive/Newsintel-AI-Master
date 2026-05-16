@@ -1,0 +1,76 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PrefilterResult:
+    candidate_event_types: list[str]
+    confidence: float
+    is_relevant: bool
+
+
+class KeywordPrefilterService:
+    keywords: dict[str, tuple[str, ...]] = {
+        "road_accident": (
+            "accident",
+            "crash",
+            "collision",
+            "bus",
+            "truck",
+            "motorcycle",
+            "road",
+            "highway",
+            "সড়ক দুর্ঘটনা",
+            "দুর্ঘটনা",
+            "বাস",
+            "ট্রাক",
+            "মোটরসাইকেল",
+            "মহাসড়ক",
+            "নিহত",
+            "আহত",
+        ),
+        "crime": (
+            "murder",
+            "killed",
+            "arrested",
+            "robbery",
+            "theft",
+            "police",
+            "suspect",
+            "crime",
+            "হত্যা",
+            "গ্রেপ্তার",
+            "ডাকাতি",
+            "চুরি",
+            "পুলিশ",
+            "অপরাধ",
+            "আসামি",
+        ),
+        "fire_disaster": (
+            "fire",
+            "burned",
+            "blaze",
+            "explosion",
+            "factory fire",
+            "আগুন",
+            "অগ্নিকাণ্ড",
+            "দগ্ধ",
+            "বিস্ফোরণ",
+            "পুড়ে",
+        ),
+    }
+
+    def classify(self, title: str | None, body: str) -> PrefilterResult:
+        text = f"{title or ''}\n{body}".lower()
+        scores: dict[str, int] = {}
+        for event_type, words in self.keywords.items():
+            score = sum(1 for word in words if word.lower() in text)
+            if score:
+                scores[event_type] = score
+
+        if not scores:
+            return PrefilterResult([], 0.0, False)
+
+        ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+        top_score = ranked[0][1]
+        confidence = min(0.95, 0.45 + top_score * 0.15)
+        return PrefilterResult([event_type for event_type, _ in ranked], confidence, True)
