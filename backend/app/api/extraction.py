@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models import Article, EventExtractionJob, ExtractedEventStaging
 from app.services.extraction.client import LLMExtractionError
-from app.services.extraction.ollama_client import OllamaExtractionClient
+from app.services.extraction.groq_client import GroqExtractionClient
 from app.services.extraction.job_service import ExtractionJobService
+from app.services.extraction.ollama_client import OllamaExtractionClient
 from app.services.extraction.validation import EventValidationService
 
 router = APIRouter(prefix="/extraction", tags=["extraction"])
@@ -81,6 +82,31 @@ def test_ollama_extract_article(article_id: int, db: Annotated[Session, Depends(
 
     try:
         client = OllamaExtractionClient()
+        extraction = client.extract_events(article)
+    except LLMExtractionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    raw_output = extraction.model_dump(mode="json")
+    validation = EventValidationService().validate_raw(raw_output)
+    return {
+        "article_id": article.id,
+        "provider": client.provider_name,
+        "model_name": client.model_name,
+        "validation_status": validation.status,
+        "validation_errors": validation.errors,
+        "result": raw_output,
+        "raw_response": client.raw_response_for_staging(extraction),
+    }
+
+
+@router.post("/test-groq/{article_id}")
+def test_groq_extract_article(article_id: int, db: Annotated[Session, Depends(get_db)]) -> dict:
+    article = db.get(Article, article_id)
+    if not article:
+        raise HTTPException(status_code=404, detail="Article not found")
+
+    try:
+        client = GroqExtractionClient()
         extraction = client.extract_events(article)
     except LLMExtractionError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc

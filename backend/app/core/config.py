@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     analytics_backend: str = "postgres"
     llm_provider: str = "fake"
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-20b"
     openai_api_key: str | None = None
     openai_model: str = "gpt-4.1-mini"
     ollama_host: str = "http://localhost:11434"

@@ -22,7 +22,7 @@ class JsonlImportSummary:
 
 def iter_jsonl(file_path: str | Path):
     path = Path(file_path)
-    with path.open("r", encoding="utf-8") as file:
+    with path.open("r", encoding="utf-8", errors="replace") as file:
         for line_number, line in enumerate(file, start=1):
             stripped = line.strip()
             if not stripped:

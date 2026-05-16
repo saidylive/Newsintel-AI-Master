@@ -30,6 +30,13 @@ def test_provider_factory_returns_openai(monkeypatch) -> None:
     assert isinstance(factory.create_extraction_client(), DummyClient)
 
 
+def test_provider_factory_returns_groq(monkeypatch) -> None:
+    monkeypatch.setattr(factory, "get_settings", lambda: SimpleNamespace(llm_provider="groq"))
+    monkeypatch.setattr(factory, "GroqExtractionClient", DummyClient)
+
+    assert isinstance(factory.create_extraction_client(), DummyClient)
+
+
 def test_provider_factory_rejects_unknown_provider(monkeypatch) -> None:
     monkeypatch.setattr(factory, "get_settings", lambda: SimpleNamespace(llm_provider="unknown"))
 
