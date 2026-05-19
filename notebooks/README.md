@@ -110,6 +110,7 @@ JSONL import notebooks:
 Model input notebooks:
 
 1. `09_filter_numeric_articles_for_models.ipynb`: load CSV/JSONL articles, clean Bengali text, extract explicit numeric mentions, and save only numeric articles to `data/model_inputs/numeric_articles_for_models.jsonl.gz`, plus a CSV preview.
+2. `10_mvp_bangla_news_classification_architecture.ipynb`: self-contained MVP architecture for `road_accident`, `crop_production`, and `other`, including numeric relevance validation and Ollama prompt building.
 
 ## Experimentation Only
 
