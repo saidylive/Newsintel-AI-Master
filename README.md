@@ -8,6 +8,7 @@ The project is intentionally backend-first. It does not include a frontend, chat
 
 The backend can:
 
+- Preprocess Bangla news before LLM extraction with the standalone `newsintel_nlp` package.
 - Import articles from CSV and JSONL.
 - Normalize Bengali news article metadata.
 - Create extraction jobs for articles.
@@ -207,6 +208,59 @@ The pipeline is optimized for Bengali news first:
 - Bengali Ollama prompt selection when article language is `bn` or Bengali text is detected
 
 See [docs/bengali-extraction.md](docs/bengali-extraction.md).
+
+## Bangla NLP Pre-Extraction Package
+
+The root `newsintel_nlp/` package is a production-oriented preprocessing layer for Bangla articles before Ollama or any other LLM extraction. Its core business rule is strict:
+
+```text
+No explicit numeric value = do not run event extraction.
+```
+
+Main modules:
+
+- `cleaning.py`: `BanglaTextCleaner` removes HTML, URLs, invisible characters, boilerplate, normalizes Unicode and Bangla digits, and returns a `CleanedArticle`.
+- `numbers.py`: `BanglaNumberNormalizer` converts Bangla digits and expressions such as `৫ লাখ টাকা` to `500000 টাকা`, and extracts `NumericMention` objects with context.
+- `classifiers.py`: `TransformerClassifier` and `BanglaNNClassifier` wrap local Hugging Face/PyTorch sequence classifiers for category, numeric relevance, event detection, and event type.
+- `numeric_relevance.py`: combines NN signals and rule-based numeric extraction; extraction only runs when numeric relevance, event detection, and explicit numeric mentions all pass.
+- `event_detection.py`: detects event candidates using NN output plus Bangla trigger words.
+- `deduplication.py`: `SameEventDetector` uses multilingual sentence embeddings for same-event similarity.
+- `pipeline.py`: `BanglaNewsPreExtractionPipeline` produces the Ollama-ready payload.
+- `validation.py`: `NumericEventValidator` removes extracted events that have no numeric values.
+
+Install the NLP dependencies from the repo root:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the precheck example:
+
+```bash
+python examples/run_precheck.py
+```
+
+Train a classifier from JSONL:
+
+```bash
+python scripts/train_classifier.py \
+  --train_file data/train_numeric_relevance.jsonl \
+  --model_name xlm-roberta-base \
+  --output_dir models/numeric_relevance \
+  --labels not_numeric_event,numeric_event \
+  --epochs 3 \
+  --batch_size 8 \
+  --max_length 512
+```
+
+Predict with a trained local classifier:
+
+```bash
+python scripts/predict_classifier.py \
+  --model_path models/numeric_relevance \
+  --labels not_numeric_event,numeric_event \
+  --text "বাসচাপায় ৩ জন নিহত"
+```
 
 ## Analytics
 
