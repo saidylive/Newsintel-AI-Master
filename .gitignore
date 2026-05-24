@@ -12,3 +12,8 @@ notebooks/data/
 !newsintel_staging/geo/data/**
 notebooks/.ipynb_checkpoints/
 .vscode/
+node_modules/
+dist/
+build/
+*.log
+*.bak

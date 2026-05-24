@@ -316,6 +316,36 @@ Analytics endpoints:
 
 Filters include `event_type`, `event_subtype`, `district`, `division`, `start_date`, `end_date`, and `source`.
 
+## Event Dashboard
+
+The `frontend/` directory is a React + Vite dashboard that visualizes staging pipeline output.
+
+### Run
+
+Start the backend first (from `backend/`):
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Then start the frontend (from `frontend/`):
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### Pages
+
+- **Overview** — total events, deaths, injuries, arrests; timeline; events by division and district
+- **Accidents** — 27 incidents; subtype breakdown; deaths over time; deaths by district
+- **Crime** — 33 incidents; subtype breakdown; victims over time; arrests by district
+- **Disasters** — 41 incidents; flood/fire/storm/cyclone breakdown; deaths over time
+
+Data is served from `data/staging/13_promotion_payload.parquet` and `data/staging/11_incidents_number_history.parquet` via the `/staging/events` and `/staging/metrics` API endpoints.
+
 ## Notebooks
 
 The `notebooks/` directory contains experimentation workflows for:
