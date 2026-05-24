@@ -15,14 +15,38 @@ from pydantic import ValidationError
 from newsintel_staging.schemas.article import CanonicalArticle
 from newsintel_staging.schemas.pass1 import Pass1Output
 
-from .base import LLMCall, LLMChatClient, LLMClientError
+from .base import LLMCall, LLMChatClient, LLMClientError, compute_request_hash
 from .cost_tracker import CostTracker
 from .prompts.pass1 import build_pass1_messages
+from .response_cache import ResponseCache
 
 logger = logging.getLogger(__name__)
 
 
 PASS_NAME: str = "pass1"
+
+
+class _CachedChat:
+    """Drop-in stand-in for a ChatResult when serving from cache.
+
+    Exposes the same attributes Pass1Client reads (`content`, `request_hash`,
+    everything else is null/zero so logging shows the call as a cache hit).
+    """
+
+    __slots__ = ("content", "request_hash")
+
+    def __init__(self, *, content: str, request_hash: str) -> None:
+        self.content = content
+        self.request_hash = request_hash
+
+    @property
+    def response_id(self) -> str:
+        return "cached"
+
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    latency_ms: int = 0
 
 
 class Pass1Client:
@@ -47,9 +71,12 @@ class Pass1Client:
         self,
         llm_client: LLMChatClient,
         cost_tracker: CostTracker | None,
+        *,
+        response_cache: ResponseCache | None = None,
     ) -> None:
         self.client = llm_client
         self.tracker = cost_tracker
+        self.cache = response_cache
         # Cache the schema dict so we don't regenerate it per call.
         self._schema = Pass1Output.model_json_schema()
 
@@ -68,15 +95,25 @@ class Pass1Client:
             source=article.source,
         )
 
-        try:
-            chat = self.client.chat_json(
-                messages=messages,
-                json_schema=self._schema,
-                schema_name="Pass1Output",
-            )
-        except LLMClientError as exc:
-            self._log_error(article.article_id, exc=exc)
-            raise
+        # Cache check: identical (model, messages) → reuse prior response.
+        request_hash = compute_request_hash(self.client.model, messages)
+        cached_content = self.cache.get(request_hash) if self.cache is not None else None
+        if cached_content is not None:
+            chat = _CachedChat(content=cached_content, request_hash=request_hash)
+            self._log_cache_hit(article.article_id, request_hash)
+        else:
+            try:
+                chat = self.client.chat_json(
+                    messages=messages,
+                    json_schema=self._schema,
+                    schema_name="Pass1Output",
+                )
+            except LLMClientError as exc:
+                self._log_error(article.article_id, exc=exc)
+                raise
+            # Populate cache with the fresh response.
+            if self.cache is not None:
+                self.cache.put(request_hash, chat.content)
 
         # Parse + validate
         try:
@@ -119,12 +156,36 @@ class Pass1Client:
                 pass_name=PASS_NAME,
                 article_id=article_id,
                 request_hash=chat.request_hash,
-                prompt_tokens=chat.prompt_tokens,
-                completion_tokens=chat.completion_tokens,
-                total_tokens=chat.total_tokens,
-                latency_ms=chat.latency_ms,
-                response_id=chat.response_id,
+                prompt_tokens=getattr(chat, "prompt_tokens", None),
+                completion_tokens=getattr(chat, "completion_tokens", None),
+                total_tokens=getattr(chat, "total_tokens", None),
+                latency_ms=getattr(chat, "latency_ms", None),
+                response_id=getattr(chat, "response_id", None),
                 error=error,
+                response_content=chat.content if error is None else None,
+            )
+        )
+
+    def _log_cache_hit(self, article_id: str, request_hash: str) -> None:
+        """Synthesize a near-empty row marking a cache hit (zero cost, zero latency)."""
+        if self.tracker is None:
+            return
+        self.tracker.log(
+            LLMCall(
+                timestamp=LLMCall.now_iso(),
+                provider=self.client.provider_name,
+                model=self.client.model,
+                pass_name=PASS_NAME,
+                article_id=article_id,
+                request_hash=request_hash,
+                prompt_tokens=0,
+                completion_tokens=0,
+                total_tokens=0,
+                latency_ms=0,
+                est_cost_usd=0.0,
+                response_id="cached",
+                response_content=None,  # the original row already has the content
+                extra={"cache_hit": True},
             )
         )
 

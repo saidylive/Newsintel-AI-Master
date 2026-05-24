@@ -215,6 +215,41 @@ def test_pass1_outputs_to_dataframe_derived_columns() -> None:
 # --------------------------------------------------------------------------- #
 
 
+def test_run_pass1_checkpoint_callback_fires_every_n() -> None:
+    df = _df(10)
+    responses = {f"id-{i}": _ok(f"id-{i}") for i in range(10)}
+    client = _StubPass1Client(responses)
+
+    checkpoints: list[tuple[int, int]] = []
+    def cb(results, failures, attempted):
+        checkpoints.append((attempted, len(results)))
+
+    run_pass1(df, client, checkpoint_every=3, checkpoint_callback=cb)
+
+    # Periodic fires at 3, 6, 9. Then final fire at 10.
+    attempted_seq = [c[0] for c in checkpoints]
+    assert attempted_seq == [3, 6, 9, 10]
+
+
+def test_run_pass1_no_checkpoint_callback_means_no_fires() -> None:
+    df = _df(3)
+    responses = {f"id-{i}": _ok(f"id-{i}") for i in range(3)}
+    client = _StubPass1Client(responses)
+    # No exception, callback never invoked since None.
+    run_pass1(df, client, checkpoint_every=2, checkpoint_callback=None)
+
+
+def test_run_pass1_checkpoint_exception_does_not_stop_loop() -> None:
+    df = _df(3)
+    responses = {f"id-{i}": _ok(f"id-{i}") for i in range(3)}
+    client = _StubPass1Client(responses)
+    def bad_cb(results, failures, attempted):
+        raise RuntimeError("boom")
+    results, failures, report = run_pass1(df, client, checkpoint_every=1, checkpoint_callback=bad_cb)
+    assert len(results) == 3
+    assert report.succeeded == 3
+
+
 def test_write_pass1_parquet_round_trip(tmp_path: Path) -> None:
     outputs = [_ok("id-0"), _none("id-1")]
     df_in = pass1_outputs_to_dataframe(outputs)

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Callable, Iterable
 
 import pandas as pd
 
@@ -58,6 +58,8 @@ def run_pass1(
     limit: int | None = None,
     skip_ids: Iterable[str] | None = None,
     progress: bool = True,
+    checkpoint_every: int = 0,
+    checkpoint_callback: Callable[[list[Pass1Output], list[Pass1Failure], int], None] | None = None,
 ) -> tuple[list[Pass1Output], list[Pass1Failure], Pass1RunReport]:
     """Classify rows of ``articles_df`` with ``client``.
 
@@ -76,6 +78,15 @@ def run_pass1(
         ``skipped``, not ``requested``.
     progress:
         If True, prints a one-line progress update every 25 articles.
+    checkpoint_every:
+        If > 0, call ``checkpoint_callback`` every N *attempted* articles
+        so the driver can flush partial results to disk. Set to 0 (default)
+        to disable mid-run checkpointing.
+    checkpoint_callback:
+        Receives ``(results_so_far, failures_so_far, attempted)``. Called
+        after every ``checkpoint_every`` attempts and once at the very end.
+        Use this to persist partial parquet so a mid-run crash only loses
+        ≤ N classifications.
 
     Returns
     -------
@@ -115,6 +126,19 @@ def run_pass1(
                 "Pass-1 progress: attempted=%d succeeded=%d failed=%d",
                 attempted, len(results), len(failures),
             )
+
+        if checkpoint_every and checkpoint_callback and attempted > 0 and attempted % checkpoint_every == 0:
+            try:
+                checkpoint_callback(results, failures, attempted)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Pass-1 checkpoint_callback raised: %s", exc)
+
+    # Final checkpoint so the caller always gets the last batch persisted.
+    if checkpoint_callback:
+        try:
+            checkpoint_callback(results, failures, attempted)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Pass-1 final checkpoint_callback raised: %s", exc)
 
     report = Pass1RunReport(
         requested=len(articles_df),

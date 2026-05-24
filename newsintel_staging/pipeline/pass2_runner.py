@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 import pandas as pd
 from pydantic import BaseModel
@@ -56,6 +56,8 @@ def run_pass2(
     limit: int | None = None,
     skip_ids: Iterable[str] | None = None,
     progress: bool = True,
+    checkpoint_every: int = 0,
+    checkpoint_callback: Callable[[list[BaseModel], list[Pass2Failure], int], None] | None = None,
 ) -> tuple[list[BaseModel], list[Pass2Failure], Pass2RunReport]:
     """Run Pass-2 extraction for ONE event type over the supplied articles.
 
@@ -104,6 +106,19 @@ def run_pass2(
                 "Pass-2 %s progress: attempted=%d succeeded=%d failed=%d",
                 event_type, attempted, len(results), len(failures),
             )
+
+        if checkpoint_every and checkpoint_callback and attempted > 0 and attempted % checkpoint_every == 0:
+            try:
+                checkpoint_callback(results, failures, attempted)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Pass-2 %s checkpoint_callback raised: %s", event_type, exc)
+
+    # Final checkpoint so the caller always gets the last batch persisted.
+    if checkpoint_callback:
+        try:
+            checkpoint_callback(results, failures, attempted)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Pass-2 %s final checkpoint_callback raised: %s", event_type, exc)
 
     report = Pass2RunReport(
         requested=len(articles_df),

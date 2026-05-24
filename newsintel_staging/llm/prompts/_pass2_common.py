@@ -32,6 +32,24 @@ def truncate_body(body: str, max_chars: int = MAX_BODY_CHARS) -> str:
     return body[:max_chars].rstrip() + " […truncated]"
 
 
+def format_hint_block(hints: dict[str, float] | None) -> str:
+    """Render a regex-extracted hint dict as a compact bullet list for the LLM prompt.
+
+    Returns an empty string when there are no hints, so callers can inline it
+    unconditionally. The phrasing tells the LLM these are CANDIDATES to verify,
+    not authoritative — the article body still wins on conflicts.
+    """
+    if not hints:
+        return ""
+    lines = [
+        "Pre-extracted candidate counts (regex hints — use ONLY if the article supports each):",
+    ]
+    for field, val in sorted(hints.items()):
+        v_str = str(int(val)) if val == int(val) else str(val)
+        lines.append(f"  - {field}: {v_str}")
+    return "\n".join(lines)
+
+
 def render_article(
     *,
     article_id: str,

@@ -274,6 +274,114 @@ def test_extract_schema_violation_logs_and_raises(tracker: CostTracker) -> None:
 # --------------------------------------------------------------------------- #
 
 
+# --------------------------------------------------------------------------- #
+# Stage C-β regex hints integration
+# --------------------------------------------------------------------------- #
+
+
+def test_extract_passes_regex_hints_to_prompt(tracker: CostTracker) -> None:
+    """When the article body has explicit counts, hints should appear in the user prompt."""
+    # Article body has '3 were killed and 7 injured' — regex should find both.
+    article = CanonicalArticle(
+        article_id="kaggle__test1",
+        title="Bus crash",
+        body="3 were killed and 7 injured when a bus overturned on the highway.",
+        url="https://x/1",
+        source="thedailystar",
+        body_hash="0" * 32,
+        word_count=14,
+    )
+    # LLM returns null counts → merge should fill them in.
+    payload = {
+        "article_id": "kaggle__test1",
+        "events": [{
+            "article_id": "kaggle__test1",
+            "event_type": "accident",
+            "accident_subtype": "road",
+            "death_count": None,      # LLM left this null
+            "injury_count": None,     # LLM left this null
+            "missing_count": None,
+            "vehicles_involved": ["bus"],
+            "location_text": None,
+            "event_date_text": None,
+            "summary": "Bus crash on highway.",
+            "evidence_spans": [{"field": "body", "text": "a bus overturned on the highway."}],
+            "confidence": 0.9,
+        }],
+    }
+    sdk = _FakeGroqSdk([json.dumps(payload)])
+    groq = GroqClient(model="llama-3.3-70b-versatile", sdk_client=sdk)
+    client = Pass2Client(groq, tracker)
+
+    result = client.extract(article, "accident")
+
+    # Hint block reached the user prompt.
+    user_content = sdk.chat.completions.calls[0]["messages"][1]["content"]
+    assert "Pre-extracted candidate counts" in user_content
+    assert "death_count: 3" in user_content
+    assert "injury_count: 7" in user_content
+
+    # Merge filled the null fields from regex.
+    assert result.events[0].death_count == 3
+    assert result.events[0].injury_count == 7
+
+
+def test_extract_does_not_overwrite_llm_values_with_regex(tracker: CostTracker) -> None:
+    """When the LLM returns a non-null count, regex must NOT overwrite it."""
+    article = CanonicalArticle(
+        article_id="kaggle__test1",
+        title="Bus crash",
+        body="3 were killed in the crash.",
+        url="https://x/1",
+        source="thedailystar",
+        body_hash="0" * 32,
+        word_count=7,
+    )
+    # LLM says 5 (disagreeing with regex's 3); LLM should win.
+    payload = {
+        "article_id": "kaggle__test1",
+        "events": [{
+            "article_id": "kaggle__test1",
+            "event_type": "accident",
+            "accident_subtype": "road",
+            "death_count": 5,
+            "injury_count": None,
+            "missing_count": None,
+            "vehicles_involved": [],
+            "location_text": None,
+            "event_date_text": None,
+            "summary": "Crash.",
+            "evidence_spans": [{"field": "body", "text": "3 were killed in the crash."}],
+            "confidence": 0.9,
+        }],
+    }
+    sdk = _FakeGroqSdk([json.dumps(payload)])
+    groq = GroqClient(model="llama-3.3-70b-versatile", sdk_client=sdk)
+    client = Pass2Client(groq, tracker)
+    result = client.extract(article, "accident")
+    assert result.events[0].death_count == 5  # LLM's value preserved, NOT regex's 3
+
+
+def test_extract_omits_hint_block_when_no_regex_matches(tracker: CostTracker) -> None:
+    """Article with no countable numbers → no hint block in prompt."""
+    article = CanonicalArticle(
+        article_id="kaggle__test1",
+        title="Discussion of policy",
+        body="A discussion of economic policy with no specific casualty numbers.",
+        url="https://x/1",
+        source="thedailystar",
+        body_hash="0" * 32,
+        word_count=12,
+    )
+    payload = {"article_id": "kaggle__test1", "events": []}
+    sdk = _FakeGroqSdk([json.dumps(payload)])
+    groq = GroqClient(model="llama-3.3-70b-versatile", sdk_client=sdk)
+    client = Pass2Client(groq, tracker)
+    client.extract(article, "accident")
+    user_content = sdk.chat.completions.calls[0]["messages"][1]["content"]
+    assert "Pre-extracted candidate counts" not in user_content
+
+
 @pytest.mark.parametrize(
     "event_type,expected_schema",
     [

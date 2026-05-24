@@ -34,6 +34,7 @@ def build_messages(
     body: str,
     source: str = "",
     published_at: str | None = None,
+    regex_hints: dict | None = None,
 ) -> list[dict[str, Any]]:
     """Build the ``messages=`` payload for one Pass-2 accident call."""
     user = render_article(
@@ -44,6 +45,14 @@ def build_messages(
         published_at=published_at,
     )
     user += f"\nReturn one AccidentPass2Output JSON object. Use article_id: {article_id}."
+
+    # Optionally append regex-extracted count hints. The LLM is told to verify them.
+    if regex_hints:
+        from ._pass2_common import format_hint_block
+        block = format_hint_block(regex_hints)
+        if block:
+            user = user + "\n\n" + block
+
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},

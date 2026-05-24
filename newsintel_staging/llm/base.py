@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Protocol
@@ -9,6 +11,16 @@ from typing import Any, Protocol
 
 class LLMClientError(RuntimeError):
     """Raised when an LLM call fails after retries or returns invalid data."""
+
+
+def compute_request_hash(model: str, messages: list[dict[str, Any]]) -> str:
+    """Stable MD5 hash of ``(model, messages)`` for response caching + cost-log dedup.
+
+    Same algorithm used by every provider-specific client. Centralizing it here
+    lets the response cache compute the hash without calling the LLM first.
+    """
+    payload = json.dumps({"model": model, "messages": messages}, ensure_ascii=False, sort_keys=True)
+    return hashlib.md5(payload.encode("utf-8")).hexdigest()
 
 
 @dataclass(slots=True)
@@ -94,6 +106,7 @@ class LLMCall:
     est_cost_usd: float | None = None
     response_id: str | None = None
     error: str | None = None
+    response_content: str | None = None  # raw JSON content the LLM returned (cache source)
     extra: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
@@ -115,5 +128,6 @@ class LLMCall:
             "est_cost_usd": self.est_cost_usd,
             "response_id": self.response_id,
             "error": self.error,
+            "response_content": self.response_content,
             "extra": self.extra or None,
         }

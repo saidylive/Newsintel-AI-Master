@@ -14,13 +14,12 @@ inherit from anything in ``backend/app/services/extraction/``.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import time
 from typing import Any
 
-from .base import ChatResult, LLMClientError
+from .base import ChatResult, LLMClientError, compute_request_hash
 
 logger = logging.getLogger(__name__)
 
@@ -153,8 +152,8 @@ class GroqClient:
 
 
 def _request_hash(model: str, messages: list[dict[str, Any]]) -> str:
-    payload = json.dumps({"model": model, "messages": messages}, ensure_ascii=False, sort_keys=True)
-    return hashlib.md5(payload.encode("utf-8")).hexdigest()
+    """Back-compat shim — delegates to the shared :func:`compute_request_hash`."""
+    return compute_request_hash(model, messages)
 
 
 def _is_retryable(exc: Exception) -> bool:

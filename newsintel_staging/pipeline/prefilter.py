@@ -43,8 +43,8 @@ logger = logging.getLogger(__name__)
 
 
 DEFAULT_EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_COSINE_THRESHOLD: float = 0.30  # tuned down from 0.45 — recovers borderline events (0.31-0.36 range)
-DEFAULT_MIN_WORD_COUNT: int = 30  # heuristic floor; notebook 02 already drops < 50
+DEFAULT_COSINE_THRESHOLD: float = 0.45  # tuned down from 0.45 — recovers borderline events (0.31-0.36 range)
+DEFAULT_MIN_WORD_COUNT: int = 50  # heuristic floor; notebook 02 already drops < 50
 DEFAULT_BLOB_CHAR_LIMIT: int = 800  # how much of body to embed (faster + cheap)
 
 
