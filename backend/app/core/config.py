@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     analytics_backend: str = "postgres"
     llm_provider: str = "fake"
     groq_api_key: str | None = None
-    groq_model: str = "openai/gpt-oss-20b"
+    groq_model: str = "llama-3.3-70b-versatile"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
     openai_api_key: str | None = None
     openai_model: str = "gpt-4.1-mini"
     ollama_host: str = "http://localhost:11434"

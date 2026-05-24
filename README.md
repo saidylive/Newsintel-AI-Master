@@ -17,6 +17,7 @@ The backend can:
   - `fake` for local tests and development
   - `ollama` for local LLM extraction
   - `openai` for hosted structured extraction
+  - `groq` for fast hosted JSON-mode extraction
 - Save raw extraction output to staging.
 - Validate extraction schema and business rules before promotion.
 - Promote valid events into final tables:
@@ -85,6 +86,9 @@ OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4.1-mini
 OLLAMA_HOST=http://localhost:11434
 OLLAMA_MODEL=qwen2.5:7b-instruct
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_BASE_URL=https://api.groq.com/openai/v1
 CLICKHOUSE_HOST=localhost
 CLICKHOUSE_PORT=8123
 CLICKHOUSE_USER=default
@@ -167,6 +171,12 @@ Test one article specifically with Ollama:
 curl -X POST http://localhost:8000/extraction/test-ollama/1
 ```
 
+Test one article specifically with Groq:
+
+```bash
+curl -X POST http://localhost:8000/extraction/test-groq/1
+```
+
 ## LLM Providers
 
 Set `LLM_PROVIDER` in `backend/.env`:
@@ -175,6 +185,7 @@ Set `LLM_PROVIDER` in `backend/.env`:
 LLM_PROVIDER=fake
 LLM_PROVIDER=ollama
 LLM_PROVIDER=openai
+LLM_PROVIDER=groq
 ```
 
 Use `fake` for deterministic local development and tests.
@@ -193,6 +204,14 @@ For OpenAI:
 LLM_PROVIDER=openai
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4.1-mini
+```
+
+For Groq:
+
+```bash
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 ## Bengali-First Extraction
@@ -336,7 +355,7 @@ Current coverage includes:
 - CSV and JSONL imports
 - Bengali utilities
 - keyword prefiltering
-- fake/OpenAI/Ollama extraction clients
+- fake/OpenAI/Ollama/Groq extraction clients
 - extraction job flow
 - event promotion
 - analytics
@@ -348,6 +367,7 @@ Current coverage includes:
 - [Extraction schema](docs/extraction-schema.md)
 - [Event taxonomy](docs/event-taxonomy.md)
 - [Ollama extraction](docs/ollama-extraction.md)
+- [Groq extraction](docs/groq-extraction.md)
 - [Bengali extraction](docs/bengali-extraction.md)
 - [JSONL import](docs/jsonl-import.md)
 

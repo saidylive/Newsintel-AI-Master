@@ -80,6 +80,23 @@ Recommended local models:
 - `llama3.1:8b-instruct`: reasonable general fallback.
 - `mistral:7b-instruct`: fast, but often less reliable for strict JSON.
 
+## Groq Setup
+
+Groq offers fast hosted inference for the same extraction pipeline. Get an API key at <https://console.groq.com/keys> and add it to `backend/.env`:
+
+```bash
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+GROQ_MODEL=llama-3.3-70b-versatile
+```
+
+Recommended Groq models for JSON-mode extraction:
+
+- `llama-3.3-70b-versatile`: default, strong JSON adherence.
+- `llama-3.1-8b-instant`: cheapest and fastest, less reliable on Bengali.
+
+Notebook `03_groq_event_extraction_test.ipynb` runs a single article through `GroqExtractionClient`.
+
 ## Notebook Order
 
 General extraction notebooks:
@@ -87,6 +104,7 @@ General extraction notebooks:
 1. `01_load_sample_articles.ipynb`: load and normalize sample article CSV.
 2. `02_keyword_prefilter_test.ipynb`: test English and Bangla keyword prefiltering.
 3. `03_ollama_event_extraction_test.ipynb`: run one article through local Ollama structured extraction.
+   `03_groq_event_extraction_test.ipynb`: same flow against hosted Groq.
 4. `04_validate_extracted_events.ipynb`: validate one extracted result with business rules.
 5. `05_batch_extraction_experiment.ipynb`: run Ollama extraction over the sample set and save JSONL/CSV outputs.
 6. `06_extraction_quality_review.ipynb`: review failures, needs-review rows, flattened events, and simple aggregations.
