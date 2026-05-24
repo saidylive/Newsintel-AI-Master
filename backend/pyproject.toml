@@ -36,6 +36,11 @@ dev = [
     "pytest-asyncio>=0.23.0",
     "python-dotenv>=1.0.0",
     "tqdm>=4.66.0",
+    # Staging pipeline (notebooks/staging) — added Step 3
+    "kagglehub>=0.3.0",        # notebook 00 dataset download
+    "pyarrow>=15.0.0",          # parquet I/O for every stage
+    "rapidfuzz>=3.6.0",         # fuzzy matching for GeoNames lookup + clustering
+    "nest-asyncio>=1.6.0",      # allow nested event loops inside Jupyter
 ]
 
 [tool.pytest.ini_options]

@@ -7,5 +7,8 @@ __pycache__/
 .DS_Store
 data/
 notebooks/data/
+# Allow the staging pipeline's bundled gazetteer (Q4=a — commit BD.txt for reproducibility).
+!newsintel_staging/geo/data/
+!newsintel_staging/geo/data/**
 notebooks/.ipynb_checkpoints/
 .vscode/
