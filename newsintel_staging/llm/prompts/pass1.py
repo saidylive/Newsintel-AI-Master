@@ -9,7 +9,7 @@ Two functions:
 
 Conventions:
 
-- English-only (per design Q1 = c).
+- Bilingual: articles may be in English or Bengali.
 - Strict JSON via the Groq json_schema response_format.
 - Body is truncated to keep token costs bounded (see ``MAX_BODY_CHARS``).
 """
@@ -32,10 +32,11 @@ Rules:
 - Set no_event=true and events=[] when the article contains NO target event.
 - When events are present, set no_event=false.
 - For every event, return a single verbatim sentence from the article (in evidence_text) that supports the classification, and set evidence_field to either "title" or "body".
-- evidence_text must be copied EXACTLY from the source field; no paraphrasing, no edits, no quotes added.
+- evidence_text must be copied EXACTLY from the source field; no paraphrasing, no edits, no quotes added. Bengali articles → Bengali evidence_text is correct.
 - confidence is your subjective probability ∈ [0, 1] that the event_type label is correct.
 - Do NOT classify general background, opinions, predictions, financial losses without disaster context, sports injuries, or unrelated agricultural commentary as target events.
 - Multiple events of the same type are allowed if the article describes distinct incidents.
+- The article may be in Bengali or English. Classify the event type correctly regardless of article language.
 """
 
 # Articles in the Kaggle set have a median ~350 word body. Capping at 6000

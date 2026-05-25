@@ -23,6 +23,80 @@ from newsintel_staging.schemas.base import LocationMention
 logger = logging.getLogger(__name__)
 
 
+# --------------------------------------------------------------------------- #
+# Bengali → English place-name lookup
+# --------------------------------------------------------------------------- #
+
+# All 8 divisions and all 64 districts of Bangladesh, plus major city areas.
+# Used as a pre-processing step before the gazetteer so Bengali-script
+# location_text values (which the LLM may still emit despite English-output
+# instructions) resolve correctly.
+_BN_PLACE_MAP: dict[str, str] = {
+    # Divisions
+    "ঢাকা": "Dhaka", "চট্টগ্রাম": "Chittagong", "রাজশাহী": "Rajshahi",
+    "খুলনা": "Khulna", "বরিশাল": "Barisal", "সিলেট": "Sylhet",
+    "রংপুর": "Rangpur", "ময়মনসিংহ": "Mymensingh",
+    # Dhaka division districts
+    "গাজীপুর": "Gazipur", "নারায়ণগঞ্জ": "Narayanganj", "টাঙ্গাইল": "Tangail",
+    "কিশোরগঞ্জ": "Kishoreganj", "নেত্রকোনা": "Netrokona", "জামালপুর": "Jamalpur",
+    "শেরপুর": "Sherpur", "মানিকগঞ্জ": "Manikganj", "মুন্সিগঞ্জ": "Munshiganj",
+    "নরসিংদী": "Narsingdi", "ফরিদপুর": "Faridpur", "গোপালগঞ্জ": "Gopalganj",
+    "মাদারীপুর": "Madaripur", "রাজবাড়ী": "Rajbari", "শরীয়তপুর": "Shariatpur",
+    # Chittagong division districts
+    "কুমিল্লা": "Comilla", "ব্রাহ্মণবাড়িয়া": "Brahmanbaria", "চাঁদপুর": "Chandpur",
+    "লক্ষ্মীপুর": "Lakshmipur", "নোয়াখালী": "Noakhali", "ফেনী": "Feni",
+    "কক্সবাজার": "Cox's Bazar", "রাঙ্গামাটি": "Rangamati",
+    "খাগড়াছড়ি": "Khagrachhari", "বান্দরবান": "Bandarban",
+    # Rajshahi division districts
+    "চাঁপাইনবাবগঞ্জ": "Chapai Nawabganj", "নওগাঁ": "Naogaon", "নাটোর": "Natore",
+    "পাবনা": "Pabna", "সিরাজগঞ্জ": "Sirajganj", "বগুড়া": "Bogra",
+    "জয়পুরহাট": "Joypurhat",
+    # Rangpur division districts
+    "কুড়িগ্রাম": "Kurigram", "গাইবান্ধা": "Gaibandha", "নীলফামারী": "Nilphamari",
+    "দিনাজপুর": "Dinajpur", "ঠাকুরগাঁও": "Thakurgaon", "পঞ্চগড়": "Panchagarh",
+    "লালমনিরহাট": "Lalmonirhat",
+    # Khulna division districts
+    "বাগেরহাট": "Bagerhat", "সাতক্ষীরা": "Satkhira", "যশোর": "Jessore",
+    "নড়াইল": "Narail", "ঝিনাইদহ": "Jhenaidah", "মাগুরা": "Magura",
+    "কুষ্টিয়া": "Kushtia", "মেহেরপুর": "Meherpur", "চুয়াডাঙ্গা": "Chuadanga",
+    # Barisal division districts
+    "পটুয়াখালী": "Patuakhali", "বরগুনা": "Barguna", "ভোলা": "Bhola",
+    "ঝালকাঠি": "Jhalokati", "পিরোজপুর": "Pirojpur",
+    # Sylhet division districts
+    "মৌলভীবাজার": "Moulvibazar", "হবিগঞ্জ": "Habiganj", "সুনামগঞ্জ": "Sunamganj",
+    # Mymensingh division districts (split from Dhaka in 2015)
+    "নেত্রকোনা": "Netrokona",
+    # Major city areas / upazilas commonly seen in news
+    "মিরপুর": "Mirpur", "মোহাম্মদপুর": "Mohammadpur", "উত্তরা": "Uttara",
+    "গুলশান": "Gulshan", "বনানী": "Banani", "মতিঝিল": "Motijheel",
+    "পুরান ঢাকা": "Old Dhaka", "সাভার": "Savar", "কেরানীগঞ্জ": "Keraniganj",
+    "আশুলিয়া": "Ashulia", "টঙ্গী": "Tongi",
+}
+
+
+def normalize_bn_location(text: str) -> str:
+    """Translate Bengali-script place names to English before gazetteer lookup.
+
+    Strategy:
+    1. Full-string match — return the mapped English name directly.
+    2. Token-by-token — replace each Bengali token found in the map,
+       return the (partially) translated string.
+    3. No match — return the original text unchanged.
+    """
+    stripped = text.strip()
+    # 1. Exact full match
+    if stripped in _BN_PLACE_MAP:
+        return _BN_PLACE_MAP[stripped]
+    # 2. Token replacement — handles "ঢাকা-কুমিল্লা মহাসড়ক" → "Dhaka-Comilla মহাসড়ক"
+    result = stripped
+    for bn, en in _BN_PLACE_MAP.items():
+        if bn in result:
+            result = result.replace(bn, en)
+    # If the result still contains Bengali script after replacement, return the
+    # partially translated version; the gazetteer may still extract useful tokens.
+    return result
+
+
 @dataclass(slots=True, frozen=True)
 class LocationReport:
     """Counts emitted alongside the located parquet."""
@@ -79,7 +153,9 @@ def resolve_locations_for_events(
         mention: LocationMention | None = None
         if loc_text:
             with_text += 1
-            mention = gazetteer.resolve(str(loc_text))
+            # Translate Bengali-script place names before gazetteer lookup.
+            resolved_text = normalize_bn_location(str(loc_text))
+            mention = gazetteer.resolve(resolved_text)
 
             # BD-bbox sanity check (Q6=a, Bangladesh-only).
             if mention.latitude is not None and mention.longitude is not None:

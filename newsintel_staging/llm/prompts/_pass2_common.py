@@ -12,16 +12,23 @@ Rules:
 - Extract zero, one, or many events from the article — one per distinct incident.
 - For every numeric field (counts, amounts), set a value ONLY when the article
   states an explicit number. Otherwise use null. NEVER estimate or guess.
-- location_text and event_date_text are verbatim substrings from the article.
-  Leave as null if no specific location/date is stated.
-- summary is a 1-2 sentence neutral re-statement of the event in your own words.
+- location_text: if the article is in Bengali, translate the location to its
+  English/romanized name (e.g. ঢাকা → Dhaka, চট্টগ্রাম → Chittagong). Leave null
+  if no specific location is stated.
+- event_date_text: translate to English if the article is in Bengali (e.g.
+  "গতকাল রবিবার" → "yesterday Sunday"). Leave null if no date is stated.
+- summary is a 1-2 sentence neutral re-statement of the event IN ENGLISH, regardless
+  of the article language.
 - evidence_spans MUST contain at least one verbatim quote from the article.
   Each entry is {"field": "title"|"body", "text": "<verbatim sentence>"}.
+  For Bengali articles the verbatim text must remain in Bengali script.
 - evidence_text strings must be copied EXACTLY from the source field —
   no paraphrasing, no edits, no quotes added or removed.
 - confidence is your subjective probability ∈ [0, 1] that the extraction is correct.
 - If, on closer inspection, the article does NOT actually describe a target event,
   return {"article_id": "...", "events": []}.
+- The article may be in Bengali or English. Extract events correctly regardless of
+  article language; output all non-evidence fields in English.
 """
 
 

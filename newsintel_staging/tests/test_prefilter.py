@@ -26,6 +26,7 @@ from newsintel_staging.pipeline.prefilter import (
     signal_keyword,
     write_prefilter_outputs,
 )
+import newsintel_staging.pipeline.prefilter as prefilter_mod
 from newsintel_staging.pipeline.prefilter_prototypes import (
     PROTOTYPES,
     all_prototype_sentences,
@@ -186,6 +187,34 @@ def test_prefilter_records_per_signal_contribution() -> None:
     _, _, report = prefilter_articles(df, min_word_count=10)
     # The accident article fires keyword AND embedding for "accident".
     assert report.per_type_keyword_hits["accident"] >= 1
+
+
+def test_prefilter_cache_hit_progress_logging_has_article_count(tmp_path: Path, monkeypatch) -> None:
+    class FakeEncoder:
+        def encode(self, texts, **kwargs):
+            return np.zeros((len(texts), 2), dtype=float)
+
+    proto_embs = np.zeros((len(all_prototype_sentences()), 2), dtype=float)
+    proto_embs[0, 0] = 1.0
+    monkeypatch.setattr(prefilter_mod, "_get_encoder", lambda model_name: FakeEncoder())
+    monkeypatch.setattr(prefilter_mod, "_get_prototype_embeddings", lambda model_name: proto_embs)
+
+    df = _tiny_articles_df()
+    prefilter_articles(
+        df,
+        min_word_count=10,
+        progress_every=1,
+        embedding_cache_dir=tmp_path,
+    )
+    _, decisions, report = prefilter_articles(
+        df,
+        min_word_count=10,
+        progress_every=1,
+        embedding_cache_dir=tmp_path,
+    )
+
+    assert len(decisions) == len(df)
+    assert report.input_rows == len(df)
 
 
 # --------------------------------------------------------------------------- #

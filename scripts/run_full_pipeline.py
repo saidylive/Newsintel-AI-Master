@@ -46,6 +46,7 @@ import pandas as pd  # noqa: E402
 from newsintel_staging.llm.cost_tracker import CostTracker  # noqa: E402
 from newsintel_staging.llm.groq_client import GroqClient  # noqa: E402
 from newsintel_staging.llm.ollama_client import OllamaClient  # noqa: E402
+from newsintel_staging.llm.openrouter_client import OpenRouterClient  # noqa: E402
 from newsintel_staging.llm.pass1_client import Pass1Client  # noqa: E402
 from newsintel_staging.llm.pass2_client import Pass2Client  # noqa: E402
 from newsintel_staging.llm.response_cache import ResponseCache  # noqa: E402
@@ -137,7 +138,12 @@ def _build_llm(provider: str, model: str):
         if not api_key:
             raise RuntimeError("GROQ_API_KEY missing")
         return GroqClient(api_key=api_key, model=model)
-    raise ValueError(f"unknown provider: {provider!r}")
+    if provider == "openrouter":
+        api_key = os.environ.get("OPENROUTER_API_KEY")
+        if not api_key:
+            raise RuntimeError("OPENROUTER_API_KEY missing")
+        return OpenRouterClient(api_key=api_key, model=model)
+    raise ValueError(f"unknown provider: {provider!r}; choose 'groq', 'openrouter', or 'ollama'.")
 
 
 def _row_to_canonical(row) -> CanonicalArticle:

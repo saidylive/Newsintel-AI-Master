@@ -33,12 +33,34 @@ class ModelRate:
 
 # Best-effort published rates. Override via ``CostTracker(rates=...)`` to
 # test different assumptions without editing this file.
+#
+# OpenRouter rates: https://openrouter.ai/models  (as of 2025-05)
+# Models ending in ":free" have $0 cost on the free tier.
 DEFAULT_RATES: tuple[ModelRate, ...] = (
-    ModelRate("groq", "llama-3.3-70b-versatile", input_per_1m=0.59, output_per_1m=0.79),
-    ModelRate("groq", "llama-3.1-70b-versatile", input_per_1m=0.59, output_per_1m=0.79),
-    ModelRate("groq", "llama-3.1-8b-instant", input_per_1m=0.05, output_per_1m=0.08),
-    ModelRate("openai", "gpt-4.1-mini", input_per_1m=0.40, output_per_1m=1.60),
-    ModelRate("openai", "gpt-4.1", input_per_1m=2.00, output_per_1m=8.00),
+    # Groq
+    ModelRate("groq", "llama-3.3-70b-versatile",  input_per_1m=0.59, output_per_1m=0.79),
+    ModelRate("groq", "llama-3.1-70b-versatile",  input_per_1m=0.59, output_per_1m=0.79),
+    ModelRate("groq", "llama-3.1-8b-instant",     input_per_1m=0.05, output_per_1m=0.08),
+    ModelRate("groq", "llama3-70b-8192",           input_per_1m=0.59, output_per_1m=0.79),
+    # OpenAI
+    ModelRate("openai", "gpt-4.1-mini",  input_per_1m=0.40,  output_per_1m=1.60),
+    ModelRate("openai", "gpt-4.1",       input_per_1m=2.00,  output_per_1m=8.00),
+    ModelRate("openai", "gpt-4o",        input_per_1m=2.50,  output_per_1m=10.00),
+    ModelRate("openai", "gpt-4o-mini",   input_per_1m=0.15,  output_per_1m=0.60),
+    # OpenRouter — free tier (rate-limited but $0)
+    ModelRate("openrouter", "meta-llama/llama-3.3-70b-instruct:free", input_per_1m=0.0, output_per_1m=0.0),
+    ModelRate("openrouter", "meta-llama/llama-3.1-8b-instruct:free",  input_per_1m=0.0, output_per_1m=0.0),
+    ModelRate("openrouter", "google/gemini-flash-1.5-8b:free",        input_per_1m=0.0, output_per_1m=0.0),
+    ModelRate("openrouter", "google/gemini-2.0-flash-exp:free",       input_per_1m=0.0, output_per_1m=0.0),
+    ModelRate("openrouter", "microsoft/phi-3-mini-128k-instruct:free",input_per_1m=0.0, output_per_1m=0.0),
+    # OpenRouter — paid models
+    ModelRate("openrouter", "meta-llama/llama-3.3-70b-instruct",      input_per_1m=0.12, output_per_1m=0.30),
+    ModelRate("openrouter", "meta-llama/llama-3.1-8b-instruct",       input_per_1m=0.04, output_per_1m=0.04),
+    ModelRate("openrouter", "google/gemini-flash-1.5",                input_per_1m=0.075, output_per_1m=0.30),
+    ModelRate("openrouter", "google/gemini-2.0-flash",                input_per_1m=0.10,  output_per_1m=0.40),
+    ModelRate("openrouter", "anthropic/claude-3.5-haiku",             input_per_1m=0.80,  output_per_1m=4.00),
+    ModelRate("openrouter", "anthropic/claude-3.5-sonnet",            input_per_1m=3.00,  output_per_1m=15.00),
+    ModelRate("openrouter", "qwen/qwen-2.5-72b-instruct",             input_per_1m=0.13,  output_per_1m=0.40),
 )
 
 
@@ -58,6 +80,8 @@ def estimate_cost_usd(
         return None
     if provider == "ollama":
         return 0.0
+    # OpenRouter ":free" models also have $0 cost; fall through to rate lookup
+    # which returns 0.0 for those entries.
     rate = next(
         (r for r in rates if r.provider == provider and r.model == model),
         None,
