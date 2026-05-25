@@ -54,9 +54,9 @@ class CanonicalArticle(BaseModel):
         None,
         description="When the article was scraped, timezone-aware UTC. ``None`` when unparseable.",
     )
-    language: Literal["en"] = Field(
+    language: Literal["en", "bn"] = Field(
         "en",
-        description="ISO language code. Always 'en' for this Kaggle dataset.",
+        description="ISO 639-1 language code. 'en' for English, 'bn' for Bengali.",
     )
     body_hash: str = Field(
         ...,
