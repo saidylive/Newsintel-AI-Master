@@ -17,11 +17,11 @@ export default function IncidentTable({ events, showType = false }: Props) {
   const rows = events.slice(0, 50);
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-xl bg-white shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-gray-700">
+            <tr className="border-b border-gray-100">
               {showType && (
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                   Type

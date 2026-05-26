@@ -1,0 +1,28 @@
+export interface NavItem { to: string; label: string; icon: string }
+export interface NavSection { title: string; items: NavItem[] }
+
+export const NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'Dashboards',
+    items: [
+      { to: '/overview',   label: 'Overview',        icon: '⬡' },
+      { to: '/accidents',  label: 'Accidents',       icon: '🚗' },
+      { to: '/crime',      label: 'Crime',           icon: '🔴' },
+      { to: '/disasters',  label: 'Disasters',       icon: '🌊' },
+      { to: '/crops',      label: 'Crop Reports',    icon: '🌾' },
+    ],
+  },
+  {
+    title: 'Pipeline',
+    items: [
+      { to: '/pipeline',   label: 'Pipeline Status', icon: '⚡' },
+      { to: '/audit',      label: 'Data Audit',      icon: '🔭' },
+    ],
+  },
+  {
+    title: 'Data',
+    items: [
+      { to: '/articles',   label: 'Articles',        icon: '📰' },
+    ],
+  },
+]

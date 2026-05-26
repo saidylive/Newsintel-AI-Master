@@ -1,5 +1,9 @@
-import Chart from "react-apexcharts";
+'use client'
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import type { ApexOptions } from "apexcharts";
+
+const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 interface Props {
   data: { month: string; value: number }[];
@@ -9,6 +13,9 @@ interface Props {
 }
 
 export default function LineAreaChart({ data, color, title, label }: Props) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const options: ApexOptions = {
     colors: [color],
     chart: {
@@ -16,11 +23,12 @@ export default function LineAreaChart({ data, color, title, label }: Props) {
       type: "area",
       height: 220,
       toolbar: { show: false },
+      background: "transparent",
     },
     stroke: { curve: "smooth", width: 2 },
     fill: {
       type: "gradient",
-      gradient: { opacityFrom: 0.4, opacityTo: 0 },
+      gradient: { opacityFrom: 0.3, opacityTo: 0.02 },
     },
     markers: { size: 0, hover: { size: 5 } },
     dataLabels: { enabled: false },
@@ -28,33 +36,31 @@ export default function LineAreaChart({ data, color, title, label }: Props) {
       categories: data.map((d) => d.month),
       axisBorder: { show: false },
       axisTicks: { show: false },
-      labels: { style: { fontSize: "11px", colors: "#6B7280" } },
+      labels: { style: { fontSize: "11px", colors: "#9CA3AF", fontFamily: "Outfit, sans-serif" } },
       tooltip: { enabled: false },
     },
-    yaxis: { labels: { style: { fontSize: "11px", colors: "#6B7280" } } },
+    yaxis: { labels: { style: { fontSize: "11px", colors: "#9CA3AF", fontFamily: "Outfit, sans-serif" } } },
     grid: {
       xaxis: { lines: { show: false } },
       yaxis: { lines: { show: true } },
-      borderColor: "#F3F4F6",
+      borderColor: "#F1F5F9",
+      strokeDashArray: 4,
     },
-    tooltip: { x: { format: "MMM yyyy" } },
+    tooltip: { x: { format: "MMM yyyy" }, theme: "light" },
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-      <div className="px-6 py-4">
-        <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          {title}
-        </h3>
-      </div>
-      <div className="border-t border-gray-100 px-4 pb-4 dark:border-gray-700">
+    <div className="rounded-xl bg-white p-5 shadow-sm">
+      <h3 className="mb-1 text-sm font-semibold text-gray-700">{title}</h3>
+      {mounted && (
         <Chart
           options={options}
           series={[{ name: label, data: data.map((d) => d.value) }]}
           type="area"
           height={220}
         />
-      </div>
+      )}
+      {!mounted && <div style={{ height: 220 }} />}
     </div>
   );
 }

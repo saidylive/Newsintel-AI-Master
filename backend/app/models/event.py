@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, Text, func
+from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, Numeric, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -10,6 +10,10 @@ from app.models.types import BigIntPrimaryKey
 
 class NewsEvent(Base):
     __tablename__ = "news_events"
+    __table_args__ = (
+        # Covers the common (event_type, district) filter pair in /events list
+        Index("ix_news_events_type_district", "event_type", "district"),
+    )
 
     id: Mapped[int] = mapped_column(BigIntPrimaryKey, primary_key=True, autoincrement=True)
     article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), nullable=False, index=True)

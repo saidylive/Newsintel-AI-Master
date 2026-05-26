@@ -49,7 +49,7 @@ export default function DisasterDashboard() {
   ).map((d) => ({ label: d.district, value: d.value }));
 
   return (
-    <div className="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
+    <div className="space-y-6">
       <DashboardHeader
         icon="🌊"
         title="Disaster Dashboard"
