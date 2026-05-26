@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     openai_api_key: str | None = None
     openai_model: str = "gpt-4.1-mini"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "meta-llama/llama-3.3-70b-instruct"
+    openrouter_site_url: str = ""
+    openrouter_site_name: str = "NewsIntel"
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
     extraction_max_attempts: int = 3

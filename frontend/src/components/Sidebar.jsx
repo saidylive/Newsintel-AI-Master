@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router-dom'
 
 const links = [
-  { to: '/overview',   label: 'Overview',   icon: '📊', badge: null },
-  { to: '/accidents',  label: 'Accidents',  icon: '🚗', color: '#F59E0B' },
-  { to: '/crime',      label: 'Crime',      icon: '🔴', color: '#EF4444' },
-  { to: '/disasters',  label: 'Disasters',  icon: '🌊', color: '#3B82F6' },
+  { to: '/overview',   label: 'Overview',   icon: '📊' },
+  { to: '/accidents',  label: 'Accidents',  icon: '🚗' },
+  { to: '/crime',      label: 'Crime',      icon: '🔴' },
+  { to: '/disasters',  label: 'Disasters',  icon: '🌊' },
+  { to: '/audit',      label: 'Pipeline',   icon: '🔭' },
 ]
 
 export default function Sidebar() {

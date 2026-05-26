@@ -4,6 +4,7 @@ import Overview from './pages/Overview'
 import AccidentDashboard from './pages/AccidentDashboard'
 import CrimeDashboard from './pages/CrimeDashboard'
 import DisasterDashboard from './pages/DisasterDashboard'
+import PipelineAudit from './newsintel/pages/PipelineAudit'
 import { useData } from './hooks/useData'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/accidents" element={<AccidentDashboard data={data} />} />
         <Route path="/crime"     element={<CrimeDashboard data={data} />} />
         <Route path="/disasters" element={<DisasterDashboard data={data} />} />
+        <Route path="/audit"     element={<PipelineAudit />} />
       </Routes>
     </Layout>
   )
