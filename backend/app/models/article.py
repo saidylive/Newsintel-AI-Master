@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, Index, Integer, Text, func
-from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
