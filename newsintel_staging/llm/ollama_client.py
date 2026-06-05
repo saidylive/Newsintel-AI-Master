@@ -19,6 +19,7 @@ Key Ollama specifics
 from __future__ import annotations
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -28,6 +29,18 @@ logger = logging.getLogger(__name__)
 
 
 DEFAULT_OLLAMA_HOST: str = "http://localhost:11434"
+
+
+def _opt_int_env(name: str) -> int | None:
+    """Return ``int(os.environ[name])`` or ``None`` if unset/blank/non-numeric."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        logger.warning("Ignoring non-integer %s=%r", name, raw)
+        return None
 
 
 class OllamaClient:
@@ -58,11 +71,29 @@ class OllamaClient:
         sdk_client: Any | None = None,
         max_attempts: int = 3,
         retry_base_seconds: float = 1.0,
+        num_ctx: int | None = None,
+        num_predict: int | None = None,
     ) -> None:
         self.model = model
         self.host = host
         self.max_attempts = max_attempts
         self.retry_base_seconds = retry_base_seconds
+        # num_ctx: context window. Ollama's default is 4096, which silently
+        #   TRUNCATES long prompts. Bengali tokenizes to ~2-4x more tokens per
+        #   char than English, so a ~5000-char Bengali body + system prompt +
+        #   schema overflows 4096 and the model never sees the schema/
+        #   instructions → invalid output + runaway generation (the real cause
+        #   of the multi-minute hangs, NOT a slow model).
+        # num_predict: hard cap on generated tokens. Stops runaway generation
+        #   under grammar-constrained decoding before it fills the window.
+        # Resolution order: explicit arg → OLLAMA_NUM_CTX / OLLAMA_NUM_PREDICT
+        #   env var → None (leave Ollama's default). Env fallback lets a
+        #   deployment fix Bengali truncation globally without touching every
+        #   call site; absent env keeps the old behaviour (back-compat / tests).
+        self.num_ctx = num_ctx if num_ctx is not None else _opt_int_env("OLLAMA_NUM_CTX")
+        self.num_predict = (
+            num_predict if num_predict is not None else _opt_int_env("OLLAMA_NUM_PREDICT")
+        )
 
         if sdk_client is not None:
             self.sdk = sdk_client
@@ -93,6 +124,12 @@ class OllamaClient:
 
         request_hash = _request_hash(self.model, messages)
 
+        options: dict[str, Any] = {"temperature": temperature}
+        if self.num_ctx is not None:
+            options["num_ctx"] = self.num_ctx
+        if self.num_predict is not None:
+            options["num_predict"] = self.num_predict
+
         last_exc: Exception | None = None
         for attempt in range(1, self.max_attempts + 1):
             t0 = time.perf_counter()
@@ -101,7 +138,7 @@ class OllamaClient:
                     model=self.model,
                     messages=messages,
                     format=json_schema,
-                    options={"temperature": temperature},
+                    options=options,
                 )
             except Exception as exc:  # noqa: BLE001
                 latency_ms = int((time.perf_counter() - t0) * 1000)
