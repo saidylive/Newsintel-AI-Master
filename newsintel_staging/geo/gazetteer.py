@@ -168,10 +168,34 @@ class Gazetteer:
 
         # Pass 1: collect exact matches across all candidate tokens.
         exact_hits: list[GazetteerRecord] = []
+        matched_candidates: list[str] = []
         for cand in candidates:
-            exact_hits.extend(self._index.get(cand, ()))
+            hits = self._index.get(cand, ())
+            if hits:
+                exact_hits.extend(hits)
+                matched_candidates.append(cand)
 
         if exact_hits:
+            # ── Coverage guard ────────────────────────────────────────────
+            # Reject a match when a single short token accounts for a tiny
+            # fraction of a long multi-part location string. This catches
+            # cases like "Hathras, Uttar Pradesh" where "Uttar" (a BD village)
+            # matches but the string clearly describes a foreign location.
+            #
+            # Rule: if only 1 token matched, that token is ≤ 6 chars, AND
+            # there are ≥ 4 distinct candidate tokens, reject as ambiguous.
+            # (Threshold: ≤ 6 chars excludes specific place names like
+            # "sylhet"(6) but would catch "uttar"(5), "italy"(5).)
+            if (
+                len(matched_candidates) == 1
+                and len(matched_candidates[0]) <= 6
+                and len(candidates) >= 4
+            ):
+                return LocationMention(
+                    raw_text=raw,
+                    unresolved_reason="low_match_coverage",
+                )
+
             best = self._pick_best(exact_hits)
             return self._build_mention(raw, best, match_score=1.0)
 

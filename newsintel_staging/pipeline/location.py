@@ -11,6 +11,7 @@ module provides the batch helper + a small report.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,98 @@ from newsintel_staging.geo.gazetteer import BD_BBOX, Gazetteer
 from newsintel_staging.schemas.base import LocationMention
 
 logger = logging.getLogger(__name__)
+
+
+# --------------------------------------------------------------------------- #
+# Foreign-location pre-filter
+# --------------------------------------------------------------------------- #
+# Bangladesh's gazetteer contains place names identical to foreign locations:
+# e.g. "Italy" (a union in Munshiganj) and "Uttar" (many BD villages meaning
+# "north"). When the LLM emits a foreign location_text the tokeniser would
+# still find one of these short tokens and return a bogus Bangladesh match.
+#
+# Strategy: if the raw location_text contains a known foreign country / region
+# name (as a whole word) AND no Bangladesh-specific admin qualifier, skip the
+# gazetteer lookup entirely and mark the mention as "foreign_location".
+
+_FOREIGN_INDICATORS: frozenset[str] = frozenset({
+    # South Asia (not Bangladesh)
+    "india", "indian", "pakistan", "pakistani", "nepal", "nepali",
+    "bhutan", "myanmar", "burmese", "afghanistan", "maldives",
+    # Indian state indicators — "Pradesh" uniquely identifies Indian states
+    "pradesh", "maharashtra", "gujarat", "rajasthan", "karnataka",
+    "kerala", "punjab", "haryana", "bihar", "jharkhand", "odisha",
+    "assam", "meghalaya", "manipur", "nagaland", "tripura", "mizoram",
+    "arunachal", "sikkim", "uttarakhand", "himachal", "kashmir", "delhi",
+    # Europe
+    "italy", "italian", "france", "french", "germany", "german",
+    "spain", "spanish", "portugal", "greece", "greek", "netherlands",
+    "belgium", "austria", "switzerland", "sweden", "norway", "denmark",
+    "finland", "poland", "czech", "hungary", "romania", "bulgaria",
+    "ukraine", "ukrainian", "russia", "russian", "belarus",
+    "england", "english", "britain", "british", "scotland", "wales",
+    "ireland", "iceland",
+    # Americas
+    "america", "american", "canada", "canadian",
+    "mexico", "brazil", "argentina", "colombia", "venezuela", "peru", "chile",
+    # Middle East / Africa
+    "israel", "israeli", "palestine", "palestinian",
+    "iran", "iranian", "iraq", "iraqi", "turkey", "turkish",
+    "saudi", "arabia", "arabian", "dubai", "emirati",
+    "egypt", "egyptian", "libya", "syria", "syrian", "lebanon", "jordan", "yemen",
+    "nigeria", "kenya", "ethiopia", "ghana",
+    # East / Southeast Asia
+    "china", "chinese", "japan", "japanese", "korea", "korean",
+    "vietnam", "vietnamese", "thailand", "thai", "indonesia", "indonesian",
+    "malaysia", "malaysian", "singapore", "philippines",
+    # Oceania
+    "australia", "australian", "zealand",
+})
+
+# Multi-word foreign phrases (checked as substrings on the lowercased text).
+_FOREIGN_PHRASES: tuple[str, ...] = (
+    "sri lanka", "south africa", "new zealand", "saudi arabia",
+    "united states", "united kingdom", "uttar pradesh", "madhya pradesh",
+    "andhra pradesh", "himachal pradesh", "arunachal pradesh",
+)
+
+# Bangladesh-specific administrative qualifiers. If any of these appear in the
+# location text alongside a foreign-looking token, we assume the location IS in
+# Bangladesh (e.g. "Italy Union, Munshiganj" — "Italy" is a real BD union).
+_BD_ADMIN_QUALIFIERS: frozenset[str] = frozenset({
+    "upazila", "thana", "sadar", "pourashava", "municipality",
+    "mouza", "union", "parishad",
+    # Alternate spellings
+    "upazilla",
+})
+
+_TOKENIZE_RE = re.compile(r"[^\w\s]")
+
+
+def _is_foreign_location(text: str) -> bool:
+    """Return True if *text* appears to be a non-Bangladesh location.
+
+    Checks for foreign country/region tokens while allowing through strings
+    that also contain Bangladesh administrative qualifiers (e.g.
+    "Italy Union, Munshiganj" should still be geocoded).
+    """
+    lower = text.lower()
+    tokens = set(_TOKENIZE_RE.sub(" ", lower).split())
+
+    # If any BD admin qualifier is present, trust the gazetteer.
+    if tokens & _BD_ADMIN_QUALIFIERS:
+        return False
+
+    # Single-token foreign indicators.
+    if tokens & _FOREIGN_INDICATORS:
+        return True
+
+    # Multi-word phrases.
+    for phrase in _FOREIGN_PHRASES:
+        if phrase in lower:
+            return True
+
+    return False
 
 
 # --------------------------------------------------------------------------- #
@@ -153,31 +246,47 @@ def resolve_locations_for_events(
         mention: LocationMention | None = None
         if loc_text:
             with_text += 1
-            # Translate Bengali-script place names before gazetteer lookup.
-            resolved_text = normalize_bn_location(str(loc_text))
-            mention = gazetteer.resolve(resolved_text)
+            raw_loc = str(loc_text)
 
-            # BD-bbox sanity check (Q6=a, Bangladesh-only).
-            if mention.latitude is not None and mention.longitude is not None:
-                if not _within_bd_bbox(mention.latitude, mention.longitude):
-                    outside_bbox += 1
-                    mention = LocationMention(
-                        raw_text=mention.raw_text,
-                        unresolved_reason="outside_bd_bbox",
-                    )
-
-            if mention.geonames_id is not None:
-                if mention.match_score >= 0.999:
-                    resolved_exact += 1
-                else:
-                    resolved_fuzzy += 1
-                per_type_resolved[src_row.event_type] = (
-                    per_type_resolved.get(src_row.event_type, 0) + 1
+            # ── Foreign-location pre-filter ──────────────────────────────────
+            # Skip the gazetteer entirely if the text names a foreign country
+            # or region. This prevents Bangladesh place-name homonyms (e.g.
+            # "Italy" union, "Uttar" village) from matching foreign strings.
+            if _is_foreign_location(raw_loc):
+                unresolved += 1
+                unresolved_reasons["foreign_location"] = (
+                    unresolved_reasons.get("foreign_location", 0) + 1
+                )
+                mention = LocationMention(
+                    raw_text=raw_loc,
+                    unresolved_reason="foreign_location",
                 )
             else:
-                unresolved += 1
-                reason = mention.unresolved_reason or "unknown"
-                unresolved_reasons[reason] = unresolved_reasons.get(reason, 0) + 1
+                # Translate Bengali-script place names before gazetteer lookup.
+                resolved_text = normalize_bn_location(raw_loc)
+                mention = gazetteer.resolve(resolved_text)
+
+                # BD-bbox sanity check (Q6=a, Bangladesh-only).
+                if mention.latitude is not None and mention.longitude is not None:
+                    if not _within_bd_bbox(mention.latitude, mention.longitude):
+                        outside_bbox += 1
+                        mention = LocationMention(
+                            raw_text=mention.raw_text,
+                            unresolved_reason="outside_bd_bbox",
+                        )
+
+                if mention.geonames_id is not None:
+                    if mention.match_score >= 0.999:
+                        resolved_exact += 1
+                    else:
+                        resolved_fuzzy += 1
+                    per_type_resolved[src_row.event_type] = (
+                        per_type_resolved.get(src_row.event_type, 0) + 1
+                    )
+                else:
+                    unresolved += 1
+                    reason = mention.unresolved_reason or "unknown"
+                    unresolved_reasons[reason] = unresolved_reasons.get(reason, 0) + 1
 
         out_row["location_mention"] = (
             mention.model_dump(mode="json") if mention is not None else None
