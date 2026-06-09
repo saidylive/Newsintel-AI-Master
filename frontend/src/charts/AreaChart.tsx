@@ -26,6 +26,7 @@ export default function AreaChart({ data, color, title, label }: AreaChartProps)
       height: 220,
       toolbar: { show: false },
       background: 'transparent',
+      animations: { enabled: false },
     },
     stroke: { curve: 'smooth', width: 2 },
     fill: {

@@ -26,6 +26,7 @@ export default function BarChart({ data, color, title, label }: BarChartProps) {
       height: 220,
       toolbar: { show: false },
       background: 'transparent',
+      animations: { enabled: false },
     },
     plotOptions: {
       bar: {

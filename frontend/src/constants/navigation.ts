@@ -20,6 +20,12 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: 'Events',
+    items: [
+      { to: '/events',     label: 'All Events',      icon: '📋' },
+    ],
+  },
+  {
     title: 'Data',
     items: [
       { to: '/articles',   label: 'Articles',        icon: '📰' },

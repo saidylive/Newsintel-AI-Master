@@ -28,6 +28,7 @@ export default function DonutChart({ data, title, colors = DEFAULT_COLORS }: Don
       fontFamily: CHART_FONT,
       type: 'donut',
       background: 'transparent',
+      animations: { enabled: false },
     },
     labels: data.map((d) => d.name),
     legend: {

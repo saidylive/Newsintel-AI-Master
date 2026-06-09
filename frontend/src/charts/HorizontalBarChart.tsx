@@ -24,6 +24,7 @@ export default function HorizontalBarChart({ data, color, title }: HorizontalBar
       type: 'bar',
       toolbar: { show: false },
       background: 'transparent',
+      animations: { enabled: false },
     },
     plotOptions: {
       bar: {
