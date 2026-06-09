@@ -25,11 +25,9 @@ export default function Overview() {
   if (loading) return <Spinner />;
   if (error) return <ErrorBox message={error.message} />;
 
-  const totalDeaths =
-    sumMetric(events, metrics, "deaths") +
-    sumMetric(events, metrics, "fatalities");
-  const totalInjured = sumMetric(events, metrics, "injured");
-  const totalArrested = sumMetric(events, metrics, "arrested");
+  const totalDeaths = sumMetric(events, metrics, "death_count");
+  const totalInjured = sumMetric(events, metrics, "injury_count");
+  const totalArrested = sumMetric(events, metrics, "arrested_count");
 
   const monthlyData = groupByMonth(events).map((d) => ({
     month: d.month,

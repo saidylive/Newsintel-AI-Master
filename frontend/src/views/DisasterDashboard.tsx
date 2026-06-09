@@ -29,16 +29,16 @@ export default function DisasterDashboard() {
 
   const disasters = filterByType(events, 'disaster')
 
-  const deaths = sumMetric(disasters, metrics, 'deaths')
-  const displaced = sumMetric(disasters, metrics, 'displaced')
-  const affected = sumMetric(disasters, metrics, 'affected')
+  const deaths = sumMetric(disasters, metrics, 'death_count')
+  const displaced = sumMetric(disasters, metrics, 'displaced_count')
+  const affected = sumMetric(disasters, metrics, 'affected_count')
 
   const monthlyCount = groupByMonth(disasters).map((d) => ({
     month: d.month,
     value: d.count,
   }))
 
-  const monthlyDeaths = metricByMonth(disasters, metrics, 'deaths')
+  const monthlyDeaths = metricByMonth(disasters, metrics, 'death_count')
 
   const subtypeData = groupBySubtype(disasters)
 
@@ -47,7 +47,7 @@ export default function DisasterDashboard() {
     value: d.count,
   }))
 
-  const displacedByDistrict = metricByDistrict(disasters, metrics, 'displaced').map(
+  const displacedByDistrict = metricByDistrict(disasters, metrics, 'displaced_count').map(
     (d) => ({ label: d.district, value: d.value })
   )
 

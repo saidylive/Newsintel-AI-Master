@@ -29,16 +29,16 @@ export default function AccidentDashboard() {
 
   const accidents = filterByType(events, 'accident')
 
-  const deaths = sumMetric(accidents, metrics, 'deaths')
-  const injured = sumMetric(accidents, metrics, 'injured')
-  const vehicles = sumMetric(accidents, metrics, 'vehicles_involved')
+  const deaths = sumMetric(accidents, metrics, 'death_count')
+  const injured = sumMetric(accidents, metrics, 'injury_count')
+  const vehicles = sumMetric(accidents, metrics, 'vehicle_count')
 
   const monthlyCount = groupByMonth(accidents).map((d) => ({
     month: d.month,
     value: d.count,
   }))
 
-  const monthlyDeaths = metricByMonth(accidents, metrics, 'deaths')
+  const monthlyDeaths = metricByMonth(accidents, metrics, 'death_count')
 
   const subtypeData = groupBySubtype(accidents)
 
@@ -47,7 +47,7 @@ export default function AccidentDashboard() {
     value: d.count,
   }))
 
-  const deathsByDistrict = metricByDistrict(accidents, metrics, 'deaths').map(
+  const deathsByDistrict = metricByDistrict(accidents, metrics, 'death_count').map(
     (d) => ({ label: d.district, value: d.value })
   )
 

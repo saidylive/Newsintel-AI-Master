@@ -24,16 +24,16 @@ export default function CrimeDashboard() {
 
   const crimes = filterByType(events, "crime");
 
-  const arrested = sumMetric(crimes, metrics, "arrested");
-  const victims = sumMetric(crimes, metrics, "victims");
-  const fatalities = sumMetric(crimes, metrics, "fatalities");
+  const arrested = sumMetric(crimes, metrics, "arrested_count");
+  const victims = sumMetric(crimes, metrics, "victim_count");
+  const fatalities = sumMetric(crimes, metrics, "death_count");
 
   const monthlyCount = groupByMonth(crimes).map((d) => ({
     month: d.month,
     value: d.count,
   }));
 
-  const monthlyArrests = metricByMonth(crimes, metrics, "arrested");
+  const monthlyArrests = metricByMonth(crimes, metrics, "arrested_count");
 
   const subtypeData = groupBySubtype(crimes);
 
@@ -42,7 +42,7 @@ export default function CrimeDashboard() {
     value: d.count,
   }));
 
-  const arrestsByDistrict = metricByDistrict(crimes, metrics, "arrested").map(
+  const arrestsByDistrict = metricByDistrict(crimes, metrics, "arrested_count").map(
     (d) => ({ label: d.district, value: d.value })
   );
 
