@@ -18,3 +18,8 @@ build/
 .next/
 *.log
 *.bak
+
+# ML platform artifacts (large binaries — use model registry path instead)
+models/registry/
+reports/
+data/datasets/

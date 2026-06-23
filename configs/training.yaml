@@ -1,0 +1,92 @@
+# NewsIntel ML Platform — Training Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+# All paths are relative to the project root.
+# Override any value via environment variable using NEWSINTEL_<SECTION>_<KEY>
+# or pass --config to train_all.py.
+
+# ── Data sources ─────────────────────────────────────────────────────────────
+data:
+  articles_path:         "data/staging/02_cleaned_articles.parquet"
+  pass1_path:            "data/staging/03_pass1_results.parquet"
+  pass2_accident_path:   "data/staging/05_pass2_accident.parquet"
+  pass2_disaster_path:   "data/staging/06_pass2_disaster.parquet"
+  pass2_crop_path:       "data/staging/07_pass2_crop_report.parquet"
+  pass2_crime_path:      "data/staging/07b_pass2_crime.parquet"
+  dataset_output_dir:    "data/datasets"
+
+  splits:
+    train: 0.70
+    val:   0.15
+    test:  0.15
+    random_seed: 42
+
+# ── Binary relevance classifier ───────────────────────────────────────────────
+# Task: predict is_event (1) vs no_event (0)
+binary_classifier:
+  name:       "binary_relevance"
+  model_type: "logistic_regression"   # or "linear_svc"
+
+  features:
+    max_features:  50000
+    ngram_range:   [1, 2]
+    char_ngrams:   true
+    sublinear_tf:  true
+    min_df:        2
+    use_embeddings: false            # set true if sentence-transformers installed
+
+  logistic_regression:
+    C:            1.0
+    max_iter:     1000
+    class_weight: "balanced"        # crucial — events are minority class
+
+  linear_svc:
+    C:            1.0
+    max_iter:     2000
+    class_weight: "balanced"
+
+# ── Event type classifier ─────────────────────────────────────────────────────
+# Task: predict accident | crime | disaster | crop_report
+event_type_classifier:
+  name:       "event_type"
+  model_type: "logistic_regression"
+
+  features:
+    max_features:  30000
+    ngram_range:   [1, 2]
+    char_ngrams:   true
+    sublinear_tf:  true
+    min_df:        2
+    use_embeddings: false
+
+  logistic_regression:
+    C:            1.0
+    max_iter:     1000
+    class_weight: "balanced"        # important for crop_report imbalance
+
+  linear_svc:
+    C:            0.5
+    max_iter:     2000
+    class_weight: "balanced"
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  reports_dir: "reports"
+  threshold:   0.5                  # Binary classifier decision threshold
+
+# ── Model registry ───────────────────────────────────────────────────────────
+registry:
+  path:          "models/registry"
+
+  # Quality gates — models below these are blocked from auto-promotion.
+  # High recall threshold for binary: we'd rather send a non-event to LLM
+  # than miss a real event.
+  quality_thresholds:
+    binary_relevance:
+      min_val_f1_event:       0.80
+      min_val_recall_event:   0.85
+    event_type:
+      min_val_macro_f1:       0.70
+
+# ── Optional: sentence-transformer model ─────────────────────────────────────
+embeddings:
+  model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

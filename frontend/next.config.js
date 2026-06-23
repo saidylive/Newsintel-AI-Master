@@ -12,6 +12,7 @@ const nextConfig = {
       { source: '/analytics/:path*',    destination: `${BACKEND}/analytics/:path*` },
       { source: '/audit/pipeline',      destination: `${BACKEND}/audit/pipeline` },
       { source: '/pipeline/:path*',     destination: `${BACKEND}/pipeline/:path*` },
+      { source: '/api/ml/:path*',        destination: `${BACKEND}/ml/:path*` },
     ]
   },
 }

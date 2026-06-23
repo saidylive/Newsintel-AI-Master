@@ -31,4 +31,11 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: '/articles',   label: 'Articles',        icon: '📰' },
     ],
   },
+  {
+    title: 'ML Platform',
+    items: [
+      { to: '/ml/models',  label: 'Model Registry',  icon: '🧠' },
+      { to: '/ml/reports', label: 'Eval Reports',    icon: '📊' },
+    ],
+  },
 ]
