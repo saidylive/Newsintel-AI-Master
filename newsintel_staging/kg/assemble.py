@@ -142,6 +142,41 @@ def build_kg_input(
     return result
 
 
+def explode_evidence_sentences(payload_df: pd.DataFrame) -> pd.DataFrame:
+    """One row per (incident, evidence sentence) — the datagen unit.
+
+    Dedupes identical sentences within an incident and drops fragments
+    under 20 chars (too little context to annotate).
+
+    Columns: incident_id, event_type, article_id, sentence, n_chars
+    """
+    rows: list[dict[str, Any]] = []
+    for rec in payload_df.itertuples(index=False):
+        seen: set[str] = set()
+        for item in _aslist(rec.evidence):
+            if not isinstance(item, dict):
+                continue
+            text = str(item.get("text") or "").strip()
+            if len(text) < 20 or text in seen:
+                continue
+            seen.add(text)
+            rows.append(
+                {
+                    "incident_id": rec.incident_id,
+                    "event_type": rec.event_type,
+                    "article_id": str(item.get("article_id") or ""),
+                    "sentence": text,
+                    "n_chars": len(text),
+                }
+            )
+    result = pd.DataFrame(rows)
+    logger.info(
+        "exploded %d incidents -> %d unique evidence sentences",
+        len(payload_df), len(result),
+    )
+    return result
+
+
 def sparse_member_ids(
     payload_df: pd.DataFrame, *, min_evidence_chars: int = MIN_EVIDENCE_CHARS
 ) -> set[str]:
