@@ -24,6 +24,18 @@ _TOKEN_RE = re.compile(rf"{_WORD}+|[^{_WORD[1:-1]}\s]")
 _BN_RANGE = re.compile(r"[ঀ-৿]")
 
 
+# Sentence boundaries: danda (।), Latin terminators, or paragraph breaks.
+# Shared by dataset generation (01) and whole-article inference (03/06) so
+# training and inference see identically-segmented units.
+_SENT_BOUNDARY = re.compile(r"(?<=[।!?\.])\s+|\n+")
+
+
+def split_sentences(text: str, *, min_chars: int = 1) -> list[str]:
+    """Split article text into sentence units (Bengali danda aware)."""
+    parts = (p.strip() for p in _SENT_BOUNDARY.split(text or ""))
+    return [p for p in parts if len(p) >= min_chars]
+
+
 def bengali_ratio(text: str) -> float:
     """Fraction of word characters that are Bengali — cheap language signal."""
     letters = [c for c in text if c.isalpha()]

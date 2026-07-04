@@ -177,6 +177,95 @@ def explode_evidence_sentences(payload_df: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+def member_article_ids(payload_df: pd.DataFrame) -> set[str]:
+    """All article ids that belong to at least one incident."""
+    ids: set[str] = set()
+    for rec in payload_df.itertuples(index=False):
+        _, member_ids = _member_fields(rec.members)
+        ids.update(member_ids)
+    return ids
+
+
+def explode_article_sentences(
+    payload_df: pd.DataFrame,
+    articles_df: pd.DataFrame,
+    *,
+    min_chars: int = 20,
+    max_chars: int = 600,
+) -> pd.DataFrame:
+    """One row per (article, sentence) over WHOLE member articles.
+
+    This is the NER dataset-generation unit: full-article sentences match
+    the inference distribution (notebook 03 runs on whole articles), while
+    ``is_evidence`` marks sentences that overlap a verified evidence text —
+    used to keep the training sample event-rich without excluding the
+    background/all-O sentences the model must learn to leave untagged.
+
+    Parameters
+    ----------
+    payload_df:
+        13_promotion_payload frame (evidence + members per incident).
+    articles_df:
+        Columns ``article_id, title, body`` for the member articles.
+
+    Returns
+    -------
+    Columns: article_id, incident_id, event_type, sentence, is_evidence, n_chars
+    """
+    from .bio import split_sentences
+
+    ev_by_article: dict[str, list[str]] = {}
+    incident_by_article: dict[str, tuple[str, str]] = {}
+    for rec in payload_df.itertuples(index=False):
+        for item in _aslist(rec.evidence):
+            if isinstance(item, dict):
+                aid = str(item.get("article_id") or "")
+                text = str(item.get("text") or "").strip()
+                if aid and text:
+                    ev_by_article.setdefault(aid, []).append(text)
+        _, member_ids = _member_fields(rec.members)
+        for aid in member_ids:
+            # first incident wins — every article maps to exactly ONE incident
+            # so hash-bucket splits can never put one article in two splits
+            incident_by_article.setdefault(aid, (rec.incident_id, rec.event_type))
+
+    rows: list[dict[str, Any]] = []
+    for art in articles_df.itertuples(index=False):
+        aid = str(art.article_id)
+        mapped = incident_by_article.get(aid)
+        if mapped is None:
+            continue
+        incident_id, event_type = mapped
+        evidences = ev_by_article.get(aid, [])
+        title = _clean_str(getattr(art, "title", None))
+        body = _clean_str(getattr(art, "body", None))
+        text = "\n".join(p for p in (title, body) if p)
+        seen: set[str] = set()
+        for sent in split_sentences(text, min_chars=min_chars):
+            if len(sent) > max_chars or sent in seen:
+                continue
+            seen.add(sent)
+            is_ev = any(e in sent or sent in e for e in evidences)
+            rows.append(
+                {
+                    "article_id": aid,
+                    "incident_id": incident_id,
+                    "event_type": event_type,
+                    "sentence": sent,
+                    "is_evidence": is_ev,
+                    "n_chars": len(sent),
+                }
+            )
+
+    result = pd.DataFrame(rows)
+    if len(result):
+        logger.info(
+            "exploded %d articles -> %d sentences (%.0f%% evidence-matched)",
+            articles_df.shape[0], len(result), 100 * result["is_evidence"].mean(),
+        )
+    return result
+
+
 def sparse_member_ids(
     payload_df: pd.DataFrame, *, min_evidence_chars: int = MIN_EVIDENCE_CHARS
 ) -> set[str]:

@@ -208,6 +208,42 @@ def test_annotate_relations_retries_then_ok():
 # --------------------------------------------------------------------------- #
 
 
+def test_split_sentences_bengali_and_newlines():
+    from newsintel_staging.kg.bio import split_sentences
+    text = "ঢাকায় সংঘর্ষ হয়েছে। দুজন নিহত।\nPolice responded quickly. A case was filed!"
+    out = split_sentences(text, min_chars=5)
+    assert out == [
+        "ঢাকায় সংঘর্ষ হয়েছে।",
+        "দুজন নিহত।",
+        "Police responded quickly.",
+        "A case was filed!",
+    ]
+
+
+def test_explode_article_sentences_marks_evidence_and_maps_incident():
+    from newsintel_staging.kg.assemble import explode_article_sentences
+
+    payload = pd.DataFrame([{
+        "incident_id": "inc-1",
+        "event_type": "accident",
+        "evidence": [{"article_id": "a1", "text": SENT_EN}],
+        "members": [{"article_id": "a1", "summary": "s"}],
+    }])
+    articles = pd.DataFrame([{
+        "article_id": "a1",
+        "title": "Deadly highway crash",
+        "body": f"{SENT_EN} Traffic resumed after two hours on the highway. tiny",
+    }])
+    out = explode_article_sentences(payload, articles)
+    assert set(out["incident_id"]) == {"inc-1"}
+    by_sent = out.set_index("sentence")["is_evidence"]
+    assert by_sent[SENT_EN]                              # matched evidence
+    assert not by_sent["Traffic resumed after two hours on the highway."]
+    assert "tiny" not in by_sent.index                   # <20 chars filtered
+    # title is included as a sentence unit
+    assert "Deadly highway crash" in by_sent.index
+
+
 def test_explode_evidence_sentences_dedupes_and_filters():
     df = pd.DataFrame([{
         "incident_id": "inc-1",
