@@ -203,14 +203,19 @@ def set_prf(pred_set, gold_set, partial=False):
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     return prec, rec, f1
 
+_BAD = {"", "none", "nan", "null"}   # merge_silver wraps fields in lists, so None
+                                     # would otherwise leak in as the string "None"
+
 def silver_values(ref, keys):
     out = []
     for k in keys:
         v = ref.get(k)
-        if isinstance(v, list):
-            out += [str(x) for x in v]
-        elif v not in (None, ""):
-            out.append(str(v))
+        for x in (v if isinstance(v, list) else [v]):
+            if x is None:
+                continue
+            s = str(x).strip()
+            if s and s.lower() not in _BAD:
+                out.append(s)
     return out
 
 # %% [markdown]
@@ -230,10 +235,13 @@ print(pd.crosstab(type_df.gold, type_df.pred))
 # ## 2 — Entity precision/recall/F1 (exact + partial)
 
 # %%
+# Only `locations` is comparable: Pass-2 silver stores location_text (a string),
+# but tracks people/orgs as *counts* (victim_count, suspect_count), not name
+# lists — so NER person/org spans have nothing to match against. Evaluating them
+# here just produced artifacts (persons recall 1.0 = empty gold). Persons/orgs
+# quality is measured intrinsically in notebook 03 (seqeval), not end-to-end.
 ENTITY_FIELDS = {
     "locations": ["location", "locations", "district", "place", "location_text"],
-    "persons": ["persons", "victims", "accused"],
-    "organizations": ["organizations", "org"],
 }
 ent_scores, ner_errors = defaultdict(list), []
 for pred, ref, _ in pairs:
