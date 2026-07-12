@@ -27,6 +27,9 @@ NOTEBOOKS = {
     "nb08_evaluation_and_error_analysis.py": "08_evaluation_and_error_analysis.ipynb",
     "nb09_low_resource_export_and_inference_api.py": "09_low_resource_export_and_inference_api.ipynb",
     "nb10_event_type_classifier.py": "10_event_type_classifier.ipynb",
+    "nb11_prepare_sentence_evidence_dataset.py": "11_prepare_sentence_evidence_dataset.ipynb",
+    "nb12_train_generic_sentence_evidence_model.py": "12_train_generic_sentence_evidence_model.ipynb",
+    "nb13_train_generic_relevance_classifier.py": "13_train_generic_relevance_classifier.ipynb",
 }
 
 CELL_RE = re.compile(r"^# %%(?P<md> \[markdown\])?\s*$")
