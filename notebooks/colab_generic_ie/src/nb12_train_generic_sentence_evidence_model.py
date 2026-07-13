@@ -38,22 +38,67 @@ ARTIFACTS = ROOT / "artifacts" / "generic"
 for d in (MODEL_DIR, REPORTS, ARTIFACTS):
     d.mkdir(parents=True, exist_ok=True)
 
+# %% [markdown]
+# ## Hugging Face auth (Colab secret → `.env` fallback)
+#
+# Enables the model/tokenizer download without rate limits. Resolution order
+# works on Colab and in a VS Code remote session: existing `HF_TOKEN` env →
+# Colab secret → a `.env` file (`backend/.env` first — override `HF_ENV_FILE`).
+
+# %%
+def _resolve_hf_token():
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"], "env"
+    try:
+        from google.colab import userdata  # type: ignore
+        tok = userdata.get("HF_TOKEN")
+        if tok:
+            return tok, "colab-secret"
+    except Exception:
+        pass
+    for c in (os.environ.get("HF_ENV_FILE"), f"{REPO_DIR}/backend/.env",
+              f"{REPO_DIR}/.env", f"{REPO_DIR}/data/llm_calls/.env"):
+        if c and Path(c).exists():
+            for line in Path(c).read_text().splitlines():
+                line = line.strip()
+                if line.startswith("HF_TOKEN") and "=" in line:
+                    tok = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if tok:
+                        return tok, c
+    return None, None
+
+_tok, _src = _resolve_hf_token()
+if _tok:
+    os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = _tok
+    try:
+        from huggingface_hub import login
+        login(token=_tok, add_to_git_credential=False)
+    except Exception as exc:
+        print(f"hf login skipped ({exc}); token still set in env")
+    print(f"HF_TOKEN loaded from {_src}")
+else:
+    print("no HF_TOKEN found — model/tokenizer still download (may be rate-limited)")
+
 CFG = {
     "model_name": "xlm-roberta-base",   # stronger on Bengali than MiniLM (which lagged badly on bn).
     # alts: "microsoft/Multilingual-MiniLM-L12-H384" (smaller/faster), "distilbert-base-multilingual-cased"
-    "epochs": 3,
-    "batch_size": 16,           # xlm-r base is larger than MiniLM — halve the batch
-    "grad_accum": 2,            # …and accumulate to keep the effective batch ~32
-    "lr": 2e-5,
+    "epochs": 5,                # early stopping (patience 2) halts when val F1 plateaus
+    # ── tuned for a 96 GB GPU / 176 GB RAM box (H100-class) ──────────────────
+    "batch_size": 256,          # large batch — not memory-bound; grad_accum unnecessary
+    "grad_accum": 1,
+    "lr": 5e-5,                 # scaled up for the ~8× larger batch (linear rule) + warmup below
+    "warmup_ratio": 0.06,       # stabilises the large-batch start (no warmup → early underfit)
     "max_length": 192,          # target condition is short; sentences are short
-    "fp16": True,
-    "grad_checkpointing": False,
+    "precision": "bf16",        # H100/A100: more stable than fp16 at large batch; auto-falls back to fp16
+    "num_workers": 8,           # plenty of RAM/cores — feed the GPU instead of starving it
+    "grad_checkpointing": False,  # off: trades speed for memory, and memory isn't the constraint here
     "early_stopping_patience": 2,
     "export_onnx": True,
     "seed": 13,
     # ── imbalance fixes (Re-DocRED English pairs otherwise dominate ~76%) ────
     "balance_sources": True,    # oversample minority sources (newsintel / bn) during training
-    "drop_target_types": [],    # e.g. ["EVENT"] to drop the fuzzy event-level target
+    "drop_target_types": [],    # keep EVENT: dropping it gutted NewsIntel to ~5% of rows and
+                                # collapsed Bengali. EVENT is fuzzy but it carries the domain volume.
 }
 print(CFG)
 
@@ -174,6 +219,16 @@ def compute_metrics(eval_pred):
 # ## Train
 
 # %%
+# Precision: prefer bf16 on capable GPUs (H100/A100 — stable at large batch),
+# else fp16, else fp32. TF32 speeds up the fp32 matmuls either way.
+_cuda = torch.cuda.is_available()
+_bf16 = _cuda and CFG.get("precision") == "bf16" and torch.cuda.is_bf16_supported()
+_fp16 = _cuda and not _bf16
+if _cuda:
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+print(f"precision: {'bf16' if _bf16 else 'fp16' if _fp16 else 'fp32'} | tf32: {_cuda}")
+
 args = TrainingArguments(
     output_dir=str(MODEL_DIR / "checkpoints"),
     num_train_epochs=CFG["epochs"],
@@ -181,7 +236,12 @@ args = TrainingArguments(
     per_device_eval_batch_size=CFG["batch_size"] * 2,
     gradient_accumulation_steps=CFG["grad_accum"],
     learning_rate=CFG["lr"],
-    fp16=CFG["fp16"] and torch.cuda.is_available(),
+    warmup_ratio=CFG.get("warmup_ratio", 0.0),
+    bf16=_bf16,
+    fp16=_fp16,
+    tf32=_cuda,
+    dataloader_num_workers=CFG.get("num_workers", 0),
+    dataloader_pin_memory=True,
     eval_strategy="epoch",
     save_strategy="epoch",
     load_best_model_at_end=True,
@@ -391,25 +451,60 @@ print(select_evidence(
     target_description="number of people killed", top_k=2))
 
 # %% [markdown]
-# ## Optional — ONNX + INT8 export (CPU deployment)
+# ## ONNX + INT8 export (CPU deployment)
+#
+# **No `optimum`.** `optimum` pins specific `transformers` versions and, on
+# current Colab, crashes importing `FLAX_WEIGHTS_NAME` — and reinstalling it in a
+# live kernel doesn't help (the old `transformers` is already imported). We
+# export with **`torch.onnx`** (built into torch) and dynamic-quantize with
+# **`onnxruntime.quantization`** directly — robust and dependency-light.
 
 # %%
 if CFG["export_onnx"]:
+    onnx_dir = MODEL_DIR.parent / "evidence_onnx"
+    onnx_dir.mkdir(parents=True, exist_ok=True)
+    onnx_path, int8_path = onnx_dir / "model.onnx", onnx_dir / "model_int8.onnx"
     try:
         import subprocess, sys
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "optimum[onnxruntime]"], check=False)
-        from optimum.onnxruntime import ORTModelForSequenceClassification, ORTQuantizer
-        from optimum.onnxruntime.configuration import AutoQuantizationConfig
-        onnx_dir = MODEL_DIR.parent / "evidence_onnx"
-        ORTModelForSequenceClassification.from_pretrained(str(MODEL_DIR), export=True).save_pretrained(str(onnx_dir))
-        tokenizer.save_pretrained(str(onnx_dir))
-        q = ORTQuantizer.from_pretrained(str(onnx_dir))
-        q.quantize(save_dir=str(onnx_dir / "int8"),
-                   quantization_config=AutoQuantizationConfig.avx512_vnni(is_static=False, per_channel=False))
-        tokenizer.save_pretrained(str(onnx_dir / "int8"))
-        print("ONNX + INT8 →", onnx_dir)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnx", "onnxruntime"], check=False)
+        import onnx  # noqa: F401
+
+        class _LogitsOnly(torch.nn.Module):           # HF forward returns a dataclass; ONNX wants a tensor
+            def __init__(self, m): super().__init__(); self.m = m
+            def forward(self, input_ids, attention_mask):
+                return self.m(input_ids=input_ids, attention_mask=attention_mask).logits
+
+        wrapped = _LogitsOnly(model.to("cpu")).eval()   # eval() → no dropout/train-mode warning
+        dummy = tokenizer("target condition", "a candidate sentence", return_tensors="pt",
+                          truncation=True, max_length=CFG["max_length"])
+        # dynamo=False → the legacy TorchScript exporter. torch's new dynamo exporter
+        # forces opset 18 and emits a graph that INT8 quantize_dynamic rejects
+        # ([ShapeInferenceError] 768 vs 2); the legacy graph quantizes cleanly.
+        torch.onnx.export(
+            wrapped, (dummy["input_ids"], dummy["attention_mask"]), str(onnx_path),
+            input_names=["input_ids", "attention_mask"], output_names=["logits"],
+            dynamic_axes={"input_ids": {0: "batch", 1: "seq"}, "attention_mask": {0: "batch", 1: "seq"},
+                          "logits": {0: "batch"}},
+            opset_version=14, do_constant_folding=True, dynamo=False)
+        print("ONNX (fp32) →", onnx_path)
     except Exception as exc:
-        print(f"ONNX export skipped ({exc})")
+        print(f"ONNX export failed ({exc}) — falling back to the PyTorch model")
+        try:
+            onnx_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    # INT8 dynamic quantization — best-effort; fp32 ONNX still ships if it fails
+    if onnx_path.exists():
+        try:
+            from onnxruntime.quantization import quantize_dynamic, QuantType
+            quantize_dynamic(str(onnx_path), str(int8_path), weight_type=QuantType.QInt8)
+            print(f"INT8 → {int8_path}  ({int8_path.stat().st_size / 1e6:.0f} MB)")
+        except Exception as exc:
+            print(f"INT8 quantization skipped ({exc}) — serving fp32 ONNX instead")
+        tokenizer.save_pretrained(str(onnx_dir))
+
+    model.to(device)                                  # restore for any later cells
 
 # %% [markdown]
 # ## FastAPI `/evidence` endpoint (written to the export package)
@@ -426,24 +521,26 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 MODEL_ROOT = Path(__file__).parent / "models"
-INT8, PT = MODEL_ROOT / "evidence_onnx_int8", MODEL_ROOT / "evidence"
+ONNX_DIR = MODEL_ROOT / "evidence_onnx"
+ONNX_INT8, ONNX_FP32 = ONNX_DIR / "model_int8.onnx", ONNX_DIR / "model.onnx"
+PT = MODEL_ROOT / "evidence"
 MAX_LEN = 192
 app = FastAPI(title="Generic Evidence Selector", version="1.0")
 
-
-def _load():
-    from transformers import AutoTokenizer
-    if INT8.exists():
-        from optimum.onnxruntime import ORTModelForSequenceClassification
-        return (ORTModelForSequenceClassification.from_pretrained(str(INT8)),
-                AutoTokenizer.from_pretrained(str(INT8)), "int8")
-    import torch  # noqa
+from transformers import AutoTokenizer
+_onnx = ONNX_INT8 if ONNX_INT8.exists() else (ONNX_FP32 if ONNX_FP32.exists() else None)
+if _onnx is not None:                       # ONNX via onnxruntime (no optimum, no torch)
+    import onnxruntime as ort
+    _sess = ort.InferenceSession(str(_onnx), providers=["CPUExecutionProvider"])
+    tokenizer = AutoTokenizer.from_pretrained(str(ONNX_DIR))
+    backend = "onnx-int8" if _onnx == ONNX_INT8 else "onnx-fp32"
+else:                                       # PyTorch fallback
+    import torch
     from transformers import AutoModelForSequenceClassification
-    return (AutoModelForSequenceClassification.from_pretrained(str(PT)).eval(),
-            AutoTokenizer.from_pretrained(str(PT)), "pytorch")
+    _model = AutoModelForSequenceClassification.from_pretrained(str(PT)).eval()
+    tokenizer = AutoTokenizer.from_pretrained(str(PT))
+    backend = "pytorch"
 
-
-model, tokenizer, backend = _load()
 _SENT = re.compile(r"(?<=[\\u0964.!?])\\s+")
 
 
@@ -451,15 +548,28 @@ def _split(t):
     return [s.strip() for s in _SENT.split(unicodedata.normalize("NFC", t)) if len(s.strip()) >= 3]
 
 
+def _softmax1(logits):
+    import numpy as np
+    e = np.exp(logits - logits.max(axis=1, keepdims=True))
+    return (e / e.sum(axis=1, keepdims=True))[:, 1]
+
+
 def _scores(conds, sents, batch=64):
-    import numpy as np, torch
+    import numpy as np
     out = np.zeros(len(sents), dtype="float32")
     for s in range(0, len(sents), batch):
-        enc = tokenizer(conds[s:s + batch], sents[s:s + batch], return_tensors="pt",
-                        truncation=True, max_length=MAX_LEN, padding=True)
-        with torch.no_grad():
-            logits = model(**enc).logits
-        out[s:s + batch] = torch.softmax(torch.as_tensor(logits), -1)[:, 1].numpy()
+        if backend.startswith("onnx"):
+            enc = tokenizer(conds[s:s + batch], sents[s:s + batch], truncation=True,
+                            max_length=MAX_LEN, padding=True, return_tensors="np")
+            logits = _sess.run(None, {"input_ids": enc["input_ids"].astype("int64"),
+                                      "attention_mask": enc["attention_mask"].astype("int64")})[0]
+            out[s:s + batch] = _softmax1(logits)
+        else:
+            import torch
+            enc = tokenizer(conds[s:s + batch], sents[s:s + batch], return_tensors="pt",
+                            truncation=True, max_length=MAX_LEN, padding=True)
+            with torch.no_grad():
+                out[s:s + batch] = torch.softmax(_model(**enc).logits, -1)[:, 1].numpy()
     return out
 
 

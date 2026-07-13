@@ -44,13 +44,58 @@ EVENTS = ROOT / "data" / "events"
 PROCESSED = ROOT / "data" / "generic" / "processed"
 PROCESSED.mkdir(parents=True, exist_ok=True)
 
+# %% [markdown]
+# ## Hugging Face auth (Colab secret → `.env` fallback)
+#
+# Public datasets mostly load without a token, but one avoids rate limits and
+# enables any gated data. Resolution order works both on Colab and in a VS Code
+# remote session: existing `HF_TOKEN` env → Colab secret → a `.env` file
+# (`backend/.env` first — override with `HF_ENV_FILE`).
+
+# %%
+def _resolve_hf_token():
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"], "env"
+    try:
+        from google.colab import userdata  # type: ignore
+        tok = userdata.get("HF_TOKEN")
+        if tok:
+            return tok, "colab-secret"
+    except Exception:
+        pass
+    for c in (os.environ.get("HF_ENV_FILE"), f"{REPO_DIR}/backend/.env",
+              f"{REPO_DIR}/.env", f"{REPO_DIR}/data/llm_calls/.env"):
+        if c and Path(c).exists():
+            for line in Path(c).read_text().splitlines():
+                line = line.strip()
+                if line.startswith("HF_TOKEN") and "=" in line:
+                    tok = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if tok:
+                        return tok, c
+    return None, None
+
+_tok, _src = _resolve_hf_token()
+if _tok:
+    os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = _tok
+    try:
+        from huggingface_hub import login
+        login(token=_tok, add_to_git_credential=False)
+    except Exception as exc:
+        print(f"hf login skipped ({exc}); token still set in env")
+    print(f"HF_TOKEN loaded from {_src}")
+else:
+    print("no HF_TOKEN found — public datasets still load (may be rate-limited)")
+
+# %%
 CFG = {
     "neg_ratio": 3,               # hard negatives per positive
     "max_newsintel_events": None, # cap sources for a quick build (None = all)
-    "max_redocred_docs": 1000,          # capped: Re-DocRED English pairs otherwise dominate (~76% of rows)
+    "max_redocred_docs": 1000,          # capped: Re-DocRED English pairs otherwise dominate
     "max_redocred_rels_per_doc": 5,     # …and cap relations/doc so dense docs don't explode
-    "max_fever": 15000,
-    "max_hotpot": 8000,
+    "max_fever": 4000,                  # capped: cross-claim negatives × 15k claims swamped the set (~50%);
+                                        # 4k claims → ~16k rows keeps FEVER a minority vs newsintel/redocred
+    "max_hotpot": 1500,                 # ~1.5k questions → ~15-20k rows (each Q has many context sentences);
+                                        # capped so HotpotQA doesn't dominate the way FEVER did
     "seed": 13,
 }
 random.seed(CFG["seed"])
@@ -354,6 +399,17 @@ build_redocred()
 # skip gracefully.
 
 # %%
+def _fever_text(piece):
+    """Extract the sentence text from a FEVER evidence element. copenlu ships
+    `[page_title, sent_id, sentence_text]` tuples — the text is the longest
+    element (page titles / ids are short). Previously the whole tuple was
+    stringified into the 'sentence', which both corrupted the text and leaked
+    the gold-evidence marker."""
+    if isinstance(piece, (list, tuple)):
+        parts = [str(x) for x in piece]
+        return max(parts, key=len).strip() if parts else ""
+    return str(piece).strip()
+
 def build_fever():
     n_before = len(rows)
     ds = (safe_load_dataset("copenlu/fever_gold_evidence", split="train")
@@ -364,25 +420,35 @@ def build_fever():
     cols = set(ds.column_names)
     claim_c = next((c for c in ("claim", "query") if c in cols), None)
     ev_c = next((c for c in ("evidence", "evidence_text", "gold_evidence", "context") if c in cols), None)
-    lab_c = next((c for c in ("label", "verifiable") if c in cols), None)
     if not (claim_c and ev_c):
         print("fever: loaded but no evidence-text column — skipped")
         return
+    # collect (doc, claim, [clean evidence sentences])
+    records = []
     for i, ex in enumerate(ds):
         if i >= CFG["max_fever"]:
             break
         claim = str(ex[claim_c]).strip()
         ev = ex[ev_c]
-        ev_sents = ev if isinstance(ev, list) else [ev]
-        ev_sents = [str(s).strip() for s in ev_sents if str(s).strip()]
-        supports = str(ex.get(lab_c, "SUPPORTS")).upper().startswith(("SUP", "TRUE", "VERIF"))
-        if not claim or not ev_sents:
-            continue
-        doc_id = f"fever_{i}"
-        for k, s in enumerate(ev_sents):
+        pieces = ev if isinstance(ev, list) else [ev]
+        ev_sents = [t for t in (_fever_text(p) for p in pieces) if len(t) > 5 and not t.isdigit()]
+        if claim and ev_sents:
+            records.append((f"fever_{i}", claim, ev_sents))
+    # positives = gold evidence (SUPPORTS *or* REFUTES — both are evidence for the
+    # claim). Hard negatives = evidence sentences drawn from *other* claims (real
+    # Wikipedia sentences, unrelated) — no label leakage, proper (claim, sentence).
+    pool = [s for _, _, evs in records for s in evs]
+    for doc_id, claim, evs in records:
+        ev_set = set(evs)
+        for k, s in enumerate(evs):
             rows.append(make_row(doc_id, "CLAIM", claim, "claim to verify against evidence",
-                                 "", s, k, 1 if supports else 0, "fever"))
-    print(f"fever: +{len(rows) - n_before:,} rows")
+                                 "", s, k, 1, "fever"))
+        cand = [s for s in random.sample(pool, min(len(pool), len(evs) * CFG["neg_ratio"] * 3))
+                if s not in ev_set]
+        for k, s in enumerate(cand[: len(evs) * CFG["neg_ratio"]]):
+            rows.append(make_row(doc_id, "CLAIM", claim, "claim to verify against evidence",
+                                 "", s, 1000 + k, 0, "fever"))
+    print(f"fever: +{len(rows) - n_before:,} rows ({len(records):,} claims)")
 
 build_fever()
 
@@ -393,23 +459,45 @@ build_fever()
 # (naturally hard) negatives.
 
 # %%
+def _load_hotpot():
+    """`hotpot_qa` is a loading-script dataset (datasets ≥3 rejects it), so read
+    the Parquet auto-conversion via the HF **datasets-server** instead."""
+    import urllib.request
+    for ds_id in ("hotpot_qa", "hotpotqa/hotpot_qa"):
+        try:
+            api = (f"https://datasets-server.huggingface.co/parquet"
+                   f"?dataset={ds_id}&config=distractor&split=validation")
+            meta = json.load(urllib.request.urlopen(api, timeout=60))
+            files = meta.get("parquet_files", [])
+            # the endpoint can return all splits — keep validation only
+            urls = [f["url"] for f in files if f.get("url") and f.get("split") == "validation"]
+            urls = urls or [f["url"] for f in files if f.get("url")]
+            if not urls:
+                continue
+            df = pd.concat([pd.read_parquet(u) for u in urls[:1]], ignore_index=True)
+            print(f"loaded, {ds_id} parquet ({len(df):,} rows)")
+            return df.to_dict("records")
+        except Exception as exc:
+            print(f"hotpot parquet via {ds_id} failed ({exc})")
+    hf = safe_load_dataset("hotpot_qa", "distractor", split="validation")   # last resort
+    return list(hf) if hf is not None else None
+
 def build_hotpot():
     n_before = len(rows)
-    ds = safe_load_dataset("hotpot_qa", "distractor", split="validation")
-    if ds is None:
+    ds = _load_hotpot()
+    if not ds:
         print("hotpot: unavailable — skipped")
         return
     for i, ex in enumerate(ds):
         if i >= CFG["max_hotpot"]:
             break
         q = str(ex["question"]).strip()
-        ctx = ex["context"]                       # {'title':[...], 'sentences':[[...]]}
-        titles, sent_lists = ctx["title"], ctx["sentences"]
-        sup = ex["supporting_facts"]              # {'title':[...], 'sent_id':[...]}
-        sup_keys = set(zip(sup["title"], sup["sent_id"]))
+        ctx, sup = ex["context"], ex["supporting_facts"]     # nested structs
+        titles, sent_lists = list(ctx["title"]), list(ctx["sentences"])
+        sup_keys = set(zip(list(sup["title"]), [int(x) for x in sup["sent_id"]]))
         flat, pos_idx, k = [], set(), 0
         for title, slist in zip(titles, sent_lists):
-            for sid, s in enumerate(slist):
+            for sid, s in enumerate(list(slist)):
                 s = str(s).strip()
                 if len(s) < 3:
                     continue

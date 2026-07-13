@@ -1,74 +1,138 @@
-# notebooks/colab_generic_ie — Low-Resource Generic IE Pipeline (Google Colab)
+# notebooks/colab_generic_ie — Generic Document-Intelligence Pipeline (Google Colab)
 
-A Colab-targeted, public-dataset-augmented pipeline that distills your existing
-LLM-generated event JSON into small multilingual (Bangla + English) models:
-NER → Relation Extraction → Knowledge Graph → generic JSON event extraction →
-CPU-deployable package. **No LLM in production; no manual annotation.**
+A Colab-targeted, LLM-free pipeline that distills your existing LLM-generated
+event JSON (+ public datasets) into a stack of small **multilingual (Bangla +
+English)** models. It covers the full modern document-intelligence chain —
+relevance → event typing → evidence selection → NER → relation extraction →
+knowledge graph → structured JSON — and exports **CPU-deployable ONNX/INT8 +
+FastAPI** packages. **No LLM in production; no manual annotation.**
 
-Related but distinct from `notebooks/kg/` (the local Ollama/MPS distillation
-track): this series adds public datasets (WikiANN, MultiCoNER, DocRED),
-dictionary weak labels, ONNX/INT8 export, and a FastAPI inference package.
+The LLM (staging Pass-1/Pass-2) is used only as a *teacher* to generate silver
+labels; every model here runs on CPU/GPU at $0/doc.
+
+## The pipeline
+
+```
+Document
+  → 13  Relevance Classifier      relevant vs not (first gate)
+  → 10  Event-Type Classifier     accident / disaster / crime (multi-label)
+  → 12  Sentence-Evidence Selector target-conditioned sentence selection
+  → 03  Generic NER               13 entity types
+  → 05  Relation Extraction       19 relations
+  → 06  Knowledge Graph           entity-linked triples
+  → 07  Generic JSON Extraction   the assembled event record
+  → Vector store + SQL + Graph    → RAG / analytics / copilot
+```
+
+Build/train order differs from this inference order — see [Run order](#run-order).
 
 ## Paths
 
-The repo is assumed to be synced to Google Drive; every notebook mounts Drive
-automatically and reads the existing pipeline state directly:
+Every notebook mounts Google Drive and reads the existing pipeline state:
 
 ```
 DRIVE_ROOT = /content/drive/MyDrive
 REPO_DIR   = {DRIVE_ROOT}/newsintel-ai        (override with NEWSINTEL_ROOT)
-DATA_DIR   = {REPO_DIR}/data/staging          ← input: pass-2 event parquets + cleaned articles
+DATA_DIR   = {REPO_DIR}/data/staging          ← inputs: Pass-1/2 parquets + article bodies
 LLM_DIR    = {REPO_DIR}/data/llm_calls        ← input: LLM teacher log
 ```
 
-Silver labels come straight from the staging pass-2 parquets
-(`05_pass2_accident`, `06_pass2_disaster`, `07_pass2_crop_report`,
-`07b_pass2_crime` — dryruns excluded); `data/events/` JSON is an optional
-extra drop-zone. Articles for notebook 07 come from
-`02_cleaned_articles.parquet`. All *outputs* are namespaced under `generic/`
-so nothing collides with the existing staging pipeline:
+**Silver labels** come from the staging parquets — Pass-1 flags
+(`03_pass1_results.parquet`: `no_event`, `has_accident/disaster/crop_report/crime`)
+and Pass-2 events (`05/06/07/07b_pass2_*.parquet`, dryruns excluded). Article
+bodies come from `02b_prefilter_results.parquet` (the ~46k prefilter set) with a
+fallback to `02_cleaned_articles.parquet`. `data/events/` JSON is an optional
+extra drop-zone.
+
+**All outputs** are namespaced under `generic/` so nothing collides with staging:
 
 ```
-data/generic/public/      data/generic/processed/
-models/generic/ner/       models/generic/re/      models/generic/kg/
-reports/generic/          artifacts/generic/
+data/generic/public/       data/generic/processed/
+models/generic/{relevance,event_type,ner,re,kg,evidence}/
+reports/generic/           artifacts/generic/
 ```
+
+## Notebooks (build order)
+
+| # | Notebook | Role | Key output |
+|---|----------|------|-----------|
+| 01 | `01_setup_and_data_download` | download public data | WikiANN bn+en, MultiCoNER (conll), Re-DocRED, SemEval-2010-8, gazetteer seed |
+| 02 | `02_prepare_generic_ner_dataset` | NER dataset | `ner_*.jsonl` — unified 23-label BIO (public + dict weak labels + Pass-2 silver) |
+| 03 | `03_train_generic_ner_model` | **NER model** | `models/generic/ner/…` + seqeval + `predict_entities()` |
+| 04 | `04_prepare_relation_extraction_dataset` | RE dataset | `re_*.jsonl` — 19 relations, `[E1]/[E2]` marked, 1:2 negatives |
+| 05 | `05_train_generic_re_model` | **RE model** | `models/generic/re/…` + confusion matrix + `predict_relation()` |
+| 06 | `06_kg_builder_and_entity_linking` | **KG** | `models/generic/kg/*.csv`, `kg_graph.html`, Neo4j CSVs, entity linking |
+| 07 | `07_generic_json_extraction_pipeline` | **end-to-end extractor** | `sample_extracted_events.jsonl`; GPU-batched; consumes `event_type_scores.parquet` |
+| 08 | `08_evaluation_and_error_analysis` | e2e eval | `reports/generic/*` vs Pass-2 silver, id-aligned |
+| 09 | `09_low_resource_export_and_inference_api` | export | ONNX+INT8 + FastAPI zip for the NER/RE extractor |
+| 10 | `10_event_type_classifier` | **event-type model** | multi-label XLM-R (accident/disaster/crime) → `event_type_scores.parquet` |
+| 11 | `11_prepare_sentence_evidence_dataset` | evidence dataset | target-conditioned `(target, sentence)` rows from NewsIntel+Re-DocRED+FEVER+HotpotQA |
+| 12 | `12_train_generic_sentence_evidence_model` | **evidence selector** | XLM-R pair classifier + `select_evidence()` + ONNX/INT8 + FastAPI |
+| 13 | `13_train_generic_relevance_classifier` | **relevance gate** | binary XLM-R (recall-tuned) → `relevance_scores.parquet` |
 
 ## Run order
 
-| # | Notebook | Output |
-|---|----------|--------|
-| 01 | `01_setup_and_data_download` | `data/generic/public/` — WikiANN bn+en, MultiCoNER, DocRED, SemEval-2010-8 (TACRED fallback), gazetteer seed |
-| 02 | `02_prepare_generic_ner_dataset` | `data/generic/processed/ner_*.jsonl` — unified 23-label BIO (public + dict weak labels + pass-2 silver) |
-| 03 | `03_train_generic_ner_model` | `models/generic/ner/xlmr_generic_ner/` + seqeval metrics + `predict_entities()` |
-| 04 | `04_prepare_relation_extraction_dataset` | `data/generic/processed/re_*.jsonl` — 19 relations, `[E1]/[E2]` marked, 1:2 negatives |
-| 05 | `05_train_generic_re_model` | `models/generic/re/xlmr_generic_re/` + confusion matrix + `predict_relation()` |
-| 06 | `06_kg_builder_and_entity_linking` | `models/generic/kg/*.csv`, `artifacts/generic/kg_graph.html`, Neo4j CSVs, entity linking |
-| 07 | `07_generic_json_extraction_pipeline` | `artifacts/generic/sample_extracted_events.jsonl` — end-to-end, config-driven event types |
-| 08 | `08_evaluation_and_error_analysis` | `reports/generic/*_errors.csv`, `e2e_eval_summary.json` vs pass-2 silver reference |
-| 09 | `09_low_resource_export_and_inference_api` | ONNX+INT8, latency benchmark, `artifacts/generic/newsintel_generic_extractor.zip` (FastAPI) |
+**Build / train** (each independent once its dataset exists):
+```
+data:   01 → 02, 04, 11
+models: 03 (NER), 05 (RE), 06 (KG), 10 (event-type), 12 (evidence), 13 (relevance)
+```
 
-Validated against the local repo state: the silver loaders produce **8,129
-NER sentences**, **7,050 RE pairs (+2:1 negatives)**, and **37,320 KG
-triples** from the current pass-2 parquets.
+**Inference pipeline** (the order things actually run at serve time):
+```
+13 relevance → 10 event-type → 12 evidence → 07 extraction (uses 03/05/06) → 08 eval → 09 export
+```
+Downstream notebooks read the upstream score parquets: `07` types articles from
+`event_type_scores.parquet` (nb10); `relevance_scores.parquet` (nb13) gates which
+documents proceed.
+
+## Model scorecard
+
+Measured on the current repo/Drive state (balanced datasets, XLM-R base):
+
+| Model | nb | Metric |
+|-------|----|--------|
+| **NER** (13 types) | 03 | seqeval **F1 0.84** — DISASTER 0.97, VEHICLE 0.93, CRIME 0.92, PERSON 0.91, LOCATION 0.82, ORG 0.77 |
+| **Relation Extraction** (19) | 05 | accuracy **0.94**, macro-F1 **0.78** |
+| **Knowledge Graph** | 06 | ~42k triples, entity-linked (bn↔en aliases + gazetteer) |
+| **Sentence-Evidence Selector** | 12 | NewsIntel ranking **MRR 0.886**, ATTRIBUTE **Recall@5 0.944**, ROC-AUC 0.887; Bengali `death_count` demo 0.69 vs 0.06 |
+| **Event-Type Classifier** | 10 | multi-label on Pass-1 `has_*` silver (accident/disaster/crime); benchmark printed on run |
+| **Relevance Gate** | 13 | binary on Pass-1 `no_event`; threshold tuned to recall-floor 0.97; benchmark printed on run |
+
+The evidence selector is trained on 4 sources (NewsIntel EVENT/ATTRIBUTE,
+Re-DocRED RELATION, FEVER CLAIM, HotpotQA QUESTION), so it generalizes beyond
+news to reports, research, legal, and RAG re-ranking — the target is passed at
+inference (`select_evidence(document, target, target_type, …)`).
 
 ## Colab usage
 
-Upload a notebook to Colab (GPU runtime recommended for 03/05) and run
-top-to-bottom — each notebook mounts Drive itself. If the repo lives
-elsewhere, set `NEWSINTEL_ROOT` before the first cell. If no staging parquets
-are found, notebooks fall back to `data/events/` JSON, then to placeholder
-samples with `TODO` markers, so everything still runs end-to-end.
+Open a notebook, pick a **GPU runtime**, run top-to-bottom — each mounts Drive
+itself. Set `NEWSINTEL_ROOT` if the repo lives elsewhere. Missing staging
+parquets fall back to `data/events/` JSON, then to built-in demo samples, so
+every notebook runs end-to-end.
 
-Defaults are Colab-small (2 epochs, batch 16, `xlm-roberta-base`); each
-training notebook has a `CFG` dict at the top for larger runs or the
-`distilbert-base-multilingual-cased` alternative.
+Each training notebook has a `CFG` dict at the top. Batch-size guidance for the
+XLM-R base trainers (10/12/13):
+
+| GPU (VRAM) | batch_size | grad_accum | notes |
+|---|---|---|---|
+| T4 (16 GB, free) | 8 | 4 | `gradient_checkpointing=True` if OOM |
+| L4 (24 GB) | 16 | 2 | |
+| A100 (40 GB) | 32–48 | 1 | |
+| A100/H100 (80 GB) | 96–128 | 1 | ↑ `lr`→~4e-5 + warmup; or use `xlm-roberta-large` for a quality bump |
 
 ## Editing the notebooks
 
-The `.ipynb` files are **generated** — edit the jupytext percent-format
-sources in `src/` and rebuild:
+The `.ipynb` files are **generated** — edit the jupytext percent-format sources
+in `src/` and rebuild:
 
 ```bash
 python notebooks/colab_generic_ie/build_notebooks.py
+```
+
+## CPU deployment
+
+Notebooks 09 and 12 export **ONNX + INT8** (via `torch.onnx` + `onnxruntime`,
+no `optimum`) and write a **FastAPI** package. The evidence API (`/evidence`,
+`/health`) serves INT8 → fp32-ONNX → PyTorch, whichever artifact is present.
 ```
