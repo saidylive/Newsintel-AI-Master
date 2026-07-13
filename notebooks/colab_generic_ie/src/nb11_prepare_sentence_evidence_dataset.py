@@ -47,8 +47,9 @@ PROCESSED.mkdir(parents=True, exist_ok=True)
 CFG = {
     "neg_ratio": 3,               # hard negatives per positive
     "max_newsintel_events": None, # cap sources for a quick build (None = all)
-    "max_redocred_docs": 3000,
-    "max_fever": 20000,
+    "max_redocred_docs": 1000,          # capped: Re-DocRED English pairs otherwise dominate (~76% of rows)
+    "max_redocred_rels_per_doc": 5,     # …and cap relations/doc so dense docs don't explode
+    "max_fever": 15000,
     "max_hotpot": 8000,
     "seed": 13,
 }
@@ -320,7 +321,10 @@ def build_redocred():
                       for h, t, r, e in zip(labels.get("head", []), labels.get("tail", []),
                                             labels.get("relation_id", labels.get("relation_text", [])),
                                             labels.get("evidence", []))]
+        rels_this_doc = 0
         for lab in labels:
+            if rels_this_doc >= CFG["max_redocred_rels_per_doc"]:   # cap dense docs
+                break
             try:
                 h = doc["vertexSet"][lab["h"]][0]["name"]
                 t = doc["vertexSet"][lab["t"]][0]["name"]
@@ -329,6 +333,7 @@ def build_redocred():
             ev_ids = set(lab.get("evidence", []) or [])
             if not ev_ids:
                 continue
+            rels_this_doc += 1
             target = f"{h} ⟶ {t}"
             desc = str(lab.get("r", "relation"))
             doc_id = f"redocred_{di}"
