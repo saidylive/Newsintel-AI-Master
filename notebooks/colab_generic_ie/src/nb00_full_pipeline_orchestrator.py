@@ -126,11 +126,24 @@ CFG = {
     "prefilter": {"cosine_threshold": 0.60, "cosine_threshold_bn": 0.72,
                   "blob_char_limit": 800},
     "evidence_top_k": 3,          # sentences kept per (article, target)
-    "evidence_batch": 64,
+    # Stage 5 speed knobs. batch is GLOBAL (pairs are flattened across articles),
+    # so it can be large: T4 256 · L4 384 · A100 512+ (halve on OOM).
+    "evidence_batch": 384,
+    "evidence_max_length": 128,   # sentences are short; 128 ≈ 1.4x faster than 192
+    "evidence_max_sents": 40,     # cap sentences/article — the tail is rarely evidence
+    # Stage 6 speed knobs. T4 128/256 · L4 192/384 · A100 256/512 (halve on OOM).
+    "ner_batch": 192,
+    "re_batch": 384,
+    "re_max_length": 192,         # marked sentences are short; 256 was wasteful
+    "extract_max_sents": 40,      # cap sentences/article for NER (matches evidence)
     # Stage 3/4 abort if a cached score file doesn't cover the articles entering
     # the stage (unscored rows would be dropped silently). True = proceed on the
     # scored subset anyway, knowing the funnel counts describe that subset only.
     "allow_coverage_gap": False,
+    # Foreign (non-Bangladesh) events are always FLAGGED via `is_foreign`.
+    # True also drops them from the output. Off by default — the detector keys
+    # off country tokens and misses foreign cities, so dropping loses recall.
+    "drop_foreign": False,
     "seed": 0,
 }
 print(json.dumps(CFG, indent=2))
@@ -156,6 +169,13 @@ except Exception:                       # plain-python fallback
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 GPU_NAME = torch.cuda.get_device_name(0) if DEVICE == "cuda" else "cpu"
 print(f"device: {DEVICE}  ({GPU_NAME})")
+if DEVICE == "cuda":
+    _vram = torch.cuda.get_device_properties(0).total_memory / 1e9
+    print(f"VRAM: {_vram:.0f} GB  |  bf16: {torch.cuda.is_bf16_supported()}")
+else:
+    print("!!  NO GPU — Stage 3/4/5/6 run model inference and will be ~50-70x slower.\n"
+          "    Colab: Runtime → Change runtime type → GPU (T4/L4/A100).\n"
+          "    'High-RAM' adds system memory, NOT compute — it does not help here.")
 
 FUNNEL = []   # one row per stage: {stage, n_in, n_out, secs, rows_per_s, gpu_gb, note}
 
@@ -499,9 +519,20 @@ ner_pipe = re_model = re_tokenizer = None
 import re as _re
 try:
     from transformers import pipeline
-    ner_pipe = pipeline("token-classification", model=str(NER_DIR), tokenizer=str(NER_DIR),
-                        aggregation_strategy="first", device=_device_idx)
-    print("NER model loaded")
+    # use_fast is critical for Bengali. With a SLOW tokenizer the pipeline cannot
+    # get word_ids and falls back to `is_subword = " " not in sentence[i-1:i+1]`
+    # — i.e. it infers word boundaries from SPACES. Bengali words are written
+    # without internal spaces and SentencePiece shreds them, so the heuristic
+    # misfires and single letters (ভ, ব, ন …) surface as standalone entities.
+    _ner_tok = AutoTokenizer.from_pretrained(str(NER_DIR), use_fast=True)
+    if not _ner_tok.is_fast:
+        print("!!  NER tokenizer is SLOW — expect fragmented Bengali entities.\n"
+              "    Re-save it from notebook 03 with a fast tokenizer (tokenizer.json).")
+    ner_pipe = pipeline("token-classification", model=str(NER_DIR), tokenizer=_ner_tok,
+                        aggregation_strategy="first", device=_device_idx,
+                        torch_dtype=torch.float16 if DEVICE == "cuda" else None)
+    print(f"NER model loaded ({'fp16' if DEVICE == 'cuda' else 'fp32'}, "
+          f"tokenizer fast={_ner_tok.is_fast})")
 except Exception as exc:
     print(f"WARNING: NER model unavailable ({exc}) — dictionary fallback only")
 try:
@@ -556,6 +587,16 @@ def merge_adjacent(ents, sentence, max_gap=2):
         else:
             merged.append({**e, "text": sentence[e["start"]:e["end"]].strip()})
     return [e for e in merged if e["text"]]
+def _is_fragment(text, etype):
+    """A 1-char span is never a real place/person/org — it's tokenizer debris.
+    Numbers are exempt ('৫' is a valid NUMBER)."""
+    t = text.strip()
+    if not t:
+        return True
+    if etype in ("NUMBER", "QUANTITY"):
+        return False
+    return len(t) < 2
+
 def _ner_assemble(sentence, model_out):
     ents = [{"text": e["word"].strip(), "type": e["entity_group"], "start": int(e["start"]),
              "end": int(e["end"]), "score": round(float(e["score"]), 4)} for e in model_out]
@@ -563,7 +604,10 @@ def _ner_assemble(sentence, model_out):
     for e in ner_dictionary(sentence):
         if not any(s < e["end"] and e["start"] < t for s, t in taken):
             ents.append(e)
-    return merge_adjacent(ents, sentence)
+    merged = merge_adjacent(ents, sentence)
+    # drop sub-word debris AFTER merging (merge may legitimately rebuild a word
+    # from adjacent fragments — only what survives alone is real debris)
+    return [e for e in merged if not _is_fragment(e["text"], e["type"])]
 
 NER_CACHE, RE_CACHE = {}, {}
 def ner_predict(sentence):
@@ -676,6 +720,88 @@ def kg_validate(relations):
             r["kg_validated"] = True
     return relations
 
+# %% [markdown]
+# ## Normalizers — location canonicalization + date resolution
+#
+# **Locations:** `ঢাকা / ঢাকার / ঢাকায়` are one place in three Bengali case
+# forms; left raw they fragment into thousands of singleton "locations". We reuse
+# the repo's gazetteer map rather than blind suffix-stripping — `সাভার` (Savar)
+# genuinely *ends* in `র`, so stripping it would corrupt the name. Order matters:
+# try the full surface first, and only then strip the suffix that
+# `normalize_bn_location` leaves behind (`ঢাকার → 'Dhakaর' → 'Dhaka'`).
+#
+# **Dates:** the NER `DATE` class captures relative expressions (`গতকাল`
+# =yesterday, `বুধবার` =Wednesday) and times-of-day (`রাতে` =at night), none of
+# which are dates. We resolve what we can against `published_at` and stop
+# calling the rest "dates".
+
+# %%
+from datetime import timedelta
+
+try:
+    from newsintel_staging.pipeline.location import (_BN_PLACE_MAP, normalize_bn_location,
+                                                     _is_foreign_location)
+    _GAZ_OK = True
+except Exception as exc:
+    print(f"gazetteer map unavailable ({exc}) — locations stay raw")
+    _BN_PLACE_MAP, _GAZ_OK = {}, False
+    def normalize_bn_location(t):
+        return t
+    def _is_foreign_location(t):
+        return False
+
+_BN_CHAR = _re.compile(r"[ঀ-৿]")
+_BN_TRAIL = _re.compile(r"[ঀ-৿]+$")
+
+def canon_location(text):
+    """Bengali/English location surface → canonical English name (or raw)."""
+    t = str(text).strip(" ,।-")
+    if not t or not _GAZ_OK:
+        return t
+    if t in _BN_PLACE_MAP:            # exact full match FIRST — protects সাভার→Savar
+        return _BN_PLACE_MAP[t]
+    if not _BN_CHAR.search(t):        # already English
+        return t
+    en = normalize_bn_location(t)     # ঢাকার → 'Dhakaর'
+    en = _BN_TRAIL.sub("", en).strip()  # strip the leftover case suffix → 'Dhaka'
+    return en if en and not _BN_CHAR.search(en) else t
+
+# --- dates -----------------------------------------------------------------
+BN_RELATIVE = {"গতকাল": -1, "আজ": 0, "আজকে": 0, "আগামীকাল": 1, "পরশু": -2}
+BN_WEEKDAY = {"সোমবার": 0, "মঙ্গলবার": 1, "বুধবার": 2, "বৃহস্পতিবার": 3,
+              "শুক্রবার": 4, "শনিবার": 5, "রোববার": 6, "রবিবার": 6}
+BN_TIMEOFDAY = ("সকালে", "দুপুরে", "বিকেলে", "সন্ধ্যায়", "রাতে", "ভোরে", "রাত",
+                "সকাল", "দুপুর", "বিকেল", "সন্ধ্যা")
+
+def _is_timeofday(m):
+    return any(t == m.strip() or m.strip().startswith(t) for t in BN_TIMEOFDAY)
+
+def resolve_date(mention, pub):
+    """Relative Bengali date mention + publication date → ISO date, else None."""
+    if pub is None:
+        return None
+    m = str(mention).strip()
+    for k, delta in BN_RELATIVE.items():
+        if k in m:
+            return (pub + timedelta(days=delta)).date().isoformat()
+    for k, wd in BN_WEEKDAY.items():
+        if k in m:                       # most recent such weekday at/before pub
+            return (pub - timedelta(days=(pub.weekday() - wd) % 7)).date().isoformat()
+    return None
+
+def _pub_dt(published_at):
+    try:
+        ts = pd.to_datetime(published_at, errors="coerce", utc=True)
+        return None if pd.isna(ts) else ts.tz_localize(None)
+    except Exception:
+        return None
+
+assert canon_location("ঢাকার") == "Dhaka" and canon_location("ঢাকায়") == "Dhaka"
+assert canon_location("চট্টগ্রামের") == "Chittagong"
+assert canon_location("সাভার") == "Savar", "suffix-strip corrupted a real -র place name"
+print("normalizers ok — ঢাকা/ঢাকার/ঢাকায় → Dhaka, সাভার → Savar preserved")
+
+# %%
 def extract_event(article, article_id="", source="", published_at=""):
     text = norm(article)
     sentences = split_sentences(text)
@@ -699,23 +825,58 @@ def extract_event(article, article_id="", source="", published_at=""):
             if vals and attr not in attributes:
                 attributes[attr] = vals[0] if len(vals) == 1 else vals
     def uniq(seq):
-        return sorted({s for s in seq})
+        return sorted({s for s in seq if s})
     lang = "bn" if _re.search(r"[ঀ-৿]", text) else "en"
-    n_signals = len(all_relations) + len(attributes)
+
+    # locations: canonical (analysable) + raw surfaces (traceable)
+    loc_raw = [e["text"] for e in all_entities if e["type"] == "LOCATION"]
+    loc_canon = uniq(canon_location(t) for t in loc_raw)
+    # geographic scope: this is a *Bangladesh* public-safety pipeline, but the
+    # corpus carries foreign wire stories (e.g. an Indian stampede). Flag rather
+    # than drop: the detector keys off country tokens, so it catches
+    # India/Pakistan/Myanmar but NOT foreign cities (Kolkata, London).
+    # "foreign" = has a foreign location AND no Bangladeshi one.
+    foreign_locs = [l for l in loc_canon if _is_foreign_location(l)]
+    bd_locs = [l for l in loc_canon if not _is_foreign_location(l)]
+    is_foreign = bool(foreign_locs) and not bd_locs
+    # dates: split the DATE class into real date mentions vs times-of-day, and
+    # resolve the relative ones against the publication date
+    date_raw = [e["text"] for e in all_entities if e["type"] == "DATE"]
+    pub = _pub_dt(published_at)
+    date_mentions = [d for d in date_raw if not _is_timeofday(d)]
+    resolved = uniq(r for r in (resolve_date(d, pub) for d in date_mentions) if r)
+
+    # confidence: blend the models' OWN probabilities with attribute coverage.
+    # The old formula (0.3 + 0.1*n_signals + …) saturated — 62% of events scored
+    # exactly 1.0 — because it measured extraction VOLUME, not correctness.
+    ner_conf = float(np.mean([e["score"] for e in all_entities])) if all_entities else 0.0
+    re_conf = float(np.mean([r["score"] for r in all_relations])) if all_relations else 0.0
+    want = EVENT_SCHEMA[event_type]["attributes"] if event_type else {}
+    attr_cov = len([k for k in attributes if k in want]) / len(want) if want else 0.0
+    confidence = round(0.5 * ner_conf + 0.3 * re_conf + 0.2 * attr_cov, 3)
+
     return {
         "event_id": f"evt_{abs(hash(text)) % 10**10}", "article_id": article_id,
         "domain": "public_safety", "event_type": event_type or "unknown",
         "title": sentences[0][:120] if sentences else "",
         "summary": " ".join(evidence[:2])[:400], "language": lang, "source": source,
         "published_at": published_at,
-        "locations": uniq(e["text"] for e in all_entities if e["type"] == "LOCATION"),
+        "locations": loc_canon,                    # canonical
+        "location_mentions": uniq(loc_raw),        # raw surfaces
+        "foreign_locations": foreign_locs,
+        "is_foreign": is_foreign,                  # non-BD event → filter downstream
         "persons": uniq(e["text"] for e in all_entities if e["type"] == "PERSON"),
         "organizations": uniq(e["text"] for e in all_entities if e["type"] == "ORG"),
-        "dates": uniq(e["text"] for e in all_entities if e["type"] == "DATE"),
+        "date_mentions": uniq(date_mentions),      # was "dates" — these are surfaces
+        "dates_resolved": resolved,                # ISO, relative-to-published_at
+        "time_mentions": uniq(d for d in date_raw if _is_timeofday(d)),
         "entities": [{k: e[k] for k in ("text", "type", "score")} for e in all_entities],
         "relations": all_relations, "attributes": attributes,
         "evidence_sentences": evidence[:5],
-        "confidence": round(min(1.0, 0.3 + 0.1 * min(n_signals, 6) + 0.1 * min(trigger_hits, 1)), 2),
+        "confidence": confidence,
+        "confidence_components": {"ner": round(ner_conf, 3), "re": round(re_conf, 3),
+                                  "attr_coverage": round(attr_cov, 3),
+                                  "n_signals": len(all_relations) + len(attributes)},
     }
 print("extraction chain ready")
 
@@ -777,36 +938,76 @@ try:
 except Exception as exc:
     print(f"WARNING: evidence model unavailable ({exc}) — Stage 5 skipped")
 
+def _cond_of(target, event_type, target_type="ATTRIBUTE", target_description=""):
+    return f"type: {target_type} | target: {target} | need: {target_description} | event: {event_type or ''}"
+
 @torch.no_grad()
-def _ev_score(conds, sents, batch):
-    scores = np.zeros(len(sents), dtype="float32")
-    for s in range(0, len(sents), batch):
-        enc = ev_tok(conds[s:s + batch], sents[s:s + batch], return_tensors="pt",
-                     truncation=True, max_length=192, padding=True).to(DEVICE)
-        scores[s:s + batch] = torch.softmax(ev_mdl(**enc).logits, -1)[:, 1].cpu().numpy()
+def _ev_score_all(conds, sents, batch, max_length, desc="evidence"):
+    """One batched pass over ALL (condition, sentence) pairs.
+
+    Batching per-article (≈25 rows) leaves the GPU idle; batching globally keeps
+    it saturated. Pairs are length-sorted so each batch pads to its own longest
+    row instead of the corpus longest — typically a further ~2x.
+    """
+    from tqdm.auto import tqdm
+    n = len(sents)
+    scores = np.zeros(n, dtype="float32")
+    order = sorted(range(n), key=lambda i: len(sents[i]))
+    amp = torch.autocast("cuda", dtype=torch.float16) if DEVICE == "cuda" else _nullctx()
+    with amp:
+        for s in tqdm(range(0, n, batch), desc=desc):
+            idx = order[s:s + batch]
+            enc = ev_tok([conds[i] for i in idx], [sents[i] for i in idx], return_tensors="pt",
+                         truncation=True, max_length=max_length, padding=True).to(DEVICE)
+            p = torch.softmax(ev_mdl(**enc).logits.float(), -1)[:, 1].cpu().numpy()
+            scores[idx] = p
     return scores
 
+import contextlib
+def _nullctx():
+    return contextlib.nullcontext()
+
 def select_evidence(document, target, target_type="ATTRIBUTE", event_type=None, top_k=3):
+    """Single-document convenience API (the bulk path below batches globally)."""
     sents = document if isinstance(document, list) else split_sentences(document)
     if not sents or ev_mdl is None:
         return []
-    cond = f"type: {target_type} | target: {target} | need:  | event: {event_type or ''}"
-    scores = _ev_score([cond] * len(sents), sents, CFG["evidence_batch"])
+    cond = _cond_of(target, event_type, target_type)
+    scores = _ev_score_all([cond] * len(sents), sents, CFG["evidence_batch"],
+                           CFG["evidence_max_length"], desc="")
     ranked = sorted(zip(sents, scores), key=lambda x: -x[1])[:top_k]
     return [{"sentence": s, "score": round(float(sc), 4)} for s, sc in ranked]
 
 evidence_rows = []
 with Stage("Stage 5 · evidence selection", n_in=len(articles)) as st:
     if CFG["run"]["evidence"] and ev_mdl is not None:
-        from tqdm.auto import tqdm
-        for a in tqdm(articles, desc="evidence"):
+        # 1. flatten every (article, target, sentence) into one work-list
+        meta, conds, sents_flat = [], [], []
+        for a in articles:
             etype = CLASSIFIER_TYPE.get(a["id"])
-            sents = split_sentences(a["text"])
+            sents = split_sentences(a["text"])[:CFG["evidence_max_sents"]]
             for tgt in TARGETS_BY_TYPE.get(etype, ["location"]):
-                for ev in select_evidence(sents, tgt, "ATTRIBUTE", etype, CFG["evidence_top_k"]):
-                    evidence_rows.append({"article_id": a["id"], "event_type": etype,
-                                          "target": tgt, **ev})
-        note = f"{len(evidence_rows):,} (target,sentence) rows"
+                cond = _cond_of(tgt, etype)
+                for sent in sents:
+                    meta.append((a["id"], etype, tgt))
+                    conds.append(cond)
+                    sents_flat.append(sent)
+        print(f"evidence pairs: {len(sents_flat):,} "
+              f"({len(articles):,} articles × ~{len(sents_flat) / max(len(articles), 1):.1f} pairs)")
+
+        # 2. one big batched pass
+        all_scores = _ev_score_all(conds, sents_flat, CFG["evidence_batch"],
+                                   CFG["evidence_max_length"])
+
+        # 3. group → top-k per (article, target)
+        grouped = {}
+        for (aid, etype, tgt), sent, sc in zip(meta, sents_flat, all_scores):
+            grouped.setdefault((aid, etype, tgt), []).append((sent, sc))
+        for (aid, etype, tgt), lst in grouped.items():
+            for sent, sc in sorted(lst, key=lambda x: -x[1])[:CFG["evidence_top_k"]]:
+                evidence_rows.append({"article_id": aid, "event_type": etype, "target": tgt,
+                                      "sentence": sent, "score": round(float(sc), 4)})
+        note = f"{len(sents_flat):,} pairs → {len(evidence_rows):,} rows"
     else:
         note = "evidence OFF / model absent"
     st.set_out(len(articles), note=note)
@@ -826,18 +1027,28 @@ if len(evidence_df):
 # %%
 from tqdm.auto import tqdm
 USE_GPU_BATCH = DEVICE == "cuda" and (ner_pipe is not None or re_model is not None)
-NER_BATCH, RE_BATCH = 128, 256
 
 def prefill_caches(arts):
-    art_sents = [(a, split_sentences(norm(a["text"]))) for a in arts]
+    art_sents = [(a, split_sentences(norm(a["text"]))[:CFG["extract_max_sents"]]) for a in arts]
     uniq_sents = list({s for _, sents in art_sents for s in sents})
+
     if ner_pipe is not None and uniq_sents:
-        outs = ner_pipe(uniq_sents, batch_size=NER_BATCH)
-        for sent, out in tqdm(zip(uniq_sents, outs), total=len(uniq_sents), desc="NER batch"):
-            NER_CACHE[sent] = _ner_assemble(sent, out)
+        # Chunk the pipeline ourselves rather than handing it the whole list:
+        #  - HF materialises a list input EAGERLY, so a tqdm over zip(sents, outs)
+        #    sits at 0/N for the entire run then jumps to 100% (no feedback, looks hung)
+        #  - length-sorting pads each batch to its own longest row, not the corpus longest
+        order = sorted(range(len(uniq_sents)), key=lambda i: len(uniq_sents[i]))
+        B = CFG["ner_batch"]
+        amp = torch.autocast("cuda", dtype=torch.float16) if DEVICE == "cuda" else _nullctx()
+        with amp:
+            for s in tqdm(range(0, len(order), B), desc="NER batch"):
+                chunk = [uniq_sents[i] for i in order[s:s + B]]
+                for sent, out in zip(chunk, ner_pipe(chunk, batch_size=len(chunk))):
+                    NER_CACHE[sent] = _ner_assemble(sent, out)
     else:
         for sent in uniq_sents:
             NER_CACHE.setdefault(sent, _ner_assemble(sent, []))
+
     if re_model is None:
         return
     pairs, seen = [], set()
@@ -859,18 +1070,23 @@ def prefill_caches(arts):
                     RE_CACHE[key] = None
                 else:
                     pairs.append((key, marked))
+    print(f"RE candidate pairs: {len(pairs):,}")
     cuda = next(re_model.parameters()).is_cuda
-    for s in tqdm(range(0, len(pairs), RE_BATCH), desc="RE batch"):
-        chunk = pairs[s:s + RE_BATCH]
-        enc = re_tokenizer([m for _, m in chunk], return_tensors="pt",
-                           truncation=True, max_length=256, padding=True)
-        if cuda:
-            enc = {k: v.cuda() for k, v in enc.items()}
-        with torch.no_grad():
-            probs = re_model(**enc).logits.softmax(-1).cpu().numpy()
-        for (key, _), row in zip(chunk, probs):
-            i = int(row.argmax())
-            RE_CACHE[key] = {"relation": re_model.config.id2label[i], "score": round(float(row[i]), 4)}
+    RB = CFG["re_batch"]
+    order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][1]))   # length-bucket
+    amp = torch.autocast("cuda", dtype=torch.float16) if cuda else _nullctx()
+    with amp, torch.no_grad():
+        for s in tqdm(range(0, len(order), RB), desc="RE batch"):
+            chunk = [pairs[i] for i in order[s:s + RB]]
+            enc = re_tokenizer([m for _, m in chunk], return_tensors="pt",
+                               truncation=True, max_length=CFG["re_max_length"], padding=True)
+            if cuda:
+                enc = {k: v.cuda() for k, v in enc.items()}
+            probs = re_model(**enc).logits.float().softmax(-1).cpu().numpy()
+            for (key, _), row in zip(chunk, probs):
+                i = int(row.argmax())
+                RE_CACHE[key] = {"relation": re_model.config.id2label[i],
+                                 "score": round(float(row[i]), 4)}
 
 results = []
 with Stage("Stage 6 · extraction (NER→RE→KG→JSON)", n_in=len(articles)) as st:
@@ -880,6 +1096,12 @@ with Stage("Stage 6 · extraction (NER→RE→KG→JSON)", n_in=len(articles)) a
             prefill_caches(articles)
         results = [extract_event(a["text"], a["id"], a.get("source", ""), a.get("published_at", ""))
                    for a in tqdm(articles, desc="extract")]
+        _n_foreign = sum(1 for r in results if r["is_foreign"])
+        print(f"foreign (non-BD) events: {_n_foreign:,} / {len(results):,} "
+              f"({100 * _n_foreign / max(len(results), 1):.2f}%)"
+              + (" — dropped" if CFG["drop_foreign"] else " — flagged, kept"))
+        if CFG["drop_foreign"]:
+            results = [r for r in results if not r["is_foreign"]]
         out_path = ARTIFACTS / "pipeline_extracted_events.jsonl"
         with open(out_path, "w") as f:
             for r in results:
@@ -892,6 +1114,190 @@ with Stage("Stage 6 · extraction (NER→RE→KG→JSON)", n_in=len(articles)) a
 if results:
     print("event types:", dict(Counter(r["event_type"] for r in results)))
     print("\nsample event:\n", json.dumps(results[0], ensure_ascii=False, indent=2)[:1600])
+
+# %% [markdown]
+# # Output analytics
+#
+# Quality inspection of the extracted events. These are the checks that catch the
+# failure modes this pipeline has actually hit — empty extractions, tokenizer
+# debris, un-normalised locations, a saturated confidence score, DATE spans that
+# aren't dates. Runs off `results` in memory, or re-reads the JSONL so you can
+# open the notebook and analyse a previous run without re-extracting.
+
+# %%
+import collections, statistics
+
+EVENTS = results if results else [
+    json.loads(l) for l in open(ARTIFACTS / "pipeline_extracted_events.jsonl")
+] if (ARTIFACTS / "pipeline_extracted_events.jsonl").exists() else []
+print(f"analysing {len(EVENTS):,} events"
+      + ("" if results else f"  (re-read from {ARTIFACTS / 'pipeline_extracted_events.jsonl'})"))
+
+def _filled(r, k):
+    v = r.get(k)
+    return len(v) > 0 if isinstance(v, (list, dict, str)) else bool(v)
+
+# %% [markdown]
+# ## Analytics 1 — coverage & fill rates
+#
+# The single most important table: a field at 0.0% means that stage silently did
+# nothing. (A whole run once produced 38k events with every field empty.)
+
+# %%
+if EVENTS:
+    n = len(EVENTS)
+    fields = ["title", "summary", "locations", "location_mentions", "persons",
+              "organizations", "date_mentions", "dates_resolved", "time_mentions",
+              "entities", "relations", "attributes", "evidence_sentences",
+              "source", "published_at"]
+    fill = pd.DataFrame([{"field": f, "filled": sum(_filled(r, f) for r in EVENTS)}
+                         for f in fields])
+    fill["pct"] = (100 * fill["filled"] / n).round(1)
+    display(fill)
+    print(f"unique article_id: {len({r['article_id'] for r in EVENTS}):,} / {n:,}")
+    print(f"unique event_id  : {len({r['event_id'] for r in EVENTS}):,} / {n:,}"
+          "   (≈1 means every text was empty!)")
+    print("event_type:", dict(collections.Counter(r["event_type"] for r in EVENTS)))
+    print("language  :", dict(collections.Counter(r["language"] for r in EVENTS)))
+
+# %% [markdown]
+# ## Analytics 2 — entities (incl. the tokenizer-debris check)
+#
+# `1-char entities` should be ~0%. If it climbs, the NER pipeline fell back to a
+# slow tokenizer and is emitting sub-word fragments (ভ, ব, ন …) as entities.
+
+# %%
+if EVENTS:
+    ents = [(e["text"], e["type"]) for r in EVENTS for e in r["entities"]]
+    et = collections.Counter(t for _, t in ents)
+    display(pd.DataFrame(et.most_common(), columns=["entity_type", "count"]))
+    frag = [t for t, ty in ents if len(t.strip()) < 2 and ty not in ("NUMBER", "QUANTITY")]
+    pct = 100 * len(frag) / max(len(ents), 1)
+    print(f"total entities: {len(ents):,}   |   per event: "
+          f"{statistics.mean([len(r['entities']) for r in EVENTS]):.1f}")
+    print(f"1-char debris : {len(frag):,} ({pct:.2f}%)  "
+          + ("OK" if pct < 1 else "!! tokenizer fallback — check use_fast/is_fast"))
+    if frag:
+        print("  examples:", collections.Counter(frag).most_common(8))
+
+# %% [markdown]
+# ## Analytics 3 — locations (canonicalisation + geographic scope)
+#
+# `ঢাকা / ঢাকার / ঢাকায়` are one place in three case forms. The collapse ratio
+# shows how much the gazetteer normalisation merged; the singleton share is the
+# long tail the district map doesn't cover.
+
+# %%
+if EVENTS:
+    canon = collections.Counter(l for r in EVENTS for l in r["locations"])
+    raw = collections.Counter(l for r in EVENTS for l in r.get("location_mentions", []))
+    print(f"distinct raw surfaces : {len(raw):,}" if raw else
+          "distinct raw surfaces : n/a (pre-fix run — no location_mentions field)")
+    _collapse = (f"({100 * (1 - len(canon) / len(raw)):.1f}% collapsed)" if raw else "")
+    print(f"distinct canonical    : {len(canon):,}   {_collapse}")
+    single = sum(1 for _, c in canon.items() if c == 1)
+    print(f"appearing once        : {single:,} ({100 * single / max(len(canon), 1):.1f}%) "
+          f"— tail not in the district map")
+    display(pd.DataFrame(canon.most_common(15), columns=["location", "events"]))
+    nf = sum(1 for r in EVENTS if r.get("is_foreign"))
+    print(f"\nforeign (non-BD) events: {nf:,} ({100 * nf / len(EVENTS):.2f}%)")
+    fl = collections.Counter(l for r in EVENTS for l in r.get("foreign_locations", []))
+    print("top foreign locations:", fl.most_common(8))
+    print("NOTE: detector keys off country tokens — foreign CITIES "
+          "(Kolkata, London) are not caught.")
+    try:
+        import matplotlib.pyplot as plt
+        top = canon.most_common(12)[::-1]
+        fig, ax = plt.subplots(figsize=(8, 4.5))
+        ax.barh([t[0] for t in top], [t[1] for t in top], color="#4C78A8")
+        ax.set_xlabel("events"); ax.set_title("Top canonical locations")
+        plt.tight_layout(); plt.show()
+    except Exception as exc:
+        print(f"(chart skipped: {exc})")
+
+# %% [markdown]
+# ## Analytics 4 — relations & attributes
+
+# %%
+if EVENTS:
+    rel = collections.Counter(x["relation"] for r in EVENTS for x in r["relations"])
+    by = collections.Counter(x.get("by") for r in EVENTS for x in r["relations"])
+    kgv = sum(1 for r in EVENTS for x in r["relations"] if x.get("kg_validated"))
+    display(pd.DataFrame(rel.most_common(), columns=["relation", "count"]))
+    print("source:", dict(by), "  kg_validated:", f"{kgv:,}")
+    attr = collections.Counter(k for r in EVENTS for k in r["attributes"])
+    print("attributes:", dict(attr))
+
+# %% [markdown]
+# ## Analytics 5 — confidence (is it a usable signal?)
+#
+# A healthy score spreads out. If one bucket holds most of the mass the score is
+# saturated and can't rank anything — which is exactly what the old
+# `0.3 + 0.1*n_signals` formula did (62% of events scored exactly 1.0).
+
+# %%
+if EVENTS:
+    conf = [r["confidence"] for r in EVENTS]
+    print(f"mean {statistics.mean(conf):.3f}  median {statistics.median(conf):.3f}  "
+          f"min {min(conf):.3f}  max {max(conf):.3f}  distinct {len(set(conf)):,}")
+    top_bucket = collections.Counter(round(c, 1) for c in conf).most_common(1)[0]
+    print(f"largest 0.1-bucket: {top_bucket[0]} holds {100 * top_bucket[1] / len(conf):.1f}% "
+          + ("OK" if top_bucket[1] / len(conf) < 0.4 else "!! saturated — score can't discriminate"))
+    comp = pd.DataFrame([r.get("confidence_components", {}) for r in EVENTS])
+    if len(comp):
+        display(comp.describe().round(3))
+    try:
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(8, 3.5))
+        ax.hist(conf, bins=40, color="#4C78A8")
+        ax.set_xlabel("confidence"); ax.set_ylabel("events")
+        ax.set_title("Confidence distribution")
+        plt.tight_layout(); plt.show()
+    except Exception as exc:
+        print(f"(chart skipped: {exc})")
+
+# %% [markdown]
+# ## Analytics 6 — dates
+#
+# How much of the DATE class is actually resolvable. `time_mentions` are the
+# spans NER labelled DATE that are really times-of-day (রাতে = at night).
+
+# %%
+if EVENTS:
+    dm = [d for r in EVENTS for d in r.get("date_mentions", [])]
+    dr = [d for r in EVENTS for d in r.get("dates_resolved", [])]
+    tm = [d for r in EVENTS for d in r.get("time_mentions", [])]
+    with_res = sum(1 for r in EVENTS if len(r.get("dates_resolved", [])) > 0)
+    print(f"date mentions : {len(dm):,}")
+    print(f"resolved (ISO): {len(dr):,}   events with >=1 resolved date: "
+          f"{with_res:,} ({100 * with_res / len(EVENTS):.1f}%)")
+    print(f"time-of-day   : {len(tm):,}  (correctly NOT counted as dates)")
+    print("top mentions:", collections.Counter(dm).most_common(8))
+    print("top times   :", collections.Counter(tm).most_common(5))
+    if dr:
+        s = pd.to_datetime(pd.Series(dr), errors="coerce")
+        print(f"resolved date range: {s.min()} → {s.max()}")
+
+# %% [markdown]
+# ## Analytics 7 — worst/best examples to eyeball
+#
+# Ranking by the recalibrated confidence only means something if the score
+# discriminates — read a few from each end and judge for yourself.
+
+# %%
+if EVENTS:
+    ranked = sorted(EVENTS, key=lambda r: r["confidence"])
+    def _brief(r):
+        return {"event_type": r["event_type"], "confidence": r["confidence"],
+                "title": r["title"][:70], "locations": r["locations"][:3],
+                "attributes": r["attributes"],
+                "n_entities": len(r["entities"]), "n_relations": len(r["relations"])}
+    print("── 3 LOWEST confidence ──")
+    for r in ranked[:3]:
+        print(json.dumps(_brief(r), ensure_ascii=False))
+    print("\n── 3 HIGHEST confidence ──")
+    for r in ranked[-3:]:
+        print(json.dumps(_brief(r), ensure_ascii=False))
 
 # %% [markdown]
 # ## Funnel summary — the whole 765k → … → events, monitored
