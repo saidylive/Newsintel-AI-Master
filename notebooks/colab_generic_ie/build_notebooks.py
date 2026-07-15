@@ -17,6 +17,7 @@ SRC = HERE / "src"
 
 # src file → output notebook name
 NOTEBOOKS = {
+    "nb00_full_pipeline_orchestrator.py": "00_full_pipeline_orchestrator.ipynb",
     "nb01_setup_and_data_download.py": "01_setup_and_data_download.ipynb",
     "nb02_prepare_generic_ner_dataset.py": "02_prepare_generic_ner_dataset.ipynb",
     "nb03_train_generic_ner_model.py": "03_train_generic_ner_model.ipynb",

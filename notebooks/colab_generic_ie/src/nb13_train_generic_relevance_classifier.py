@@ -43,11 +43,53 @@ PROCESSED = ROOT / "data" / "generic" / "processed"
 for d in (MODEL_DIR, REPORTS, PROCESSED):
     d.mkdir(parents=True, exist_ok=True)
 
+# %% [markdown]
+# ## Hugging Face auth (Colab secret → `.env` fallback)
+#
+# Works on Colab and in a VS Code remote session: existing `HF_TOKEN` env →
+# Colab secret → a `.env` file (`backend/.env` first — override `HF_ENV_FILE`).
+
+# %%
+def _resolve_hf_token():
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"], "env"
+    try:
+        from google.colab import userdata  # type: ignore
+        tok = userdata.get("HF_TOKEN")
+        if tok:
+            return tok, "colab-secret"
+    except Exception:
+        pass
+    for c in (os.environ.get("HF_ENV_FILE"), f"{REPO_DIR}/backend/.env",
+              f"{REPO_DIR}/.env", f"{REPO_DIR}/data/llm_calls/.env"):
+        if c and Path(c).exists():
+            for line in Path(c).read_text().splitlines():
+                line = line.strip()
+                if line.startswith("HF_TOKEN") and "=" in line:
+                    tok = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if tok:
+                        return tok, c
+    return None, None
+
+_tok, _src = _resolve_hf_token()
+if _tok:
+    os.environ["HF_TOKEN"] = os.environ["HUGGING_FACE_HUB_TOKEN"] = _tok
+    try:
+        from huggingface_hub import login
+        login(token=_tok, add_to_git_credential=False)
+    except Exception as exc:
+        print(f"hf login skipped ({exc}); token still set in env")
+    print(f"HF_TOKEN loaded from {_src}")
+else:
+    print("no HF_TOKEN found — model/tokenizer still download (may be rate-limited)")
+
 CFG = {
     "model_name": "xlm-roberta-base",     # alt: distilbert-base-multilingual-cased / Multilingual-MiniLM
-    "epochs": 3,
-    "batch_size": 16,
-    "lr": 2e-5,
+    "epochs": 5,
+    "batch_size": 64,           # L4 24GB: safe at seq 256 (bf16). Try 128 if it fits; drop to 32 on OOM
+    "warmup_ratio": 0.06,       # matched to the larger batch
+    "precision": "bf16",        # H100/A100 (auto-falls back to fp16)
+    "lr": 3e-5,                    # scaled for the larger batch
     "max_length": 256,                    # title + lead is enough for relevance
     "recall_floor": 0.97,                 # gate keeps ≥97% of true positives; precision is maximised under that
     "fp16": True,
@@ -162,13 +204,23 @@ def compute_metrics(eval_pred):
 # ## Train
 
 # %%
+# Precision: bf16 on capable GPUs (H100/A100), else fp16; TF32 speeds fp32 matmuls.
+_cuda = torch.cuda.is_available()
+_bf16 = _cuda and CFG.get("precision") == "bf16" and torch.cuda.is_bf16_supported()
+_fp16 = _cuda and not _bf16
+if _cuda:
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+print(f"precision: {'bf16' if _bf16 else 'fp16' if _fp16 else 'fp32'} | tf32: {_cuda}")
+
 args = TrainingArguments(
     output_dir=str(MODEL_DIR / "checkpoints"),
     num_train_epochs=CFG["epochs"],
     per_device_train_batch_size=CFG["batch_size"],
     per_device_eval_batch_size=CFG["batch_size"] * 2,
     learning_rate=CFG["lr"],
-    fp16=CFG["fp16"] and torch.cuda.is_available(),
+    warmup_ratio=CFG.get("warmup_ratio", 0.0),
+    bf16=_bf16, fp16=_fp16, tf32=_cuda,
     eval_strategy="epoch",
     save_strategy="epoch",
     load_best_model_at_end=True,
@@ -289,22 +341,50 @@ print(f"scored {len(scores):,} → {PROCESSED/'relevance_scores.parquet'}")
 print(f"relevant: {n_rel:,} ({100*n_rel/len(scores):.1f}%) at threshold {threshold:.3f}")
 
 # %% [markdown]
-# ## Optional — ONNX + INT8 export
+# ## ONNX + INT8 export (CPU deployment)
+#
+# `torch.onnx` (legacy exporter, `dynamo=False`) + `onnxruntime` dynamic
+# quantization — no `optimum` (which crashes importing FLAX_WEIGHTS_NAME on
+# current Colab). INT8 is best-effort; the fp32 ONNX still ships if it fails.
 
 # %%
-if True:
+onnx_dir = MODEL_DIR.parent / (MODEL_DIR.name + "_onnx")
+onnx_dir.mkdir(parents=True, exist_ok=True)
+onnx_path, int8_path = onnx_dir / "model.onnx", onnx_dir / "model_int8.onnx"
+try:
+    import subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnx", "onnxruntime"], check=False)
+    import onnx  # noqa: F401
+
+    class _LogitsOnly(torch.nn.Module):
+        def __init__(self, m): super().__init__(); self.m = m
+        def forward(self, input_ids, attention_mask):
+            return self.m(input_ids=input_ids, attention_mask=attention_mask).logits
+
+    _wrapped = _LogitsOnly(model.to("cpu")).eval()
+    _dummy = tokenizer("example document text", return_tensors="pt",
+                       truncation=True, max_length=CFG["max_length"])
+    torch.onnx.export(
+        _wrapped, (_dummy["input_ids"], _dummy["attention_mask"]), str(onnx_path),
+        input_names=["input_ids", "attention_mask"], output_names=["logits"],
+        dynamic_axes={"input_ids": {0: "batch", 1: "seq"}, "attention_mask": {0: "batch", 1: "seq"},
+                      "logits": {0: "batch"}},
+        opset_version=14, do_constant_folding=True, dynamo=False)
+    print("ONNX (fp32) →", onnx_path)
     try:
-        from optimum.onnxruntime import ORTModelForSequenceClassification, ORTQuantizer
-        from optimum.onnxruntime.configuration import AutoQuantizationConfig
-        onnx_dir = MODEL_DIR.parent / "xlmr_relevance_onnx"
-        ORTModelForSequenceClassification.from_pretrained(str(MODEL_DIR), export=True).save_pretrained(str(onnx_dir))
-        tokenizer.save_pretrained(str(onnx_dir))
-        q = ORTQuantizer.from_pretrained(str(onnx_dir))
-        q.quantize(save_dir=str(onnx_dir / "int8"),
-                   quantization_config=AutoQuantizationConfig.avx512_vnni(is_static=False, per_channel=False))
-        print("ONNX + INT8 →", onnx_dir)
+        from onnxruntime.quantization import quantize_dynamic, QuantType
+        quantize_dynamic(str(onnx_path), str(int8_path), weight_type=QuantType.QInt8)
+        print(f"INT8 → {int8_path}  ({int8_path.stat().st_size / 1e6:.0f} MB)")
     except Exception as exc:
-        print(f"ONNX export skipped ({exc})")
+        print(f"INT8 quantization skipped ({exc}) — fp32 ONNX still saved")
+    tokenizer.save_pretrained(str(onnx_dir))
+except Exception as exc:
+    print(f"ONNX export skipped ({exc})")
+finally:
+    try:
+        model.to(device)
+    except Exception:
+        pass
 
 # %% [markdown]
 # ## The complete chain

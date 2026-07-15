@@ -56,6 +56,7 @@ reports/generic/           artifacts/generic/
 
 | # | Notebook | Role | Key output |
 |---|----------|------|-----------|
+| **00** | **`00_full_pipeline_orchestrator`** | **run the whole funnel end-to-end** | `pipeline_extracted_events.jsonl` + `pipeline_funnel.json`; per-stage EDA + monitoring |
 | 01 | `01_setup_and_data_download` | download public data | WikiANN bn+en, MultiCoNER (conll), Re-DocRED, SemEval-2010-8, gazetteer seed |
 | 02 | `02_prepare_generic_ner_dataset` | NER dataset | `ner_*.jsonl` — unified 23-label BIO (public + dict weak labels + Pass-2 silver) |
 | 03 | `03_train_generic_ner_model` | **NER model** | `models/generic/ner/…` + seqeval + `predict_entities()` |
@@ -85,6 +86,21 @@ models: 03 (NER), 05 (RE), 06 (KG), 10 (event-type), 12 (evidence), 13 (relevanc
 Downstream notebooks read the upstream score parquets: `07` types articles from
 `event_type_scores.parquet` (nb10); `relevance_scores.parquet` (nb13) gates which
 documents proceed.
+
+**Notebook 00 runs that entire inference chain in one place.** Once the models
+(03/05/06/10/12/13) are trained, open `00_full_pipeline_orchestrator` and run
+top-to-bottom to drive the full funnel:
+```
+raw ~765k → clean+dedup → prefilter ~46k → relevance → event-type
+          → evidence → NER→RE→KG→JSON → structured events
+```
+It reuses the staging `ingest/clean/prefilter` code (imported from the repo) for
+the raw→46k stages and the trained model artifacts for the rest. Every stage
+**explores** its data (distributions, samples), is **monitored** (time,
+throughput, peak GPU, rows in→out), and is **resumable** (skips to a cached
+parquet unless `CFG["force"][stage]`). The run ends with a funnel table + bar
+chart and a `pipeline_funnel.json` report. It **orchestrates only — it does not
+train**; use the numbered notebooks to (re)train a model.
 
 ## Model scorecard
 
