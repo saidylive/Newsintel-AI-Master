@@ -571,13 +571,21 @@ print("per-type volume:", dict(per_type))
 explore(typed, "typed events", dist_cols=())
 
 # %% [markdown]
-# ## Extraction chain (NER → RE → KG → JSON), ported from notebook 07
+# ## Extraction driver — models + injected adapters
 #
-# The proven end-to-end extractor: Bangla-aware sentence split, model NER +
-# dictionary fill + adjacent-merge, rule + model relation extraction, gazetteer
-# KG validation, config-driven event JSON. Loaded once; used by Stage 6.
+# The deterministic extraction glue (sentence split, NER assembly, rule
+# extraction, canonicalisation, KG validation, event JSON) now lives in the
+# shared library **`newsintel_staging.extract`**, so the serving backend can
+# reuse the exact same logic. This notebook is the **driver**: it owns the models
+# and batching and injects two callables (`ner_fn`, `re_fn`) into
+# `EventExtractor`. The extracted output is unchanged — the logic moved, not forked.
 
 # %%
+import re as _re
+from newsintel_staging.extract import (EventExtractor, assemble_entities, detect_event_type,
+                                        find_trigger, gazetteer_status, re_mark, reset_gazetteer,
+                                        split_sentences)
+
 NER_DIR = MODELS / "ner" / "xlmr_generic_ner"
 RE_DIR = MODELS / "re" / "xlmr_generic_re"
 
@@ -587,23 +595,16 @@ def norm(s):
 # HF pipeline device: 0 for CUDA, the "mps" string for Apple, -1 for CPU.
 _device_idx = 0 if DEVICE == "cuda" else ("mps" if DEVICE == "mps" else -1)
 ner_pipe = re_model = re_tokenizer = None
-import re as _re
 try:
     from transformers import pipeline
-    # use_fast is critical for Bengali. With a SLOW tokenizer the pipeline cannot
-    # get word_ids and falls back to `is_subword = " " not in sentence[i-1:i+1]`
-    # — i.e. it infers word boundaries from SPACES. Bengali words are written
-    # without internal spaces and SentencePiece shreds them, so the heuristic
-    # misfires and single letters (ভ, ব, ন …) surface as standalone entities.
+    # use_fast: a slow tokenizer makes the token-classification pipeline fall back
+    # to a space-based subword heuristic that shreds Bengali (single letters
+    # surface as entities). assemble_entities also drops 1-char debris as a guard.
     _ner_tok = AutoTokenizer.from_pretrained(str(NER_DIR), use_fast=True)
-    if not _ner_tok.is_fast:
-        print("!!  NER tokenizer is SLOW — expect fragmented Bengali entities.\n"
-              "    Re-save it from notebook 03 with a fast tokenizer (tokenizer.json).")
     ner_pipe = pipeline("token-classification", model=str(NER_DIR), tokenizer=_ner_tok,
                         aggregation_strategy="first", device=_device_idx,
                         torch_dtype=torch.float16 if DEVICE == "cuda" else None)
-    print(f"NER model loaded ({'fp16' if DEVICE == 'cuda' else 'fp32'}, "
-          f"tokenizer fast={_ner_tok.is_fast})")
+    print(f"NER model loaded (tokenizer fast={_ner_tok.is_fast})")
 except Exception as exc:
     print(f"WARNING: NER model unavailable ({exc}) — dictionary fallback only")
 try:
@@ -614,190 +615,20 @@ try:
 except Exception as exc:
     print(f"WARNING: RE model unavailable ({exc}) — rule-based RE only")
 
-EVENT_SCHEMA = {
-    "accident": {"triggers": ["সংঘর্ষ", "দুর্ঘটনা", "ধাক্কা", "নিহত", "accident", "collision", "crash"],
-                 "attributes": {"deaths": "HAS_DEATH_COUNT", "injuries": "HAS_INJURY_COUNT",
-                                "vehicles": "INVOLVES_VEHICLE"}},
-    "crime": {"triggers": ["হত্যা", "চুরি", "ডাকাতি", "ধর্ষণ", "গ্রেপ্তার", "মাদক",
-                           "murder", "theft", "robbery", "arrest", "rape"],
-              "attributes": {"crime_type": "HAS_CRIME_TYPE", "arrested_by": "ARRESTED_BY",
-                             "deaths": "HAS_DEATH_COUNT"}},
-    "disaster": {"triggers": ["বন্যা", "ঘূর্ণিঝড়", "অগ্নিকাণ্ড", "ভূমিকম্প", "নদীভাঙন",
-                             "flood", "cyclone", "fire", "earthquake"],
-                 "attributes": {"disaster_type": "HAS_DISASTER_TYPE", "deaths": "HAS_DEATH_COUNT",
-                                "affected": "HAS_AFFECTED_COUNT", "damaged": "HAS_DAMAGE_COUNT"}},
-}
-SENT_SPLIT = _re.compile(r"(?<=[।.!?])\s+")
-def split_sentences(text):
-    return [s.strip() for s in SENT_SPLIT.split(norm(text)) if s.strip()]
+# gazetteer lives behind rapidfuzz (module-level import in location.py); install
+# it then re-probe so canonicalisation + foreign detection activate.
+try:
+    import rapidfuzz  # noqa: F401
+except Exception:
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "rapidfuzz"], check=False)
+    reset_gazetteer()
+_gaz = gazetteer_status()
+print("gazetteer:", _gaz)
+if not _gaz["gazetteer"]:
+    print("!!  locations will stay RAW (ঢাকার↛Dhaka) — sync newsintel_staging/ to Drive")
 
-WEAK_DICTS = {
-    "VEHICLE": ["বাস", "ট্রাক", "মোটরসাইকেল", "প্রাইভেটকার", "অটোরিকশা", "car", "bus", "truck", "motorcycle"],
-    "DISASTER_TYPE": ["বন্যা", "ঘূর্ণিঝড়", "অগ্নিকাণ্ড", "ভূমিকম্প", "নদীভাঙন", "flood", "cyclone", "fire", "earthquake"],
-    "CRIME_TYPE": ["হত্যা", "চুরি", "ডাকাতি", "ধর্ষণ", "প্রতারণা", "মাদক", "murder", "theft", "robbery", "fraud", "drug"],
-    "LOCATION": ["ঢাকা", "চট্টগ্রাম", "সিলেট", "রাজশাহী", "খুলনা", "বরিশাল", "রংপুর", "ময়মনসিংহ", "সাভার",
-                 "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Savar"],
-}
-def ner_dictionary(sentence):
-    ents = []
-    for etype, entries in WEAK_DICTS.items():
-        for entry in entries:
-            for m in _re.finditer(_re.escape(entry) + r"[ঀ-৿]{0,3}", sentence, _re.IGNORECASE):
-                ents.append({"text": m.group(0), "type": etype, "start": m.start(),
-                             "end": m.end(), "score": 0.5})
-    return ents
-def merge_adjacent(ents, sentence, max_gap=2):
-    merged = []
-    for e in sorted(ents, key=lambda x: x["start"]):
-        if merged and e["type"] == merged[-1]["type"] and 0 <= e["start"] - merged[-1]["end"] <= max_gap:
-            prev = merged[-1]
-            prev["end"] = max(prev["end"], e["end"])
-            prev["score"] = min(prev["score"], e["score"])
-            prev["text"] = sentence[prev["start"]:prev["end"]].strip()
-        else:
-            merged.append({**e, "text": sentence[e["start"]:e["end"]].strip()})
-    return [e for e in merged if e["text"]]
-# Trailing punctuation rides along on model spans ("floods." vs "floods",
-# "ট্রাক," vs "ট্রাক") and splits one entity into several surface forms.
-_PUNCT = " \t\n।,.;:!?\"'“”‘’()[]{}—–-…"
-
-def _strip_punct_span(e):
-    """Trim punctuation off a span, keeping start/end consistent with the text."""
-    t = e["text"]
-    lead = len(t) - len(t.lstrip(_PUNCT))
-    t2 = t.strip(_PUNCT)
-    if not t2:
-        return None
-    e["start"] += lead
-    e["end"] = e["start"] + len(t2)
-    e["text"] = t2
-    return e
-
-def _is_fragment(text, etype):
-    """A 1-char span is never a real place/person/org — it's tokenizer debris.
-    Numbers are exempt ('৫' is a valid NUMBER)."""
-    t = text.strip()
-    if not t:
-        return True
-    if etype in ("NUMBER", "QUANTITY"):
-        return False
-    return len(t) < 2
-
-def _ner_assemble(sentence, model_out):
-    ents = [{"text": e["word"].strip(), "type": e["entity_group"], "start": int(e["start"]),
-             "end": int(e["end"]), "score": round(float(e["score"]), 4)} for e in model_out]
-    taken = [(e["start"], e["end"]) for e in ents]
-    for e in ner_dictionary(sentence):
-        if not any(s < e["end"] and e["start"] < t for s, t in taken):
-            ents.append(e)
-    merged = merge_adjacent(ents, sentence)
-    # strip punctuation, THEN drop sub-word debris (merge may legitimately rebuild
-    # a word from adjacent fragments — only what survives alone is real debris)
-    cleaned = [x for x in (_strip_punct_span(e) for e in merged) if x is not None]
-    return [e for e in cleaned if not _is_fragment(e["text"], e["type"])]
-
-NER_CACHE, RE_CACHE = {}, {}
-def ner_predict(sentence):
-    if sentence in NER_CACHE:
-        return NER_CACHE[sentence]
-    model_out = ner_pipe(sentence) if ner_pipe is not None else []
-    ents = _ner_assemble(sentence, model_out)
-    NER_CACHE[sentence] = ents
-    return ents
-
-BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
-BN_WORD_NUM = {"এক": 1, "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "ছয়": 6,
-               "সাত": 7, "আট": 8, "নয়": 9, "দশ": 10}
-def parse_number(tok):
-    tok = norm(tok).translate(BN_DIGITS)
-    return int(tok) if tok.isdigit() else BN_WORD_NUM.get(tok)
-NUM = r"([০-৯\d]+|" + "|".join(BN_WORD_NUM) + r")"
-RULES = {
-    # Bengali news puts the toll on EITHER side of the verb: "৩ জন নিহত" (number
-    # first) AND "নিহত ২" / "নিহত ২ জন" (keyword first, common in headlines). The
-    # number-first patterns run first (more specific); the keyword-first pattern
-    # is tight — number must immediately follow নিহত/মৃত্যু — so it can't grab a
-    # nearby injury count. (Bug: "নিহত ২" previously fell through → wrong value.)
-    "deaths": [NUM + r"\s*(?:জন\s*)?(?:নিহত|মারা\s*গেছেন?|প্রাণ\s*হারিয়েছেন?)",
-               NUM + r"\s*(?:people\s+)?(?:were\s+|was\s+|are\s+|is\s+)?(?:killed|dead|died)",
-               r"(?:death\s+toll|killed|died)[^\d০-৯]{0,20}" + NUM,
-               r"(?:নিহত|মৃত্যু|প্রাণহানি)\s*[:\-–]?\s*" + NUM + r"\s*(?:জন)?"],
-    "injuries": [NUM + r"\s*(?:জন\s*)?আহত", NUM + r"\s*(?:people\s+|others\s+)?(?:were\s+|was\s+)?injured",
-                 r"(?:injured|hurt)[^\d০-৯]{0,20}" + NUM,
-                 r"আহত\s*[:\-–]?\s*" + NUM + r"\s*(?:জন)?"],   # keyword-first: "আহত ৫"
-    "affected": [NUM + r"\s*(?:জন|পরিবার)?\s*ক্ষতিগ্রস্ত",
-                 NUM + r"\s*(?:people\s+|families\s+)?(?:were\s+|was\s+)?affected"],
-}
-def apply_rules(sentence):
-    out = {}
-    for field, patterns in RULES.items():
-        for pat in patterns:
-            m = _re.search(pat, sentence, _re.IGNORECASE)
-            if m:
-                val = parse_number(m.group(1))
-                if val is not None:
-                    out[field] = val
-                    break
-    return out
-
-# event typing prefers the Stage-4 classifier output (built below in Stage 6)
-CLASSIFIER_TYPE = {}
-def detect_event_type(text, article_id=""):
-    if article_id in CLASSIFIER_TYPE:
-        return CLASSIFIER_TYPE[article_id], 1
-    scores = {et: sum(text.count(t) for t in cfg["triggers"]) for et, cfg in EVENT_SCHEMA.items()}
-    best = max(scores, key=scores.get)
-    return (best, scores[best]) if scores[best] > 0 else (None, 0)
-def find_trigger(sentence, event_type):
-    for trig in EVENT_SCHEMA[event_type]["triggers"]:
-        m = _re.search(_re.escape(trig) + r"[^\s।,.!?]*", sentence)
-        if m:
-            return m.group(0)
-    return None
-TYPE2REL = {"LOCATION": "OCCURRED_IN", "DATE": "OCCURRED_ON", "VEHICLE": "INVOLVES_VEHICLE",
-            "PERSON": "INVOLVES_PERSON", "ORG": "INVOLVES_ORG", "CRIME_TYPE": "HAS_CRIME_TYPE",
-            "DISASTER_TYPE": "HAS_DISASTER_TYPE"}
-def _re_mark(sentence, head, tail):
-    hi, ti = sentence.find(head), sentence.find(tail)
-    if hi < 0 or ti < 0:
-        return None
-    marked = sentence
-    for start, length, tag in sorted([(hi, len(head), "E1"), (ti, len(tail), "E2")], reverse=True):
-        marked = marked[:start] + f"[{tag}] " + marked[start:start + length] + f" [/{tag}]" + marked[start + length:]
-    return marked
-def re_model_predict(sentence, head, tail):
-    if re_model is None:
-        return None
-    key = (sentence, head, tail)
-    if key in RE_CACHE:
-        return RE_CACHE[key]
-    marked = _re_mark(sentence, head, tail)
-    if marked is None:
-        return None
-    enc = re_tokenizer(marked, return_tensors="pt", truncation=True, max_length=256)
-    enc = {k: v.to(re_model.device) for k, v in enc.items()}   # cuda / mps / cpu
-    with torch.no_grad():
-        probs = re_model(**enc).logits.softmax(-1)[0]
-    i = int(probs.argmax())
-    out = {"relation": re_model.config.id2label[i], "score": round(float(probs[i]), 4)}
-    RE_CACHE[key] = out
-    return out
-def extract_relations(sentence, entities, event_type):
-    trigger = find_trigger(sentence, event_type) if event_type else None
-    relations = []
-    if not trigger:
-        return relations
-    for ent in entities:
-        rule_rel = TYPE2REL.get(ent["type"])
-        model_out = re_model_predict(sentence, trigger, ent["text"])
-        if model_out and model_out["relation"] != "NO_RELATION" and model_out["score"] >= 0.6:
-            relations.append({"head": trigger, "relation": model_out["relation"],
-                              "tail": ent["text"], "score": model_out["score"], "by": "model"})
-        elif rule_rel:
-            relations.append({"head": trigger, "relation": rule_rel,
-                              "tail": ent["text"], "score": 0.55, "by": "rule"})
-    return relations
-
+# KG entities for validation
 KG_TRIPLES = MODELS / "kg" / "kg_triples.csv"
 known_entities = set()
 if KG_TRIPLES.exists():
@@ -806,268 +637,51 @@ if KG_TRIPLES.exists():
     print(f"KG loaded: {len(known_entities):,} known entities")
 else:
     print("no KG yet (run notebook 06) — validation boost disabled")
-def kg_validate(relations):
-    # Match the tail against the KG in BOTH its raw surface AND its canonical form.
-    # The KG (nb06, on Drive) may store either script, and the raw Bengali tail
-    # (ঢাকার) never matches an English gazetteer entry (Dhaka) without canon.
-    # canon_entity/_REL2TYPE are defined further down; both exist by Stage-6 runtime.
-    for r in relations:
-        cand = {r["tail"], canon_entity(r["tail"], _REL2TYPE.get(r["relation"], ""))}
-        if cand & known_entities:
-            r["score"] = round(min(1.0, r["score"] + 0.15), 4)
-            r["kg_validated"] = True
-    return relations
 
-# %% [markdown]
-# ## Normalizers — location canonicalization + date resolution
-#
-# **Locations:** `ঢাকা / ঢাকার / ঢাকায়` are one place in three Bengali case
-# forms; left raw they fragment into thousands of singleton "locations". We reuse
-# the repo's gazetteer map rather than blind suffix-stripping — `সাভার` (Savar)
-# genuinely *ends* in `র`, so stripping it would corrupt the name. Order matters:
-# try the full surface first, and only then strip the suffix that
-# `normalize_bn_location` leaves behind (`ঢাকার → 'Dhakaর' → 'Dhaka'`).
-#
-# **Dates:** the NER `DATE` class captures relative expressions (`গতকাল`
-# =yesterday, `বুধবার` =Wednesday) and times-of-day (`রাতে` =at night), none of
-# which are dates. We resolve what we can against `published_at` and stop
-# calling the rest "dates".
+# --- the driver's model backend, injected into EventExtractor ---------------
+NER_CACHE, RE_CACHE = {}, {}       # prefilled in bulk by Stage 6's prefill_caches
+CLASSIFIER_TYPE = {}               # seeded from the event-type parquet in the work-list cell
 
-# %%
-from datetime import timedelta
+def ner_fn(sentence):
+    """sentence → assembled entities (cache-backed)."""
+    if sentence in NER_CACHE:
+        return NER_CACHE[sentence]
+    out = ner_pipe(sentence) if ner_pipe is not None else []
+    ents = assemble_entities(sentence, out)
+    NER_CACHE[sentence] = ents
+    return ents
 
-def _import_location_module():
-    """Import newsintel_staging.pipeline.location, installing 3rd-party deps if
-    needed. location.py → gazetteer.py → `rapidfuzz` at module level; the helpers
-    we use are pure-Python and never fuzzy-match, but the import chain still
-    needs the package. Only genuinely-missing PACKAGES are pip-installed —
-    never our own repo modules (a stale Drive copy is not a pip problem)."""
-    for _ in range(2):
-        try:
-            import newsintel_staging.pipeline.location as loc
-            return loc
-        except ModuleNotFoundError as exc:
-            pkg = (exc.name or "").split(".")[0]
-            if not pkg or pkg == "newsintel_staging":
-                raise            # our own module missing → syncing Drive is the fix
-            print(f"installing missing package '{pkg}' …")
-            import subprocess
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=False)
-    import newsintel_staging.pipeline.location as loc
-    return loc
-
-# Bind each helper INDEPENDENTLY. A Drive copy that predates one function must
-# disable only that feature — importing all three in one statement meant a single
-# missing name silently discarded the other two (which is what happened: a stale
-# location.py without _is_foreign_location also killed location canonicalisation).
-_BN_PLACE_MAP, _GAZ_OK = {}, False
-def normalize_bn_location(t):
-    return t
-def _is_foreign_location(t):
-    return False
-_FOREIGN_OK = False
-
-try:
-    _loc = _import_location_module()
-    _BN_PLACE_MAP = getattr(_loc, "_BN_PLACE_MAP", {})
-    _fn_norm = getattr(_loc, "normalize_bn_location", None)
-    _fn_foreign = getattr(_loc, "_is_foreign_location", None)
-    if _BN_PLACE_MAP and _fn_norm:
-        normalize_bn_location, _GAZ_OK = _fn_norm, True
-        print(f"gazetteer map loaded ({len(_BN_PLACE_MAP):,} Bengali place names)")
-    else:
-        print("!!  location.py lacks _BN_PLACE_MAP/normalize_bn_location — "
-              "locations stay RAW (ঢাকার will not collapse to Dhaka). Sync Drive.")
-    if _fn_foreign:
-        _is_foreign_location, _FOREIGN_OK = _fn_foreign, True
-    else:
-        print("!!  location.py lacks _is_foreign_location — foreign detection OFF "
-              "(is_foreign always False). Your Drive copy is stale; sync newsintel_staging/.")
-except Exception as exc:
-    print(f"!!  location helpers unavailable ({type(exc).__name__}: {exc}).\n"
-          f"    Locations stay RAW and is_foreign is always False.\n"
-          f"    Fix: sync newsintel_staging/ to Drive (and pip install rapidfuzz).")
-
-_BN_CHAR = _re.compile(r"[ঀ-৿]")
-_BN_TRAIL = _re.compile(r"[ঀ-৿]+$")
-
-def canon_location(text):
-    """Bengali/English location surface → canonical English name (or raw)."""
-    t = str(text).strip(" ,।-")
-    if not t or not _GAZ_OK:
-        return t
-    if t in _BN_PLACE_MAP:            # exact full match FIRST — protects সাভার→Savar
-        return _BN_PLACE_MAP[t]
-    if not _BN_CHAR.search(t):        # already English
-        return t
-    en = normalize_bn_location(t)     # ঢাকার → 'Dhakaর'
-    en = _BN_TRAIL.sub("", en).strip()  # strip the leftover case suffix → 'Dhaka'
-    return en if en and not _BN_CHAR.search(en) else t
-
-# --- vehicles ---------------------------------------------------------------
-# Same disease as locations: ট্রাক / ট্রাকের / ট্রাকটি / ট্রাক, are one truck in
-# four Bengali case forms, so `attributes.vehicles` came out as
-# ["ট্রেনের","ট্রাক,","ট্রাকের","ট্রাকটি","ট্রেনটির"]. Canonicalise to a base form
-# by longest-prefix match against a lexicon (safe: unlike locations there is no
-# সাভার-style word that legitimately ends in a case suffix).
-VEHICLE_BASES = sorted([
-    "মোটরসাইকেল", "মাইক্রোবাস", "প্রাইভেটকার", "অ্যাম্বুলেন্স", "কাভার্ডভ্যান",
-    "অটোরিকশা", "বাইসাইকেল", "ট্রাক্টর", "সিএনজি", "পিকআপ", "রিকশা", "নসিমন",
-    "ট্রলি", "টেম্পো", "লঞ্চ", "নৌকা", "ভ্যান", "সাইকেল", "বাইক", "লরি",
-    "ট্রেন", "ট্রাক", "বাস", "কার",
-    "motorcycle", "ambulance", "microbus", "rickshaw", "bicycle", "tractor",
-    "pickup", "lorry", "train", "truck", "boat", "bus", "van", "car",
-], key=len, reverse=True)
-
-def canon_vehicle(text):
-    t = str(text).strip(_PUNCT)
-    low = t.lower()
-    for base in VEHICLE_BASES:
-        if low.startswith(base.lower()):
-            return base
-    return t
-
-# relation → the entity type of its tail, so attribute values canonicalise too
-_REL2TYPE = {v: k for k, v in TYPE2REL.items()}
-
-def canon_entity(text, etype):
-    if etype == "LOCATION":
-        return canon_location(text)
-    if etype == "VEHICLE":
-        return canon_vehicle(text)
-    return str(text).strip(_PUNCT)
-
-# --- dates -----------------------------------------------------------------
-BN_RELATIVE = {"গতকাল": -1, "আজ": 0, "আজকে": 0, "আগামীকাল": 1, "পরশু": -2}
-BN_WEEKDAY = {"সোমবার": 0, "মঙ্গলবার": 1, "বুধবার": 2, "বৃহস্পতিবার": 3,
-              "শুক্রবার": 4, "শনিবার": 5, "রোববার": 6, "রবিবার": 6}
-BN_TIMEOFDAY = ("সকালে", "দুপুরে", "বিকেলে", "সন্ধ্যায়", "রাতে", "ভোরে", "রাত",
-                "সকাল", "দুপুর", "বিকেল", "সন্ধ্যা")
-
-def _is_timeofday(m):
-    return any(t == m.strip() or m.strip().startswith(t) for t in BN_TIMEOFDAY)
-
-def resolve_date(mention, pub):
-    """Relative Bengali date mention + publication date → ISO date, else None."""
-    if pub is None:
+def re_fn(sentence, head, tail):
+    """(sentence, head, tail) → {relation, score} | None (cache-backed)."""
+    if re_model is None:
         return None
-    m = str(mention).strip()
-    for k, delta in BN_RELATIVE.items():
-        if k in m:
-            return (pub + timedelta(days=delta)).date().isoformat()
-    for k, wd in BN_WEEKDAY.items():
-        if k in m:                       # most recent such weekday at/before pub
-            return (pub - timedelta(days=(pub.weekday() - wd) % 7)).date().isoformat()
-    return None
-
-def _pub_dt(published_at):
-    try:
-        ts = pd.to_datetime(published_at, errors="coerce", utc=True)
-        return None if pd.isna(ts) else ts.tz_localize(None)
-    except Exception:
+    key = (sentence, head, tail)
+    if key in RE_CACHE:
+        return RE_CACHE[key]
+    marked = re_mark(sentence, head, tail)
+    if marked is None:
         return None
+    enc = re_tokenizer(marked, return_tensors="pt", truncation=True, max_length=CFG["re_max_length"])
+    enc = {k: v.to(re_model.device) for k, v in enc.items()}   # cuda / mps / cpu
+    with torch.no_grad():
+        probs = re_model(**enc).logits.softmax(-1)[0]
+    i = int(probs.argmax())
+    out = {"relation": re_model.config.id2label[i], "score": round(float(probs[i]), 4)}
+    RE_CACHE[key] = out
+    return out
 
-if _GAZ_OK:
-    assert canon_location("ঢাকার") == "Dhaka" and canon_location("ঢাকায়") == "Dhaka"
-    assert canon_location("চট্টগ্রামের") == "Chittagong"
-    assert canon_location("সাভার") == "Savar", "suffix-strip corrupted a real -র place name"
-    print("normalizers ok — ঢাকা/ঢাকার/ঢাকায় → Dhaka, সাভার → Savar preserved")
-else:
-    print("normalizer self-test SKIPPED — gazetteer unavailable, locations stay raw")
+def article_event_type(text, aid=""):
+    """Classifier-aware typing for the bulk prefill (the extractor does this itself)."""
+    if aid in CLASSIFIER_TYPE:
+        return CLASSIFIER_TYPE[aid], 1
+    return detect_event_type(text)
 
-# %%
+# EventExtractor reads CLASSIFIER_TYPE live (seeded later in the work-list cell).
+extractor = EventExtractor(ner_fn=ner_fn, re_fn=re_fn,
+                           known_entities=known_entities, classifier_type=CLASSIFIER_TYPE)
 def extract_event(article, article_id="", source="", published_at=""):
-    text = norm(article)
-    sentences = split_sentences(text)
-    event_type, trigger_hits = detect_event_type(text, article_id)
-    all_entities, all_relations, evidence, attributes = [], [], [], {}
-    for sent in sentences:
-        ents = ner_predict(sent)
-        if not ents:
-            continue
-        rels = kg_validate(extract_relations(sent, ents, event_type))
-        rules = apply_rules(sent)
-        if ents or rels or rules:
-            evidence.append(sent)
-        all_entities += [{**e, "sentence": sent} for e in ents]
-        all_relations += rels
-        for k, v in rules.items():
-            attributes.setdefault(k, v)
-    if event_type:
-        for attr, rel_name in EVENT_SCHEMA[event_type]["attributes"].items():
-            # canonicalise + dedupe: the raw tails repeat one entity in several
-            # case forms (ট্রাক / ট্রাকের / ট্রাকটি → ট্রাক)
-            etype_of_tail = _REL2TYPE.get(rel_name, "")
-            vals = sorted({canon_entity(r["tail"], etype_of_tail)
-                           for r in all_relations if r["relation"] == rel_name} - {""})
-            if vals and attr not in attributes:
-                attributes[attr] = vals[0] if len(vals) == 1 else vals
-    def uniq(seq):
-        return sorted({s for s in seq if s})
-    lang = "bn" if _re.search(r"[ঀ-৿]", text) else "en"
-
-    # locations: canonical (analysable) + raw surfaces (traceable)
-    loc_raw = [e["text"] for e in all_entities if e["type"] == "LOCATION"]
-    loc_canon = uniq(canon_location(t) for t in loc_raw)
-    # geographic scope: this is a *Bangladesh* public-safety pipeline, but the
-    # corpus carries foreign wire stories (e.g. an Indian stampede). Flag rather
-    # than drop: the detector keys off country tokens, so it catches
-    # India/Pakistan/Myanmar but NOT foreign cities (Kolkata, London).
-    # "foreign" = has a foreign location AND no Bangladeshi one.
-    foreign_locs = [l for l in loc_canon if _is_foreign_location(l)]
-    bd_locs = [l for l in loc_canon if not _is_foreign_location(l)]
-    is_foreign = bool(foreign_locs) and not bd_locs
-    # dates: split the DATE class into real date mentions vs times-of-day, and
-    # resolve the relative ones against the publication date
-    date_raw = [e["text"] for e in all_entities if e["type"] == "DATE"]
-    pub = _pub_dt(published_at)
-    date_mentions = [d for d in date_raw if not _is_timeofday(d)]
-    resolved = uniq(r for r in (resolve_date(d, pub) for d in date_mentions) if r)
-
-    # confidence — heuristic, UNCALIBRATED (no labelled eval set yet).
-    # v1: 0.3 + 0.1*n_signals …      → 62% of events scored exactly 1.0 (volume, not correctness)
-    # v2: 0.5*ner + 0.3*re + 0.2*cov → 49.6% landed in one 0.1-bucket, because the
-    #     ner term measured at std 0.071 across 38k events — a near-constant +0.355
-    #     offset carrying no information. Dropped it; ner stays in the components
-    #     for transparency. re (std 0.302) and attr_coverage (std 0.216) discriminate.
-    ner_conf = float(np.mean([e["score"] for e in all_entities])) if all_entities else 0.0
-    re_conf = float(np.mean([r["score"] for r in all_relations])) if all_relations else 0.0
-    want = EVENT_SCHEMA[event_type]["attributes"] if event_type else {}
-    attr_cov = len([k for k in attributes if k in want]) / len(want) if want else 0.0
-    confidence = round(0.6 * re_conf + 0.4 * attr_cov, 3)
-
-    # Emit relations with a canonical tail so the rolled-up layers agree
-    # (attributes.vehicles ["ট্রাক"] must not sit next to relations tail "ট্রাকের").
-    # `tail` becomes canonical; `tail_raw` keeps the surface for traceability.
-    rels_out = []
-    for r in all_relations:
-        c = canon_entity(r["tail"], _REL2TYPE.get(r["relation"], ""))
-        rels_out.append({**r, "tail": c, "tail_raw": r["tail"]})
-
-    return {
-        "event_id": f"evt_{abs(hash(text)) % 10**10}", "article_id": article_id,
-        "domain": "public_safety", "event_type": event_type or "unknown",
-        "title": sentences[0][:120] if sentences else "",
-        "summary": " ".join(evidence[:2])[:400], "language": lang, "source": source,
-        "published_at": published_at,
-        "locations": loc_canon,                    # canonical
-        "location_mentions": uniq(loc_raw),        # raw surfaces
-        "foreign_locations": foreign_locs,
-        "is_foreign": is_foreign,                  # non-BD event → filter downstream
-        "persons": uniq(canon_entity(e["text"], "PERSON") for e in all_entities if e["type"] == "PERSON"),
-        "organizations": uniq(canon_entity(e["text"], "ORG") for e in all_entities if e["type"] == "ORG"),
-        "date_mentions": uniq(date_mentions),      # was "dates" — these are surfaces
-        "dates_resolved": resolved,                # ISO, relative-to-published_at
-        "time_mentions": uniq(d for d in date_raw if _is_timeofday(d)),
-        "entities": [{k: e[k] for k in ("text", "type", "score")} for e in all_entities],  # raw spans (traceable)
-        "relations": rels_out, "attributes": attributes,
-        "evidence_sentences": evidence[:5],
-        "confidence": confidence,
-        "confidence_components": {"ner": round(ner_conf, 3), "re": round(re_conf, 3),
-                                  "attr_coverage": round(attr_cov, 3),
-                                  "n_signals": len(all_relations) + len(attributes)},
-    }
-print("extraction chain ready")
+    return extractor.extract(article, article_id, source, published_at)
+print("extraction driver ready")
 
 # %% [markdown]
 # ## Build the extract work-list (typed articles + their text)
@@ -1233,16 +847,16 @@ def prefill_caches(arts):
             for s in tqdm(range(0, len(order), B), desc="NER batch"):
                 chunk = [uniq_sents[i] for i in order[s:s + B]]
                 for sent, out in zip(chunk, ner_pipe(chunk, batch_size=len(chunk))):
-                    NER_CACHE[sent] = _ner_assemble(sent, out)
+                    NER_CACHE[sent] = assemble_entities(sent, out)
     else:
         for sent in uniq_sents:
-            NER_CACHE.setdefault(sent, _ner_assemble(sent, []))
+            NER_CACHE.setdefault(sent, assemble_entities(sent, []))
 
     if re_model is None:
         return
     pairs, seen = [], set()
     for a, sents in art_sents:
-        etype, _ = detect_event_type(norm(a["text"]), a.get("id", ""))
+        etype, _ = article_event_type(norm(a["text"]), a.get("id", ""))
         if not etype:
             continue
         for sent in sents:
@@ -1254,7 +868,7 @@ def prefill_caches(arts):
                 if key in seen or key in RE_CACHE:
                     continue
                 seen.add(key)
-                marked = _re_mark(sent, trig, ent["text"])
+                marked = re_mark(sent, trig, ent["text"])
                 if marked is None:
                     RE_CACHE[key] = None
                 else:

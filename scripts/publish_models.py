@@ -1,0 +1,175 @@
+#!/usr/bin/env python
+"""Publish the distilled generic-IE models to Hugging Face as versioned bundles.
+
+Builds a self-describing bundle per model (ONNX + tokenizer + thresholds +
+``model_manifest.json``) and, with ``--publish``, pushes each to a **private**
+HF repo tagged by version. Dry-run by default: it prints exactly what it would
+create/upload and touches nothing remote.
+
+Run it where the models live (Colab with Drive mounted, or a local checkout):
+
+    # dry run — see the plan, write manifests locally, upload nothing
+    python scripts/publish_models.py --namespace <hf-user-or-org>
+
+    # actually publish (private repos), version = current git SHA
+    python scripts/publish_models.py --namespace <hf-user-or-org> --publish
+
+    # a subset, explicit version, keep repos private
+    python scripts/publish_models.py --namespace me --models relevance event_type --version v1
+
+Versioning: the git short-SHA of the repo, or a content hash of the artifacts
+when there's no git checkout (e.g. models on Drive). Never floats.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def _repo_root() -> Path:
+    env = os.environ.get("NEWSINTEL_ROOT")
+    if env:
+        return Path(env)
+    drive = Path("/content/drive/MyDrive/newsintel-ai")
+    if drive.exists():
+        return drive
+    return Path(__file__).resolve().parent.parent
+
+
+def _resolve_hf_token(root: Path) -> str | None:
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"]
+    try:
+        from google.colab import userdata  # type: ignore
+        tok = userdata.get("HF_TOKEN")
+        if tok:
+            return tok
+    except Exception:
+        pass
+    for c in (os.environ.get("HF_ENV_FILE"), root / "backend/.env", root / ".env",
+              root / "data/llm_calls/.env"):
+        if c and Path(c).exists():
+            for line in Path(c).read_text().splitlines():
+                line = line.strip()
+                if line.startswith("HF_TOKEN") and "=" in line:
+                    tok = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if tok:
+                        return tok
+    return None
+
+
+def _git_sha(root: Path) -> str | None:
+    try:
+        out = subprocess.run(["git", "-C", str(root), "rev-parse", "--short=12", "HEAD"],
+                             capture_output=True, text=True, check=True)
+        return out.stdout.strip() or None
+    except Exception:
+        return None
+
+
+def main() -> int:
+    root = _repo_root()                                  # where models/ + .env live
+    # import the library from THIS script's checkout, not from the data root —
+    # models may live on Drive while the code lives in the repo (or vice versa).
+    for p in (Path(__file__).resolve().parent.parent, root):
+        if (p / "newsintel_staging").exists() and str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+    from newsintel_staging.extract import registry as R
+
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--namespace", help="HF user or org (required to publish)")
+    ap.add_argument("--models", nargs="*", default=list(R.MODEL_SPECS),
+                    choices=list(R.MODEL_SPECS), help="subset to process (default: all)")
+    ap.add_argument("--version", help="override version (default: git SHA / content hash)")
+    ap.add_argument("--publish", action="store_true", help="actually push to HF (default: dry run)")
+    ap.add_argument("--public", action="store_true", help="publish PUBLIC repos (default: private)")
+    ap.add_argument("--include-pytorch", action="store_true",
+                    help="also upload the full PyTorch model dir (bigger; for retraining)")
+    args = ap.parse_args()
+
+    models_root = root / "models" / "generic"
+    created_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    git_sha = _git_sha(root)
+
+    print(f"repo root   : {root}")
+    print(f"models root : {models_root}  {'(exists)' if models_root.exists() else '(MISSING)'}")
+    print(f"mode        : {'PUBLISH' if args.publish else 'DRY RUN (nothing uploaded)'}")
+    print(f"visibility  : {'PUBLIC' if args.public else 'private'}")
+    print(f"git sha     : {git_sha or '(no git checkout — will use content hash)'}")
+    print("=" * 78)
+
+    plans = []
+    for name in args.models:
+        spec = R.MODEL_SPECS[name]
+        b = R.discover(models_root, spec)
+        version = args.version or git_sha or (
+            R.content_hash([b.onnx_int8, b.onnx_fp32]) if (b.onnx_int8 or b.onnx_fp32) else "unversioned")
+        repo_id = f"{args.namespace}/{spec.hf_slug}" if args.namespace else f"<namespace>/{spec.hf_slug}"
+        manifest = R.build_manifest(b, version=version, repo_id=repo_id, created_utc=created_utc)
+
+        status = "OK" if b.ok else "INCOMPLETE"
+        print(f"\n[{name}]  {spec.stage}")
+        print(f"  status    : {status}   version={version}")
+        print(f"  labels    : {b.labels}")
+        print(f"  onnx      : int8={b.onnx_int8.name if b.onnx_int8 else '—'}  "
+              f"fp32={b.onnx_fp32.name if b.onnx_fp32 else '—'}")
+        print(f"  thresholds: {b.thresholds if b.thresholds else '—'}")
+        print(f"  repo_id   : {repo_id}")
+        for w in b.warnings:
+            print(f"  !! {w}")
+
+        # write the manifest next to the artifacts (into the onnx bundle dir if present)
+        bundle_dir = b.onnx_dir or (models_root / spec.pytorch_dir)
+        if bundle_dir.exists():
+            mpath = R.write_manifest(bundle_dir, manifest)
+            print(f"  manifest  : wrote {mpath}")
+        else:
+            print(f"  manifest  : SKIPPED (no bundle dir on disk)")
+        plans.append((name, spec, b, manifest, repo_id, version, bundle_dir))
+
+    ok = [p for p in plans if p[2].ok]
+    print("\n" + "=" * 78)
+    print(f"bundles ready: {len(ok)}/{len(plans)}")
+
+    if not args.publish:
+        print("\nDRY RUN — no repos created, nothing uploaded. Re-run with --publish "
+              "and --namespace <you> to push the ready bundles.")
+        return 0
+
+    if not args.namespace:
+        print("\nERROR: --publish requires --namespace <hf-user-or-org>.")
+        return 2
+    token = _resolve_hf_token(root)
+    if not token:
+        print("\nERROR: no HF_TOKEN found (env / Colab secret / backend/.env). "
+              "Publishing needs a write token.")
+        return 2
+
+    from huggingface_hub import HfApi
+    api = HfApi(token=token)
+    print(f"\nPublishing {len(ok)} bundle(s) as {'PUBLIC' if args.public else 'private'} repos …")
+    for name, spec, b, manifest, repo_id, version, bundle_dir in ok:
+        api.create_repo(repo_id, private=not args.public, exist_ok=True, repo_type="model")
+        api.upload_folder(repo_id=repo_id, folder_path=str(bundle_dir),
+                          commit_message=f"{name} bundle {version}")
+        if args.include_pytorch:
+            pt = b.root / spec.pytorch_dir
+            if pt.exists():
+                api.upload_folder(repo_id=repo_id, folder_path=str(pt), path_in_repo="pytorch",
+                                  commit_message=f"{name} pytorch {version}")
+        try:
+            api.create_tag(repo_id, tag=version, exist_ok=True)
+        except Exception as exc:
+            print(f"  ({name}) tag {version} skipped: {exc}")
+        print(f"  ✓ {repo_id}  @ {version}")
+    print("\nDone. Serving pulls a PINNED revision:  "
+          "hf_hub_download(repo_id, filename='model_manifest.json', revision='<version>')")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
