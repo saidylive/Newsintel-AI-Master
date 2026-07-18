@@ -32,8 +32,30 @@
 import json, os, sys, time, unicodedata
 from pathlib import Path
 
+# Apple-Silicon (MPS) shares unified memory with every other app; PyTorch's MPS
+# allocator counts all of it against a ~device-size cap and refuses tiny allocs
+# once crossed. Lifting the watermark is safe here (inference, bounded batches).
+# Must be set BEFORE torch is imported (torch is imported further below).
+os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.0")
+
 DRIVE_ROOT = "/content/drive/MyDrive"
-REPO_DIR = os.environ.get("NEWSINTEL_ROOT", f"{DRIVE_ROOT}/newsintel-ai")
+
+
+def _find_local_repo():
+    """Walk up from the working dir until a folder holds data/staging."""
+    for base in (Path.cwd(), *Path.cwd().parents):
+        if (base / "data" / "staging").is_dir():
+            return str(base)
+    return None
+
+
+# Path precedence: explicit NEWSINTEL_ROOT → Drive (on Colab) → auto-detected
+# local repo (running on a Mac / VS Code). No env var needed locally.
+_ON_COLAB = Path("/content").exists()
+REPO_DIR = os.environ.get("NEWSINTEL_ROOT")
+if not REPO_DIR:
+    REPO_DIR = (f"{DRIVE_ROOT}/newsintel-ai" if _ON_COLAB
+                else (_find_local_repo() or f"{DRIVE_ROOT}/newsintel-ai"))
 
 if REPO_DIR.startswith("/content/drive") and not Path(DRIVE_ROOT).exists():
     try:
@@ -166,16 +188,32 @@ try:
 except Exception:                       # plain-python fallback
     def display(x): print(x)
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-GPU_NAME = torch.cuda.get_device_name(0) if DEVICE == "cuda" else "cpu"
+# Device precedence: NEWSINTEL_DEVICE override → CUDA (Colab) → MPS (Apple
+# Silicon) → CPU. Set NEWSINTEL_DEVICE=cpu to force-disable MPS if an op is
+# unsupported. fp16 autocast stays CUDA-only; MPS/CPU run fp32.
+_forced = os.environ.get("NEWSINTEL_DEVICE", "").strip().lower()
+if _forced in ("cuda", "mps", "cpu"):
+    DEVICE = _forced
+elif torch.cuda.is_available():
+    DEVICE = "cuda"
+elif torch.backends.mps.is_available():
+    DEVICE = "mps"
+else:
+    DEVICE = "cpu"
+GPU_NAME = (torch.cuda.get_device_name(0) if DEVICE == "cuda"
+            else "Apple Silicon (MPS)" if DEVICE == "mps" else "cpu")
 print(f"device: {DEVICE}  ({GPU_NAME})")
 if DEVICE == "cuda":
     _vram = torch.cuda.get_device_properties(0).total_memory / 1e9
     print(f"VRAM: {_vram:.0f} GB  |  bf16: {torch.cuda.is_bf16_supported()}")
+elif DEVICE == "mps":
+    print("Apple MPS active (fp32). Good for smoke tests + the light stages.\n"
+          "    A FULL 46k extraction is still a GPU-class job — prefer Colab for that;\n"
+          "    locally, cap it with CFG['n_limit_extract'] (e.g. 500).")
 else:
     print("!!  NO GPU — Stage 3/4/5/6 run model inference and will be ~50-70x slower.\n"
           "    Colab: Runtime → Change runtime type → GPU (T4/L4/A100).\n"
-          "    'High-RAM' adds system memory, NOT compute — it does not help here.")
+          "    Mac: MPS was not available — check torch>=2 and macOS 12.3+.")
 
 FUNNEL = []   # one row per stage: {stage, n_in, n_out, secs, rows_per_s, gpu_gb, note}
 
@@ -354,6 +392,21 @@ with Stage("Stage 2 · prefilter", n_in=len(cleaned)) as st:
     else:
         prefiltered = cleaned.copy()
         note = "prefilter OFF — passthrough (NOT a real prefilter)"
+    # Dedupe on article_id ONCE here so every downstream stage (relevance,
+    # event-type, evidence, extraction) inherits a unique key. Duplicate rows
+    # otherwise emit duplicate events — and since the bodies can differ, hash()
+    # on text won't collapse them. Keep the longest body per id.
+    if "article_id" in prefiltered.columns:
+        _before = len(prefiltered)
+        _wc = next((c for c in ("word_count",) if c in prefiltered.columns), None)
+        if _wc:
+            prefiltered = (prefiltered.sort_values(_wc, ascending=False)
+                           .drop_duplicates("article_id"))
+        else:
+            prefiltered = prefiltered.drop_duplicates("article_id")
+        prefiltered = prefiltered.reset_index(drop=True)
+        if len(prefiltered) < _before:
+            note += f" | deduped {_before - len(prefiltered):,} dup article_id(s)"
     st.set_out(len(prefiltered), note=note)
 
 _src = (pref_cache.name if pref_cache is not None else
@@ -490,8 +543,25 @@ with Stage("Stage 4 · event-type", n_in=len(relevant)) as st:
     else:
         et_scores = pd.read_parquet(et_cache)
         et_scores["article_id"] = et_scores["article_id"].astype(str)
-        et_scores = et_scores[et_scores["article_id"].isin(set(relevant["article_id"].astype(str)))]
         note = f"cached {et_cache.name}"
+
+    # Coverage guard (same as Stage 3) — a cached score file that predates the
+    # current `relevant` set silently drops unscored ids from `typed`, reading as
+    # an event-type "cut" when it's really "never scored".
+    _rel_ids = set(relevant["article_id"].astype(str))
+    _et_ids = set(et_scores["article_id"].astype(str))
+    _unscored = _rel_ids - _et_ids
+    if _unscored:
+        print(f"\n!!  COVERAGE GAP: {len(_unscored):,} of {len(_rel_ids):,} relevant articles "
+              f"have no event-type score.\n"
+              f"    {et_cache.name} covers {len(_et_ids):,} ids (earlier, smaller run).\n"
+              f"    Fix: CFG['force']['event_type']=True to rescore, or "
+              f"CFG['allow_coverage_gap']=True to proceed on the scored subset.")
+        assert CFG.get("allow_coverage_gap"), (
+            f"Stage 4 event-type cache covers {len(_et_ids & _rel_ids):,}/{len(_rel_ids):,} "
+            f"relevant articles. Set force.event_type or allow_coverage_gap.")
+        note += f" | {len(_unscored):,} unscored dropped"
+    et_scores = et_scores[et_scores["article_id"].isin(_rel_ids)]
     typed = et_scores[et_scores["is_event"]].copy()
     st.set_out(len(typed), note=note)
 
@@ -514,7 +584,8 @@ RE_DIR = MODELS / "re" / "xlmr_generic_re"
 def norm(s):
     return unicodedata.normalize("NFC", str(s))
 
-_device_idx = 0 if DEVICE == "cuda" else -1
+# HF pipeline device: 0 for CUDA, the "mps" string for Apple, -1 for CPU.
+_device_idx = 0 if DEVICE == "cuda" else ("mps" if DEVICE == "mps" else -1)
 ner_pipe = re_model = re_tokenizer = None
 import re as _re
 try:
@@ -538,9 +609,8 @@ except Exception as exc:
 try:
     re_tokenizer = AutoTokenizer.from_pretrained(str(RE_DIR))
     re_model = AutoModelForSequenceClassification.from_pretrained(str(RE_DIR)).eval()
-    if DEVICE == "cuda":
-        re_model.cuda()
-    print("RE model loaded")
+    re_model.to(DEVICE)          # cuda / mps / cpu — uniform placement
+    print(f"RE model loaded (device={DEVICE})")
 except Exception as exc:
     print(f"WARNING: RE model unavailable ({exc}) — rule-based RE only")
 
@@ -587,6 +657,22 @@ def merge_adjacent(ents, sentence, max_gap=2):
         else:
             merged.append({**e, "text": sentence[e["start"]:e["end"]].strip()})
     return [e for e in merged if e["text"]]
+# Trailing punctuation rides along on model spans ("floods." vs "floods",
+# "ট্রাক," vs "ট্রাক") and splits one entity into several surface forms.
+_PUNCT = " \t\n।,.;:!?\"'“”‘’()[]{}—–-…"
+
+def _strip_punct_span(e):
+    """Trim punctuation off a span, keeping start/end consistent with the text."""
+    t = e["text"]
+    lead = len(t) - len(t.lstrip(_PUNCT))
+    t2 = t.strip(_PUNCT)
+    if not t2:
+        return None
+    e["start"] += lead
+    e["end"] = e["start"] + len(t2)
+    e["text"] = t2
+    return e
+
 def _is_fragment(text, etype):
     """A 1-char span is never a real place/person/org — it's tokenizer debris.
     Numbers are exempt ('৫' is a valid NUMBER)."""
@@ -605,9 +691,10 @@ def _ner_assemble(sentence, model_out):
         if not any(s < e["end"] and e["start"] < t for s, t in taken):
             ents.append(e)
     merged = merge_adjacent(ents, sentence)
-    # drop sub-word debris AFTER merging (merge may legitimately rebuild a word
-    # from adjacent fragments — only what survives alone is real debris)
-    return [e for e in merged if not _is_fragment(e["text"], e["type"])]
+    # strip punctuation, THEN drop sub-word debris (merge may legitimately rebuild
+    # a word from adjacent fragments — only what survives alone is real debris)
+    cleaned = [x for x in (_strip_punct_span(e) for e in merged) if x is not None]
+    return [e for e in cleaned if not _is_fragment(e["text"], e["type"])]
 
 NER_CACHE, RE_CACHE = {}, {}
 def ner_predict(sentence):
@@ -626,11 +713,18 @@ def parse_number(tok):
     return int(tok) if tok.isdigit() else BN_WORD_NUM.get(tok)
 NUM = r"([০-৯\d]+|" + "|".join(BN_WORD_NUM) + r")"
 RULES = {
+    # Bengali news puts the toll on EITHER side of the verb: "৩ জন নিহত" (number
+    # first) AND "নিহত ২" / "নিহত ২ জন" (keyword first, common in headlines). The
+    # number-first patterns run first (more specific); the keyword-first pattern
+    # is tight — number must immediately follow নিহত/মৃত্যু — so it can't grab a
+    # nearby injury count. (Bug: "নিহত ২" previously fell through → wrong value.)
     "deaths": [NUM + r"\s*(?:জন\s*)?(?:নিহত|মারা\s*গেছেন?|প্রাণ\s*হারিয়েছেন?)",
                NUM + r"\s*(?:people\s+)?(?:were\s+|was\s+|are\s+|is\s+)?(?:killed|dead|died)",
-               r"(?:death\s+toll|killed|died)[^\d০-৯]{0,20}" + NUM],
+               r"(?:death\s+toll|killed|died)[^\d০-৯]{0,20}" + NUM,
+               r"(?:নিহত|মৃত্যু|প্রাণহানি)\s*[:\-–]?\s*" + NUM + r"\s*(?:জন)?"],
     "injuries": [NUM + r"\s*(?:জন\s*)?আহত", NUM + r"\s*(?:people\s+|others\s+)?(?:were\s+|was\s+)?injured",
-                 r"(?:injured|hurt)[^\d০-৯]{0,20}" + NUM],
+                 r"(?:injured|hurt)[^\d০-৯]{0,20}" + NUM,
+                 r"আহত\s*[:\-–]?\s*" + NUM + r"\s*(?:জন)?"],   # keyword-first: "আহত ৫"
     "affected": [NUM + r"\s*(?:জন|পরিবার)?\s*ক্ষতিগ্রস্ত",
                  NUM + r"\s*(?:people\s+|families\s+)?(?:were\s+|was\s+)?affected"],
 }
@@ -681,8 +775,7 @@ def re_model_predict(sentence, head, tail):
     if marked is None:
         return None
     enc = re_tokenizer(marked, return_tensors="pt", truncation=True, max_length=256)
-    if next(re_model.parameters()).is_cuda:
-        enc = {k: v.cuda() for k, v in enc.items()}
+    enc = {k: v.to(re_model.device) for k, v in enc.items()}   # cuda / mps / cpu
     with torch.no_grad():
         probs = re_model(**enc).logits.softmax(-1)[0]
     i = int(probs.argmax())
@@ -714,8 +807,13 @@ if KG_TRIPLES.exists():
 else:
     print("no KG yet (run notebook 06) — validation boost disabled")
 def kg_validate(relations):
+    # Match the tail against the KG in BOTH its raw surface AND its canonical form.
+    # The KG (nb06, on Drive) may store either script, and the raw Bengali tail
+    # (ঢাকার) never matches an English gazetteer entry (Dhaka) without canon.
+    # canon_entity/_REL2TYPE are defined further down; both exist by Stage-6 runtime.
     for r in relations:
-        if r["tail"] in known_entities:
+        cand = {r["tail"], canon_entity(r["tail"], _REL2TYPE.get(r["relation"], ""))}
+        if cand & known_entities:
             r["score"] = round(min(1.0, r["score"] + 0.15), 4)
             r["kg_validated"] = True
     return relations
@@ -738,17 +836,57 @@ def kg_validate(relations):
 # %%
 from datetime import timedelta
 
+def _import_location_module():
+    """Import newsintel_staging.pipeline.location, installing 3rd-party deps if
+    needed. location.py → gazetteer.py → `rapidfuzz` at module level; the helpers
+    we use are pure-Python and never fuzzy-match, but the import chain still
+    needs the package. Only genuinely-missing PACKAGES are pip-installed —
+    never our own repo modules (a stale Drive copy is not a pip problem)."""
+    for _ in range(2):
+        try:
+            import newsintel_staging.pipeline.location as loc
+            return loc
+        except ModuleNotFoundError as exc:
+            pkg = (exc.name or "").split(".")[0]
+            if not pkg or pkg == "newsintel_staging":
+                raise            # our own module missing → syncing Drive is the fix
+            print(f"installing missing package '{pkg}' …")
+            import subprocess
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=False)
+    import newsintel_staging.pipeline.location as loc
+    return loc
+
+# Bind each helper INDEPENDENTLY. A Drive copy that predates one function must
+# disable only that feature — importing all three in one statement meant a single
+# missing name silently discarded the other two (which is what happened: a stale
+# location.py without _is_foreign_location also killed location canonicalisation).
+_BN_PLACE_MAP, _GAZ_OK = {}, False
+def normalize_bn_location(t):
+    return t
+def _is_foreign_location(t):
+    return False
+_FOREIGN_OK = False
+
 try:
-    from newsintel_staging.pipeline.location import (_BN_PLACE_MAP, normalize_bn_location,
-                                                     _is_foreign_location)
-    _GAZ_OK = True
+    _loc = _import_location_module()
+    _BN_PLACE_MAP = getattr(_loc, "_BN_PLACE_MAP", {})
+    _fn_norm = getattr(_loc, "normalize_bn_location", None)
+    _fn_foreign = getattr(_loc, "_is_foreign_location", None)
+    if _BN_PLACE_MAP and _fn_norm:
+        normalize_bn_location, _GAZ_OK = _fn_norm, True
+        print(f"gazetteer map loaded ({len(_BN_PLACE_MAP):,} Bengali place names)")
+    else:
+        print("!!  location.py lacks _BN_PLACE_MAP/normalize_bn_location — "
+              "locations stay RAW (ঢাকার will not collapse to Dhaka). Sync Drive.")
+    if _fn_foreign:
+        _is_foreign_location, _FOREIGN_OK = _fn_foreign, True
+    else:
+        print("!!  location.py lacks _is_foreign_location — foreign detection OFF "
+              "(is_foreign always False). Your Drive copy is stale; sync newsintel_staging/.")
 except Exception as exc:
-    print(f"gazetteer map unavailable ({exc}) — locations stay raw")
-    _BN_PLACE_MAP, _GAZ_OK = {}, False
-    def normalize_bn_location(t):
-        return t
-    def _is_foreign_location(t):
-        return False
+    print(f"!!  location helpers unavailable ({type(exc).__name__}: {exc}).\n"
+          f"    Locations stay RAW and is_foreign is always False.\n"
+          f"    Fix: sync newsintel_staging/ to Drive (and pip install rapidfuzz).")
 
 _BN_CHAR = _re.compile(r"[ঀ-৿]")
 _BN_TRAIL = _re.compile(r"[ঀ-৿]+$")
@@ -765,6 +903,39 @@ def canon_location(text):
     en = normalize_bn_location(t)     # ঢাকার → 'Dhakaর'
     en = _BN_TRAIL.sub("", en).strip()  # strip the leftover case suffix → 'Dhaka'
     return en if en and not _BN_CHAR.search(en) else t
+
+# --- vehicles ---------------------------------------------------------------
+# Same disease as locations: ট্রাক / ট্রাকের / ট্রাকটি / ট্রাক, are one truck in
+# four Bengali case forms, so `attributes.vehicles` came out as
+# ["ট্রেনের","ট্রাক,","ট্রাকের","ট্রাকটি","ট্রেনটির"]. Canonicalise to a base form
+# by longest-prefix match against a lexicon (safe: unlike locations there is no
+# সাভার-style word that legitimately ends in a case suffix).
+VEHICLE_BASES = sorted([
+    "মোটরসাইকেল", "মাইক্রোবাস", "প্রাইভেটকার", "অ্যাম্বুলেন্স", "কাভার্ডভ্যান",
+    "অটোরিকশা", "বাইসাইকেল", "ট্রাক্টর", "সিএনজি", "পিকআপ", "রিকশা", "নসিমন",
+    "ট্রলি", "টেম্পো", "লঞ্চ", "নৌকা", "ভ্যান", "সাইকেল", "বাইক", "লরি",
+    "ট্রেন", "ট্রাক", "বাস", "কার",
+    "motorcycle", "ambulance", "microbus", "rickshaw", "bicycle", "tractor",
+    "pickup", "lorry", "train", "truck", "boat", "bus", "van", "car",
+], key=len, reverse=True)
+
+def canon_vehicle(text):
+    t = str(text).strip(_PUNCT)
+    low = t.lower()
+    for base in VEHICLE_BASES:
+        if low.startswith(base.lower()):
+            return base
+    return t
+
+# relation → the entity type of its tail, so attribute values canonicalise too
+_REL2TYPE = {v: k for k, v in TYPE2REL.items()}
+
+def canon_entity(text, etype):
+    if etype == "LOCATION":
+        return canon_location(text)
+    if etype == "VEHICLE":
+        return canon_vehicle(text)
+    return str(text).strip(_PUNCT)
 
 # --- dates -----------------------------------------------------------------
 BN_RELATIVE = {"গতকাল": -1, "আজ": 0, "আজকে": 0, "আগামীকাল": 1, "পরশু": -2}
@@ -796,10 +967,13 @@ def _pub_dt(published_at):
     except Exception:
         return None
 
-assert canon_location("ঢাকার") == "Dhaka" and canon_location("ঢাকায়") == "Dhaka"
-assert canon_location("চট্টগ্রামের") == "Chittagong"
-assert canon_location("সাভার") == "Savar", "suffix-strip corrupted a real -র place name"
-print("normalizers ok — ঢাকা/ঢাকার/ঢাকায় → Dhaka, সাভার → Savar preserved")
+if _GAZ_OK:
+    assert canon_location("ঢাকার") == "Dhaka" and canon_location("ঢাকায়") == "Dhaka"
+    assert canon_location("চট্টগ্রামের") == "Chittagong"
+    assert canon_location("সাভার") == "Savar", "suffix-strip corrupted a real -র place name"
+    print("normalizers ok — ঢাকা/ঢাকার/ঢাকায় → Dhaka, সাভার → Savar preserved")
+else:
+    print("normalizer self-test SKIPPED — gazetteer unavailable, locations stay raw")
 
 # %%
 def extract_event(article, article_id="", source="", published_at=""):
@@ -821,7 +995,11 @@ def extract_event(article, article_id="", source="", published_at=""):
             attributes.setdefault(k, v)
     if event_type:
         for attr, rel_name in EVENT_SCHEMA[event_type]["attributes"].items():
-            vals = [r["tail"] for r in all_relations if r["relation"] == rel_name]
+            # canonicalise + dedupe: the raw tails repeat one entity in several
+            # case forms (ট্রাক / ট্রাকের / ট্রাকটি → ট্রাক)
+            etype_of_tail = _REL2TYPE.get(rel_name, "")
+            vals = sorted({canon_entity(r["tail"], etype_of_tail)
+                           for r in all_relations if r["relation"] == rel_name} - {""})
             if vals and attr not in attributes:
                 attributes[attr] = vals[0] if len(vals) == 1 else vals
     def uniq(seq):
@@ -846,14 +1024,25 @@ def extract_event(article, article_id="", source="", published_at=""):
     date_mentions = [d for d in date_raw if not _is_timeofday(d)]
     resolved = uniq(r for r in (resolve_date(d, pub) for d in date_mentions) if r)
 
-    # confidence: blend the models' OWN probabilities with attribute coverage.
-    # The old formula (0.3 + 0.1*n_signals + …) saturated — 62% of events scored
-    # exactly 1.0 — because it measured extraction VOLUME, not correctness.
+    # confidence — heuristic, UNCALIBRATED (no labelled eval set yet).
+    # v1: 0.3 + 0.1*n_signals …      → 62% of events scored exactly 1.0 (volume, not correctness)
+    # v2: 0.5*ner + 0.3*re + 0.2*cov → 49.6% landed in one 0.1-bucket, because the
+    #     ner term measured at std 0.071 across 38k events — a near-constant +0.355
+    #     offset carrying no information. Dropped it; ner stays in the components
+    #     for transparency. re (std 0.302) and attr_coverage (std 0.216) discriminate.
     ner_conf = float(np.mean([e["score"] for e in all_entities])) if all_entities else 0.0
     re_conf = float(np.mean([r["score"] for r in all_relations])) if all_relations else 0.0
     want = EVENT_SCHEMA[event_type]["attributes"] if event_type else {}
     attr_cov = len([k for k in attributes if k in want]) / len(want) if want else 0.0
-    confidence = round(0.5 * ner_conf + 0.3 * re_conf + 0.2 * attr_cov, 3)
+    confidence = round(0.6 * re_conf + 0.4 * attr_cov, 3)
+
+    # Emit relations with a canonical tail so the rolled-up layers agree
+    # (attributes.vehicles ["ট্রাক"] must not sit next to relations tail "ট্রাকের").
+    # `tail` becomes canonical; `tail_raw` keeps the surface for traceability.
+    rels_out = []
+    for r in all_relations:
+        c = canon_entity(r["tail"], _REL2TYPE.get(r["relation"], ""))
+        rels_out.append({**r, "tail": c, "tail_raw": r["tail"]})
 
     return {
         "event_id": f"evt_{abs(hash(text)) % 10**10}", "article_id": article_id,
@@ -865,13 +1054,13 @@ def extract_event(article, article_id="", source="", published_at=""):
         "location_mentions": uniq(loc_raw),        # raw surfaces
         "foreign_locations": foreign_locs,
         "is_foreign": is_foreign,                  # non-BD event → filter downstream
-        "persons": uniq(e["text"] for e in all_entities if e["type"] == "PERSON"),
-        "organizations": uniq(e["text"] for e in all_entities if e["type"] == "ORG"),
+        "persons": uniq(canon_entity(e["text"], "PERSON") for e in all_entities if e["type"] == "PERSON"),
+        "organizations": uniq(canon_entity(e["text"], "ORG") for e in all_entities if e["type"] == "ORG"),
         "date_mentions": uniq(date_mentions),      # was "dates" — these are surfaces
         "dates_resolved": resolved,                # ISO, relative-to-published_at
         "time_mentions": uniq(d for d in date_raw if _is_timeofday(d)),
-        "entities": [{k: e[k] for k in ("text", "type", "score")} for e in all_entities],
-        "relations": all_relations, "attributes": attributes,
+        "entities": [{k: e[k] for k in ("text", "type", "score")} for e in all_entities],  # raw spans (traceable)
+        "relations": rels_out, "attributes": attributes,
         "evidence_sentences": evidence[:5],
         "confidence": confidence,
         "confidence_components": {"ner": round(ner_conf, 3), "re": round(re_conf, 3),
@@ -1026,7 +1215,7 @@ if len(evidence_df):
 
 # %%
 from tqdm.auto import tqdm
-USE_GPU_BATCH = DEVICE == "cuda" and (ner_pipe is not None or re_model is not None)
+USE_GPU_BATCH = DEVICE in ("cuda", "mps") and (ner_pipe is not None or re_model is not None)
 
 def prefill_caches(arts):
     art_sents = [(a, split_sentences(norm(a["text"]))[:CFG["extract_max_sents"]]) for a in arts]
@@ -1071,17 +1260,16 @@ def prefill_caches(arts):
                 else:
                     pairs.append((key, marked))
     print(f"RE candidate pairs: {len(pairs):,}")
-    cuda = next(re_model.parameters()).is_cuda
+    re_dev = re_model.device
     RB = CFG["re_batch"]
     order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][1]))   # length-bucket
-    amp = torch.autocast("cuda", dtype=torch.float16) if cuda else _nullctx()
+    amp = torch.autocast("cuda", dtype=torch.float16) if re_dev.type == "cuda" else _nullctx()
     with amp, torch.no_grad():
         for s in tqdm(range(0, len(order), RB), desc="RE batch"):
             chunk = [pairs[i] for i in order[s:s + RB]]
             enc = re_tokenizer([m for _, m in chunk], return_tensors="pt",
                                truncation=True, max_length=CFG["re_max_length"], padding=True)
-            if cuda:
-                enc = {k: v.cuda() for k, v in enc.items()}
+            enc = {k: v.to(re_dev) for k, v in enc.items()}   # cuda / mps / cpu
             probs = re_model(**enc).logits.float().softmax(-1).cpu().numpy()
             for (key, _), row in zip(chunk, probs):
                 i = int(row.argmax())
