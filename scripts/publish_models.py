@@ -40,14 +40,17 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def _resolve_hf_token(root: Path) -> str | None:
+def _resolve_hf_token(root: Path) -> tuple[str | None, str]:
+    """Return (token, source). Source is reported so a STALE token shadowing a
+    fresh one is obvious — an old read token in env/.env silently beating an
+    `hf auth login` write token is the #1 cause of a 403 here."""
     if os.environ.get("HF_TOKEN"):
-        return os.environ["HF_TOKEN"]
+        return os.environ["HF_TOKEN"], "env HF_TOKEN"
     try:
         from google.colab import userdata  # type: ignore
         tok = userdata.get("HF_TOKEN")
         if tok:
-            return tok
+            return tok, "colab secret"
     except Exception:
         pass
     for c in (os.environ.get("HF_ENV_FILE"), root / "backend/.env", root / ".env",
@@ -58,8 +61,17 @@ def _resolve_hf_token(root: Path) -> str | None:
                 if line.startswith("HF_TOKEN") and "=" in line:
                     tok = line.split("=", 1)[1].strip().strip('"').strip("'")
                     if tok:
-                        return tok
-    return None
+                        return tok, str(c)
+    # `hf auth login` stores a token outside the repo — works from a terminal,
+    # where the Colab secret store is unreachable.
+    try:
+        from huggingface_hub import get_token
+        tok = get_token()
+        if tok:
+            return tok, "hf auth login"
+    except Exception:
+        pass
+    return None, "none"
 
 
 def _git_sha(root: Path) -> str | None:
@@ -143,17 +155,48 @@ def main() -> int:
     if not args.namespace:
         print("\nERROR: --publish requires --namespace <hf-user-or-org>.")
         return 2
-    token = _resolve_hf_token(root)
+    token, tok_src = _resolve_hf_token(root)
     if not token:
-        print("\nERROR: no HF_TOKEN found (env / Colab secret / backend/.env). "
-              "Publishing needs a write token.")
+        print("\nERROR: no HF token found (env / Colab secret / backend/.env / hf auth login).\n"
+              "       Fix: hf auth login   then   export HF_TOKEN=$(hf auth token)")
         return 2
+    print(f"\ntoken source: {tok_src}   (…{token[-4:]})")
 
     from huggingface_hub import HfApi
     api = HfApi(token=token)
+
+    # Preflight: a read-only token or a namespace you don't own both fail at
+    # create_repo with an opaque 403. Check identity + scope first and say why.
+    try:
+        me = api.whoami()
+    except Exception as exc:
+        print(f"\nERROR: HF token rejected ({exc}). Create a WRITE token at "
+              f"https://huggingface.co/settings/tokens")
+        return 2
+    user = me.get("name")
+    orgs = [o.get("name") for o in me.get("orgs", []) if o.get("name")]
+    role = (me.get("auth", {}).get("accessToken", {}) or {}).get("role")
+    print(f"\nHF identity: {user}   orgs: {orgs or '—'}   token role: {role or 'unknown'}")
+    if args.namespace not in ([user] + orgs):
+        print(f"\nERROR: token belongs to '{user}' (orgs: {orgs or 'none'}) — it cannot create "
+              f"repos under '{args.namespace}'.\n"
+              f"       Re-run with --namespace {user}"
+              + (f"  (or one of: {', '.join(orgs)})" if orgs else ""))
+        return 2
+    if role == "read":
+        print("\nERROR: this is a READ token — repo creation needs WRITE.\n"
+              "       Create one at https://huggingface.co/settings/tokens "
+              "(role 'write', or fine-grained with write access to repos).")
+        return 2
+
     print(f"\nPublishing {len(ok)} bundle(s) as {'PUBLIC' if args.public else 'private'} repos …")
     for name, spec, b, manifest, repo_id, version, bundle_dir in ok:
-        api.create_repo(repo_id, private=not args.public, exist_ok=True, repo_type="model")
+        try:
+            api.create_repo(repo_id, private=not args.public, exist_ok=True, repo_type="model")
+        except Exception as exc:
+            print(f"  ✗ {repo_id}: cannot create ({exc.__class__.__name__}). "
+                  f"Check the token has WRITE scope for this namespace.")
+            continue
         api.upload_folder(repo_id=repo_id, folder_path=str(bundle_dir),
                           commit_message=f"{name} bundle {version}")
         if args.include_pytorch:

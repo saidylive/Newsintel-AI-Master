@@ -109,6 +109,28 @@ def test_api_endpoints():
     assert body["event"]["attributes"]["deaths"] == 3
 
 
+def test_smoke_run_demo_and_diff():
+    from newsintel_serving import smoke
+    p = _make_pipeline()          # relevance 0.9, fires accident
+    rep = smoke.run_demo(p)
+    assert rep["n_errors"] == 0 and rep["passed"] is True
+
+    d = smoke.diff_event(
+        {"event_type": "accident", "attributes": {"deaths": 3}, "locations": ["Savar", "Dhaka"]},
+        {"event_type": "accident", "attributes": {"deaths": 3}, "locations": ["Savar"]})
+    assert d["event_type_match"] and d["deaths_match"] and d["location_jaccard"] == 0.5
+
+
+def test_smoke_run_demo_reports_backend_errors():
+    from newsintel_serving import smoke
+    def boom(_s):
+        raise RuntimeError("onnx exploded")
+    p = ServingPipeline(relevance_fn=lambda t: 0.9, relevance_threshold=0.5,
+                        event_type_fn=lambda t: (["accident"], {"accident": 0.9}), ner_fn=boom)
+    rep = smoke.run_demo(p)
+    assert rep["passed"] is False and rep["n_errors"] > 0   # a broken backend fails loudly
+
+
 def test_api_without_pipeline_is_honest():
     from fastapi.testclient import TestClient
     from newsintel_serving import api
@@ -119,3 +141,22 @@ def test_api_without_pipeline_is_honest():
     r = client.post("/extract", json={"text": "x"})
     # either a real result (if env models loaded) or the explicit error
     assert "error" in r.json() or "relevant" in r.json()
+
+
+def test_count_attributes_never_hold_strings():
+    """RE can tag a non-numeric entity with HAS_DEATH_COUNT ('arrested');
+    counts must stay numeric or be dropped."""
+    from newsintel_staging.extract import EventExtractor
+
+    def ner(s):
+        i = s.find("arrested")
+        return [{"text": "arrested", "type": "CRIME_TYPE", "start": i, "end": i + 8,
+                 "score": 0.9}] if i >= 0 else []
+
+    def re_fn(sentence, head, tail):
+        return {"relation": "HAS_DEATH_COUNT", "score": 0.99}   # model mislabels it
+
+    ex = EventExtractor(ner_fn=ner, re_fn=re_fn, classifier_type={"a": "crime"})
+    ev = ex.extract("Police arrested three people in a robbery.", article_id="a")
+    deaths = ev["attributes"].get("deaths")
+    assert deaths is None or isinstance(deaths, (int, list)), f"non-numeric count: {deaths!r}"

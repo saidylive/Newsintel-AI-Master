@@ -13,9 +13,12 @@ from statistics import mean
 from . import entities as _E
 from .normalize import (canon_entity, canon_location, is_foreign_location,
                         is_timeofday, norm, parse_pub_dt, resolve_date)
-from .rules import apply_rules
+from .rules import apply_rules, parse_number
 
 _BN_CHAR = re.compile(r"[ঀ-৿]")
+
+# Attributes that must hold a NUMBER, never an entity surface.
+COUNT_ATTRS = frozenset({"deaths", "injuries", "affected", "damaged"})
 
 
 def _uniq(seq) -> list[str]:
@@ -80,11 +83,22 @@ class EventExtractor:
         # config-driven attributes from relations, canonicalised + deduped
         if event_type:
             for attr, rel_name in self.schema[event_type]["attributes"].items():
+                if attr in COUNT_ATTRS and attr in attributes:
+                    continue                      # regex already gave a number
                 etype_of_tail = _E.REL2TYPE.get(rel_name, "")
                 vals = sorted({canon_entity(r["tail"], etype_of_tail)
                                for r in all_relations if r["relation"] == rel_name} - {""})
-                if vals and attr not in attributes:
-                    attributes[attr] = vals[0] if len(vals) == 1 else vals
+                if not vals or attr in attributes:
+                    continue
+                if attr in COUNT_ATTRS:
+                    # A count must be a NUMBER. The RE model can tag a non-numeric
+                    # entity with HAS_DEATH_COUNT (e.g. "arrested"), which would
+                    # otherwise land a string in deaths/injuries.
+                    nums = [n for n in (parse_number(v) for v in vals) if n is not None]
+                    if nums:
+                        attributes[attr] = nums[0] if len(nums) == 1 else nums
+                    continue
+                attributes[attr] = vals[0] if len(vals) == 1 else vals
 
         lang = "bn" if _BN_CHAR.search(text) else "en"
 

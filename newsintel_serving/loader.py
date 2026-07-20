@@ -23,7 +23,12 @@ def _local_bundle_dir(models_root: Path, name: str) -> Path:
 
 def _hf_bundle_dir(repo_id: str, revision: str) -> Path:
     from huggingface_hub import snapshot_download
-    return Path(snapshot_download(repo_id=repo_id, revision=revision))
+    # Fetch INT8 + tokenizer + manifest ONLY. The fp32 graph is a quantization
+    # intermediate (~1.1GB/model) that serving never loads — pulling it would
+    # cost ~5.5GB across the five models for nothing.
+    return Path(snapshot_download(
+        repo_id=repo_id, revision=revision,
+        allow_patterns=["model_int8.onnx", "*.json", "*.model", "*.txt"]))
 
 
 def resolve_bundle(name: str, *, models_root=None, namespace=None, revision=None) -> tuple[Path, dict]:
@@ -33,10 +38,14 @@ def resolve_bundle(name: str, *, models_root=None, namespace=None, revision=None
     ``revision`` (a published version/SHA) is required — serving never floats.
     """
     if namespace:
-        if not revision:
-            raise ValueError(f"HF source for '{name}' requires a pinned revision (no floating main)")
+        # revision may be a single string (one version for all) or a per-model
+        # mapping — content-hash versioning gives each model its own version.
+        rev = revision.get(name) if isinstance(revision, dict) else revision
+        if not rev:
+            raise ValueError(f"HF source for '{name}' requires a pinned revision "
+                             f"(no floating main); pass a str or {{model: revision}}")
         repo_id = f"{namespace}/{R.MODEL_SPECS[name].hf_slug}"
-        bundle_dir = _hf_bundle_dir(repo_id, revision)
+        bundle_dir = _hf_bundle_dir(repo_id, rev)
     elif models_root:
         bundle_dir = _local_bundle_dir(models_root, name)
     else:

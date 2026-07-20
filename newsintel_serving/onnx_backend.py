@@ -115,30 +115,47 @@ class OnnxTokenModel:
         return cls(_session(_pick_onnx(bundle_dir, manifest)), tok, manifest)
 
     def entities(self, sentence: str) -> list[dict]:
-        enc = self.tokenizer(sentence, return_offsets_mapping=True, return_tensors="np",
+        enc = self.tokenizer(sentence, return_offsets_mapping=True,
                              truncation=True, max_length=self.max_length)
-        offsets = enc.pop("offset_mapping")[0]
+        offsets = enc["offset_mapping"]
+        try:
+            word_ids = enc.word_ids()          # fast tokenizer only
+        except Exception:
+            word_ids = list(range(len(offsets)))   # degrade: treat each token as a word
+
+        feed_all = {"input_ids": np.array([enc["input_ids"]], dtype=np.int64),
+                    "attention_mask": np.array([enc["attention_mask"]], dtype=np.int64)}
         names = {i.name for i in self.session.get_inputs()}
-        feed = {k: v for k, v in enc.items() if k in names}
-        logits = self.session.run(None, feed)[0][0]        # [seq, n_labels]
+        logits = self.session.run(None, {k: v for k, v in feed_all.items() if k in names})[0][0]
         ids = logits.argmax(-1)
         scores = _softmax(logits)
-        spans, cur = [], None
-        for ti, (s, e) in enumerate(offsets):
-            if s == e:                                       # special token
+
+        # 1. Group sub-tokens into WORDS; each word takes its FIRST sub-token's
+        #    label — this is HF's aggregation_strategy="first". Without it a word
+        #    whose continuation sub-tokens score 'O' gets truncated (সাভার → সা).
+        words: list[list] = []
+        for ti, (wid, (s, e)) in enumerate(zip(word_ids, offsets)):
+            if wid is None or s == e:                  # special token
+                continue
+            if words and words[-1][0] == wid:
+                words[-1][2] = int(e)                  # extend this word's char span
                 continue
             lab = self.labels[ids[ti]] if ids[ti] < len(self.labels) else "O"
-            sc = float(scores[ti, ids[ti]])
+            words.append([wid, int(s), int(e), lab, float(scores[ti, ids[ti]])])
+
+        # 2. Merge consecutive words carrying the same entity type.
+        spans, cur = [], None
+        for _wid, s, e, lab, sc in words:
             if lab == "O":
                 cur = None
                 continue
             bio, _, etype = lab.partition("-")
             etype = etype or bio
             if cur and cur["type"] == etype and bio != "B":
-                cur["end"] = int(e)
+                cur["end"] = e
                 cur["score"] = min(cur["score"], sc)
             else:
-                cur = {"type": etype, "start": int(s), "end": int(e), "score": sc}
+                cur = {"type": etype, "start": s, "end": e, "score": sc}
                 spans.append(cur)
         return [{"word": sentence[sp["start"]:sp["end"]], "entity_group": sp["type"],
                  "start": sp["start"], "end": sp["end"], "score": round(sp["score"], 4)}
