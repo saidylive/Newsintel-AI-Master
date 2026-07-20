@@ -135,3 +135,12 @@ Model input notebooks:
 Notebook code is intentionally simple and readable. It is not production worker code.
 
 When notebook logic proves useful, move it into backend services, tests, and migrations as needed. Production extraction must continue to use staging plus validation before promotion to final event tables.
+
+## Model Publish to HuggingFace
+
+Code to publish model using colab VM.
+
+```bash
+hf auth token
+HF_TOKEN=$(hf auth token) python scripts/publish_models.py --namespace saidylive --publish
+```

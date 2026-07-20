@@ -90,6 +90,7 @@ def main() -> int:
     for p in (Path(__file__).resolve().parent.parent, root):
         if (p / "newsintel_staging").exists() and str(p) not in sys.path:
             sys.path.insert(0, str(p))
+    from newsintel_staging.extract import model_card as MC
     from newsintel_staging.extract import registry as R
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -99,11 +100,15 @@ def main() -> int:
     ap.add_argument("--version", help="override version (default: git SHA / content hash)")
     ap.add_argument("--publish", action="store_true", help="actually push to HF (default: dry run)")
     ap.add_argument("--public", action="store_true", help="publish PUBLIC repos (default: private)")
+    ap.add_argument("--license", default="cc-by-nc-4.0", help="license id for the model cards")
+    ap.add_argument("--reports-root", default=None,
+                    help="dir holding the notebooks' *_metrics.json (default: <root>/reports/generic)")
     ap.add_argument("--include-pytorch", action="store_true",
                     help="also upload the full PyTorch model dir (bigger; for retraining)")
     args = ap.parse_args()
 
     models_root = root / "models" / "generic"
+    reports_root = Path(args.reports_root) if args.reports_root else (root / "reports" / "generic")
     created_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     git_sha = _git_sha(root)
 
@@ -121,7 +126,9 @@ def main() -> int:
         version = args.version or git_sha or (
             R.content_hash([b.onnx_int8, b.onnx_fp32]) if (b.onnx_int8 or b.onnx_fp32) else "unversioned")
         repo_id = f"{args.namespace}/{spec.hf_slug}" if args.namespace else f"<namespace>/{spec.hf_slug}"
-        manifest = R.build_manifest(b, version=version, repo_id=repo_id, created_utc=created_utc)
+        metrics = MC.load_metrics(reports_root, spec)
+        manifest = R.build_manifest(b, version=version, repo_id=repo_id,
+                                    created_utc=created_utc, metrics=metrics)
 
         status = "OK" if b.ok else "INCOMPLETE"
         print(f"\n[{name}]  {spec.stage}")
@@ -138,7 +145,11 @@ def main() -> int:
         bundle_dir = b.onnx_dir or (models_root / spec.pytorch_dir)
         if bundle_dir.exists():
             mpath = R.write_manifest(bundle_dir, manifest)
-            print(f"  manifest  : wrote {mpath}")
+            card = MC.build_card(manifest, repo_id=repo_id, metrics=metrics,
+                                 license_id=args.license, spec=spec)
+            (bundle_dir / "README.md").write_text(card)
+            print(f"  manifest  : wrote {mpath.name} + README.md "
+                  f"(metrics: {'yes' if metrics else 'MISSING — card says so'})")
         else:
             print(f"  manifest  : SKIPPED (no bundle dir on disk)")
         plans.append((name, spec, b, manifest, repo_id, version, bundle_dir))

@@ -370,6 +370,61 @@ jupyter notebook
 
 See [notebooks/README.md](notebooks/README.md).
 
+## Distilled Models (LLM-free extraction)
+
+A second track distills the LLM pipeline into **five small multilingual models** that run
+on CPU at $0/document — no LLM at serve time, no manual annotation. They are published as
+INT8 ONNX bundles on Hugging Face:
+
+| Stage | Model | Repo |
+|---|---|---|
+| 1 · gate | relevance (keep/drop) | [`saidylive/newsintel-relevance`](https://huggingface.co/saidylive/newsintel-relevance) |
+| 2 · router | event type (accident/disaster/crime) | [`saidylive/newsintel-event-type`](https://huggingface.co/saidylive/newsintel-event-type) |
+| 3 · evidence | target-conditioned sentence selection | [`saidylive/newsintel-evidence`](https://huggingface.co/saidylive/newsintel-evidence) |
+| 4 · entities | NER, 13 types | [`saidylive/newsintel-ner`](https://huggingface.co/saidylive/newsintel-ner) |
+| 5 · relations | relation extraction, 19 types | [`saidylive/newsintel-re`](https://huggingface.co/saidylive/newsintel-re) |
+
+```
+document → relevance → event-type → evidence → NER → RE → KG → structured event JSON
+```
+
+Each bundle is **self-describing**: a `model_manifest.json` carries the task, labels,
+thresholds, max length, and the exact decision rule, so a serving process consumes the
+model without importing any training code.
+
+**Three packages, one spine:**
+
+- `newsintel_staging/extract/` — the deterministic extraction library (sentence splitting,
+  NER assembly, Bengali number rules, location/vehicle canonicalisation, KG validation).
+  Stdlib-only; NER/RE model calls are injected. Shared by batch and online.
+- `newsintel_serving/` — CPU/ONNX online serving (`ServingPipeline`, FastAPI `/extract`).
+  See [newsintel_serving/README.md](newsintel_serving/README.md).
+- `notebooks/colab_generic_ie/` — training + the batch orchestrator (notebook 00 runs the
+  whole funnel with per-stage EDA and monitoring).
+  See [notebooks/colab_generic_ie/README.md](notebooks/colab_generic_ie/README.md).
+
+### Export → publish → serve
+
+```bash
+pip install onnxruntime
+python scripts/export_onnx.py                                  # all 5 → INT8 ONNX
+python scripts/publish_models.py --namespace <hf-user>         # dry run: manifests + cards
+python scripts/smoke_test_serving.py --compare --limit 100     # validate ONNX == notebook
+python scripts/publish_models.py --namespace <hf-user> --publish
+```
+
+Serving pulls a **pinned revision** — never a floating `main`:
+
+```python
+from newsintel_serving import ServingPipeline
+p = ServingPipeline.from_source(namespace="saidylive", revision={"relevance": "<sha>", ...})
+p.process(article_text, article_id="a1", published_at="2024-07-02")
+```
+
+Models are released under CC BY-NC 4.0 and trained on **silver (LLM-generated) labels** —
+metrics measure agreement with a teacher LLM, not human ground truth. See the model cards
+for limitations.
+
 ## Tests
 
 Run all backend tests:

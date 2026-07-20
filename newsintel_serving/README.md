@@ -50,6 +50,29 @@ p = ServingPipeline.from_source(models_root="…/models/generic")     # or names
 p.process(text, article_id="a1", published_at="2024-07-02", with_evidence=False)
 ```
 
+## Validation
+
+Measured by `scripts/smoke_test_serving.py` against the published INT8 bundles, comparing
+serving output to a notebook-00 batch run on the same articles:
+
+| Check | Result |
+|---|---|
+| Invariants (ONNX graphs run end-to-end) | **PASS** |
+| `event_type` agreement vs batch | **40/40 = 100%** |
+| `deaths` agreement vs batch | 39/40 = 97.5% (the one diff is the newer count rule being correct) |
+| Relevance gating agreement | 40/40 kept — 0 spurious drops |
+| Throughput | **~0.4 s/article**, CPU, single process |
+
+Relevance and event-type are numerically exact through INT8 — quantization cost is nil at
+the decision level. Two bugs this harness caught before they reached production:
+
+* **Truncated NER spans** — grouping BIO tags at the sub-token level cut Bengali words
+  short (`সাভার` → `সা`). Fixed with word-level aggregation (`word_ids` + first-sub-token
+  label, matching HF `aggregation_strategy="first"`).
+* **Strings in count fields** — the RE model can tag a non-numeric entity
+  `HAS_DEATH_COUNT`, putting `deaths: "arrested"` in the output. Counts now coerce to a
+  number or are dropped.
+
 ## Design notes
 
 - **Pinned, never floating.** A HF source requires an explicit `revision`; the

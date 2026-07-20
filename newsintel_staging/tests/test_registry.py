@@ -100,3 +100,65 @@ def test_content_hash_is_deterministic_and_content_sensitive(tmp_path):
     assert h1 == h2 and h1.startswith("c")
     a.write_bytes(b"weights-v2")
     assert R.content_hash([a]) != h1                # changed bytes → new version
+
+
+# --------------------------------------------------------------------------- #
+# model cards
+# --------------------------------------------------------------------------- #
+
+def _manifest(task="relevance"):
+    spec = R.MODEL_SPECS[task]
+    return {"schema_version": R.MANIFEST_SCHEMA_VERSION, "name": task, "task": task,
+            "stage": spec.stage, "version": "abc123", "repo_id": f"me/{spec.hf_slug}",
+            "base_model": "xlm-roberta-base", "labels": list(spec.labels or ["O"]),
+            "thresholds": {"threshold": 0.098}, "max_length": spec.max_length,
+            "input": {"kind": spec.input_kind},
+            "output": {"kind": spec.output_kind, "apply": spec.apply},
+            "artifacts": {}, "metrics": {}, "created_utc": "2026-07-20T00:00:00+00:00"}
+
+
+def test_model_card_has_valid_frontmatter_and_license():
+    from newsintel_staging.extract import model_card as MC
+    card = MC.build_card(_manifest(), repo_id="me/newsintel-relevance",
+                         metrics={"f1": 0.917, "roc_auc": 0.957},
+                         spec=R.MODEL_SPECS["relevance"])
+    assert card.startswith("---\n")
+    fm = card.split("---")[1]
+    for key in ("license: cc-by-nc-4.0", "language:", "base_model:", "pipeline_tag:"):
+        assert key in fm, f"missing frontmatter: {key}"
+    assert "0.917" in card and "0.957" in card          # real metrics rendered
+    assert "NonCommercial" in card or "non-commercial" in card
+    assert "silver" in card.lower()                     # provenance disclosed
+    assert "Limitations" in card
+
+
+def test_model_card_never_invents_metrics():
+    from newsintel_staging.extract import model_card as MC
+    card = MC.build_card(_manifest(), repo_id="me/newsintel-relevance", metrics=None,
+                         spec=R.MODEL_SPECS["relevance"])
+    assert "No metrics report was available" in card
+    assert "| F1 |" not in card                          # no fabricated table
+
+
+def test_model_card_all_five_tasks_render():
+    from newsintel_staging.extract import model_card as MC
+    for name, spec in R.MODEL_SPECS.items():
+        card = MC.build_card(_manifest(name), repo_id=f"me/{spec.hf_slug}",
+                             metrics=None, spec=spec)
+        assert card.startswith("---\n") and f"# {spec.hf_slug}" in card
+        assert MC._PIPELINE_TAG[name] in card
+
+
+def test_load_metrics_missing_file_is_none(tmp_path):
+    from newsintel_staging.extract import model_card as MC
+    assert MC.load_metrics(tmp_path, R.MODEL_SPECS["ner"]) is None
+
+
+def test_content_hash_tolerates_missing_paths(tmp_path):
+    """A bundle may carry only INT8 (fp32 is a quantization intermediate that
+    serving never loads) — content_hash must not crash on the None."""
+    a = tmp_path / "model_int8.onnx"
+    a.write_bytes(b"int8-weights")
+    h = R.content_hash([a, None])                  # fp32 absent
+    assert h.startswith("c") and h == R.content_hash([None, a])
+    assert R.content_hash([None, None]).startswith("c")

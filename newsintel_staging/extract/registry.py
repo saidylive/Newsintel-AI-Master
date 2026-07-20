@@ -41,6 +41,8 @@ class ModelSpec:
     labels: tuple[str, ...] | None = None
     threshold_file: str | None = None
     stage: str = ""               # where it sits in the inference chain
+    metrics_file: str = ""        # filename under reports/generic/ (written by the notebook)
+    summary: str = ""             # one-line description for the model card
 
 
 # The 5 distilled models. KG (kg_triples.csv) + gazetteer are data artifacts,
@@ -52,6 +54,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         max_length=256, input_kind="text", output_kind="softmax-binary",
         apply="p = softmax(logits)[1]; relevant = p >= thresholds['threshold']",
         hf_slug="newsintel-relevance", labels=("not_relevant", "relevant"),
+        metrics_file="relevance_metrics.json",
+        summary="Binary relevance gate: does this document describe a real-world public-safety event?",
         threshold_file="relevance/xlmr_relevance/relevance_threshold.json",
         stage="1 · gate — keep/drop"),
     "event_type": ModelSpec(
@@ -60,6 +64,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         max_length=256, input_kind="text", output_kind="sigmoid-multilabel",
         apply="p = sigmoid(logits); fired[i] = p[i] >= thresholds[labels[i]]",
         hf_slug="newsintel-event-type", labels=("accident", "disaster", "crime"),
+        metrics_file="event_type_metrics.json",
+        summary="Multi-label event-type router: accident / disaster / crime (a document may fire several).",
         threshold_file="event_type/xlmr_event_type/event_type_thresholds.json",
         stage="2 · router — accident/disaster/crime"),
     "evidence": ModelSpec(
@@ -68,6 +74,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         max_length=192, input_kind="text-pair", output_kind="softmax-pair",
         apply="score = softmax(logits)[1] over (condition, sentence); rank top-k",
         hf_slug="newsintel-evidence", labels=("not_evidence", "evidence"),
+        metrics_file="evidence_metrics.json",
+        summary="Target-conditioned evidence selector: scores (target, sentence) pairs to rank supporting sentences.",
         stage="3 · target-conditioned sentence selection"),
     "ner": ModelSpec(
         name="ner", task="ner",
@@ -75,6 +83,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         max_length=256, input_kind="tokens", output_kind="token-tags",
         apply="argmax per token; aggregation_strategy='first'; BIO from id2label",
         hf_slug="newsintel-ner", labels=None,
+        metrics_file="ner_test_metrics.json",
+        summary="Multilingual NER for public-safety reporting (person, org, location, vehicle, crime/disaster type, \u2026).",
         stage="4 · entities (13 types)"),
     "re": ModelSpec(
         name="re", task="re",
@@ -82,6 +92,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         max_length=256, input_kind="text", output_kind="sequence-cls",
         apply="mark head/tail [E1]/[E2]; relation = id2label[argmax(softmax(logits))]",
         hf_slug="newsintel-re", labels=None,
+        metrics_file="re_test_metrics.json",
+        summary="Relation extraction over [E1]/[E2]-marked sentences (OCCURRED_IN, HAS_DEATH_COUNT, \u2026).",
         stage="5 · relations (19 types)"),
 }
 
@@ -242,8 +254,12 @@ def content_hash(paths: list[Path], length: int = 12) -> str:
     """Deterministic version from artifact bytes — the fallback when there's no
     git SHA (e.g. the repo lives on Drive, not a git checkout)."""
     h = hashlib.sha256()
-    for p in sorted(paths, key=lambda x: x.name):
-        if p and Path(p).exists():
-            h.update(Path(p).name.encode())
-            h.update(Path(p).read_bytes())
+    # Drop Nones BEFORE sorting — a bundle may legitimately carry only INT8 (the
+    # fp32 graph is a quantization intermediate serving never loads), and sorting
+    # on a missing path would crash the publisher.
+    present = sorted((Path(p) for p in paths if p), key=lambda x: x.name)
+    for p in present:
+        if p.exists():
+            h.update(p.name.encode())
+            h.update(p.read_bytes())
     return "c" + h.hexdigest()[:length]     # 'c' prefix = content hash, not a git sha
