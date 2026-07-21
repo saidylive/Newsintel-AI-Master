@@ -421,9 +421,24 @@ p = ServingPipeline.from_source(namespace="saidylive", revision={"relevance": "<
 p.process(article_text, article_id="a1", published_at="2024-07-02")
 ```
 
-Models are released under CC BY-NC 4.0 and trained on **silver (LLM-generated) labels** —
-metrics measure agreement with a teacher LLM, not human ground truth. See the model cards
-for limitations.
+Models are trained on **silver (LLM-generated) labels** — metrics measure agreement with a
+teacher LLM, not human ground truth. See the model cards for limitations.
+
+## License
+
+This repository is **dual-licensed**:
+
+| What | License | File |
+|---|---|---|
+| Source code | **Apache-2.0** | [LICENSE](LICENSE) |
+| Model weights, ONNX bundles, derived data | **CC BY-NC 4.0** | [LICENSE-MODELS](LICENSE-MODELS) |
+
+So the pipeline code is free to use commercially, while the published models remain
+non-commercial. That split reflects provenance: the code is original work, but the models
+are trained on copyrighted news text with LLM-distilled labels.
+
+Third-party: base model XLM-RoBERTa-base (MIT); gazetteer derived from GeoNames (CC BY 4.0);
+training corpus `bd_eng_news_daily` (publisher copyright, not redistributed).
 
 ## Tests
 

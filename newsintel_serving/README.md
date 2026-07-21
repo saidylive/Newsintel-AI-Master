@@ -95,3 +95,8 @@ the decision level. Two bugs this harness caught before they reached production:
 from newsintel_serving.api import app as extractor_app
 backend_app.mount("/ml", extractor_app)
 ```
+
+## License
+
+Code in this package: **Apache-2.0** ([LICENSE](../LICENSE)).
+The models it loads: **CC BY-NC 4.0** ([LICENSE-MODELS](../LICENSE-MODELS)) — non-commercial use only.

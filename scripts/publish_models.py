@@ -123,8 +123,12 @@ def main() -> int:
     for name in args.models:
         spec = R.MODEL_SPECS[name]
         b = R.discover(models_root, spec)
+        # Version the artifact serving ACTUALLY loads (INT8), not the fp32
+        # quantization intermediate — otherwise pruning fp32 would mint a new
+        # version for byte-identical weights.
+        served = b.onnx_int8 or b.onnx_fp32
         version = args.version or git_sha or (
-            R.content_hash([b.onnx_int8, b.onnx_fp32]) if (b.onnx_int8 or b.onnx_fp32) else "unversioned")
+            R.content_hash([served]) if served else "unversioned")
         repo_id = f"{args.namespace}/{spec.hf_slug}" if args.namespace else f"<namespace>/{spec.hf_slug}"
         metrics = MC.load_metrics(reports_root, spec)
         manifest = R.build_manifest(b, version=version, repo_id=repo_id,
@@ -208,8 +212,17 @@ def main() -> int:
             print(f"  ✗ {repo_id}: cannot create ({exc.__class__.__name__}). "
                   f"Check the token has WRITE scope for this namespace.")
             continue
+        # upload_folder ADDS/UPDATES but never deletes. If the fp32 graph was
+        # pruned locally, tell the Hub to drop it too — otherwise the remote repo
+        # keeps carrying ~1.1GB that serving never loads.
+        delete_patterns = None
+        if not (bundle_dir / "model.onnx").exists() and (bundle_dir / "model_int8.onnx").exists():
+            delete_patterns = ["model.onnx"]
         api.upload_folder(repo_id=repo_id, folder_path=str(bundle_dir),
-                          commit_message=f"{name} bundle {version}")
+                          commit_message=f"{name} bundle {version}",
+                          delete_patterns=delete_patterns)
+        if delete_patterns:
+            print(f"    (also removing remote model.onnx — fp32 pruned locally)")
         if args.include_pytorch:
             pt = b.root / spec.pytorch_dir
             if pt.exists():
