@@ -1,0 +1,141 @@
+# Evaluation status
+
+An honest inventory of what has and has not been measured. Read this before
+citing any number from this project.
+
+**Summary: the five published models have no recorded metrics.** Their published
+`model_manifest.json` files each carry `"metrics": {}`. The metrics files their
+`ModelSpec` declares (`reports/generic/*_metrics.json`) were not present when
+the bundles were published on 2026-07-20, so nothing was embedded. Running
+`make evaluate MODEL=<name>` for each of the five is the work that closes this
+gap, and it is the top item on the roadmap.
+
+Everything below is what *does* exist, precisely attributed.
+
+## 1. The five published models — what was released
+
+Read from the `model_manifest.json` of each published bundle. These are facts
+about the release, not measurements of quality.
+
+| Model | Version | Labels | Thresholds |
+|---|---|---|---|
+| Event Detector | `c549c9b441a7c` | `not_relevant`, `relevant` | `threshold=0.0982`, `recall_floor=0.97` |
+| Event Classifier | `cf651b4757647` | `accident`, `disaster`, `crime` | `accident=0.675`, `disaster=0.75`, `crime=0.55` |
+| Evidence Selector | `c749dd7cf2726` | `not_evidence`, `evidence` | none (ranking model) |
+| Multilingual NER | `c2d3e275106dc` | 23 BIO tags / 11 entity types | none |
+| Relation Extractor | `d4d0ff1…` (`c3350e03a50db`) | 19 relations | none |
+
+All five published `2026-07-20T07:44:27Z`, all `xlm-roberta-base`, all as ONNX
+INT8 with tokenizer and manifest.
+
+The detector's threshold of **0.0982** is worth reading carefully: it is far
+below 0.5 because the gate is tuned to hold recall at ≥0.97, and a document
+dropped there is unrecoverable downstream. A low threshold is the intended
+behaviour, not a bug.
+
+> The published NER manifest's `stage` string reads "13 types" while its label
+> list contains 23 BIO tags — that is **11** entity types. The string was stale;
+> the label list is authoritative. `ml/common/registry.py` now says 11. The
+> 13-type taxonomy belongs to the LLM-teacher schema in
+> `newsintel_staging/kg/ner_schema.py`, which the published model never learned.
+
+## 2. Pipeline-level metrics — measured, from a real run
+
+From `data/staging/12_evaluation_metrics.json`. These measure the **LLM teacher
+pipeline**, not the distilled models.
+
+| | |
+|---|---:|
+| Canonical articles ingested | 713,239 |
+| After cleaning and deduplication | 685,214 |
+| After prefiltering | 46,110 |
+| Classified by the teacher so far | 10,938 |
+| Judged no-event | 3,728 (34.1%) |
+| Structured events extracted | 9,197 |
+| Passed verification | 8,935 |
+| Span-resolution rate | **97.2%** |
+| Clustered into incidents | 8,351 (467 multi-member) |
+
+**Location resolution** (8,218 events with location text): 6,495 exact + 657
+fuzzy = **87.0%** of attempted. Unresolved 1,066 — 349 foreign locations, 385
+low match coverage, 332 no match.
+
+**Number normalisation**: 10,396 numeric values emitted, but only 207 (**2.0%**)
+were located back in the article body. That low rate is a known weakness, not a
+typo.
+
+**Teacher cost**: $0.364 total across 26,857 calls (25.0M input / 4.5M output
+tokens). All of it on OpenRouter; the 21,105 Ollama calls and 4,442 vLLM calls
+cost nothing.
+
+## 3. Superseded model lineages — do not cite for the published models
+
+Two earlier families were trained and measured. Both use **different label
+taxonomies** from the published models, so their numbers are not comparable and
+must not be presented as the current models' performance.
+
+### 3a. Local XLM-R experiments (`data/distill/xlmr/`, trained on Apple MPS)
+
+A **13-entity-type** NER model and a **16-label** relation model — the
+`newsintel_staging/kg/` taxonomy, not the published one.
+
+| Model | Metric | Value |
+|---|---|---:|
+| NER (13 types) | test span F1 | 0.507 |
+| | test precision | 0.491 |
+| | test recall | 0.524 |
+| | best per-entity F1 | `DATE` 0.696, `DISTRICT` 0.587, `VEHICLE` 0.584 |
+| | worst per-entity F1 | `EVENT` 0.189, `LOCATION` 0.360, `WEATHER` 0.368 |
+| Relation (16 labels) | test accuracy | 0.657 |
+| | test macro F1 | 0.452 |
+
+Trained on 3,966 (NER) and 5,045 (RE) samples, 4 and 6 epochs.
+
+### 3b. TF-IDF / scikit-learn baseline (`ml/legacy_sklearn/`, June 2026)
+
+| Model | Metric | Value |
+|---|---|---:|
+| `binary_relevance` v20260623_063444 | macro F1 | 0.888 |
+| | accuracy | 0.896 |
+| | ROC-AUC | 0.961 |
+| | precision / recall (event) | 0.941 / 0.895 |
+
+Evaluated on 1,529 test samples at threshold 0.5. This is the baseline the
+XLM-R stack replaced. It is a *document-level relevance* classifier, so it is
+the closest thing to a comparison point for the Event Detector — but it was
+trained and evaluated on a different, smaller split, so treat it as historical
+context rather than a benchmark.
+
+## 4. What is still unmeasured
+
+- All five published models: no precision, recall, F1, or per-label breakdown.
+- No **gold** test set for anything. Every label in this project is silver,
+  generated by an LLM teacher, so even once metrics exist they will measure
+  agreement with the teacher rather than accuracy against ground truth.
+- No per-language split. Bengali and English are known not to perform alike,
+  and no number currently quantifies the gap.
+- No latency or throughput benchmark for the ONNX serving path.
+
+## 5. Closing the gap
+
+```bash
+make evaluate MODEL=event_detection
+make evaluate MODEL=event_classification
+make evaluate MODEL=evidence_selection
+make evaluate MODEL=named_entity_recognition
+make evaluate MODEL=relation_extraction
+```
+
+Each writes `reports/generic/<metrics_file>`. Then update
+`model_registry.yaml` (replace `metrics: TBD`), the per-model READMEs, the root
+README table, and re-publish so the model cards carry the numbers:
+
+```bash
+make registry
+make publish MODEL=<name> DRY_RUN=1     # confirm metrics are picked up
+make publish MODEL=<name> DRY_RUN=0
+```
+
+Evaluation requires the trained checkpoints, which live on Google Drive from the
+Colab runs — not in this repository. Point `NEWSINTEL_ROOT` at the Drive mount,
+or re-train from `make train MODEL=<name>`.

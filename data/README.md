@@ -60,12 +60,21 @@ committed here.
 
 ## The corpus, in numbers
 
+From the most recent full run (`data/staging/12_evaluation_metrics.json`):
+
 | | |
-|---|---|
-| Raw rows | 13,674 |
-| After cleaning and deduplication | 9,916 (−24%) |
-| After prefiltering | 1,741 |
-| Positive rate from the LLM teacher | ~6% |
+|---|---:|
+| Canonical articles ingested | 713,239 |
+| Dropped as too short | 27,639 |
+| Dropped as duplicates | 386 |
+| After cleaning and deduplication | 685,214 |
+| After prefiltering | 46,110 (−93.3%) |
+| Classified by the teacher so far | 10,938 |
+| Judged no-event | 3,728 (34.1%) |
+
+Sources, by article count: bdnews24 (410,559), prothomalo (186,654),
+bdpratidin (105,181), thedailystar (6,810), thefinancialexpress (2,746),
+newagebd (115), daily-sun (5), unknown (1,169).
 
 Deduplication runs **before** the train/validation/test split. Bangladeshi
 outlets republish wire copy with minor edits, so near-duplicates on both sides

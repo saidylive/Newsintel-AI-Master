@@ -101,9 +101,14 @@ evaluation reported. See [`newsintel_serving/README.md`](../../../newsintel_serv
 
 ## Metrics
 
-`[TBD]` — populate from `reports/generic/relevance_metrics.json` after a full
-evaluation run. Report precision, recall, and F1 at the tuned threshold, plus
-the recall floor that threshold was chosen to satisfy.
+**Not yet measured.** The published bundle (`c549c9b441a7c`, 2026-07-20) carries
+`"metrics": {}`. Populate from `reports/generic/relevance_metrics.json` after
+`make evaluate MODEL=event_detection`, reporting precision, recall and F1 at the
+tuned threshold.
+
+What *was* published: `threshold = 0.0982`, chosen to satisfy
+`recall_floor = 0.97`. See
+[docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations
 

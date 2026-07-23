@@ -110,9 +110,14 @@ print(out["triples"])   # [{'head': 'Three', 'relation': 'HAS_DEATH_COUNT', ...}
 
 ## Metrics
 
-`[TBD]` — populate from `reports/generic/re_test_metrics.json`. Report macro-F1
-excluding `NO_RELATION`, plus per-relation F1. Rare relations (`ALIAS_OF`,
-`HAS_PRODUCTION_AMOUNT`) should be listed with their support counts.
+**Not yet measured.** The published bundle (`c3350e03a50db`, 2026-07-20) carries
+`"metrics": {}`. Populate from `reports/generic/re_test_metrics.json` with
+macro-F1 excluding `NO_RELATION` plus per-relation F1; list rare relations
+(`ALIAS_OF`, `HAS_PRODUCTION_AMOUNT`) with their support counts.
+
+A **superseded** 16-label relation model trained locally scored 0.452 macro-F1
+at 0.657 accuracy. Different taxonomy, **not** comparable; see
+[docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations
 

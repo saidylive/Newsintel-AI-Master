@@ -108,8 +108,10 @@ print(out["selected"][0]["text"])
 
 ## Metrics
 
-`[TBD]` — populate from `reports/generic/evidence_metrics.json`. Report
-precision@1/@3 and MRR per target type, not just a pooled F1.
+**Not yet measured.** The published bundle (`c749dd7cf2726`, 2026-07-20) carries
+`"metrics": {}`. Populate from `reports/generic/evidence_metrics.json` with
+precision@1/@3 and MRR per target type, not a pooled F1. See
+[docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations
 

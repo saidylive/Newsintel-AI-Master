@@ -39,6 +39,9 @@ models:
     metrics_file: reports/generic/relevance_metrics.json
     metrics: TBD
     license: cc-by-nc-4.0
+    published_version: c549c9b441a7c
+    published_utc: '2026-07-20T07:44:27+00:00'
+    published_thresholds: {threshold: 0.0982, recall_floor: 0.97}
     threshold_file: relevance/xlmr_relevance/relevance_threshold.json
   event_classification:
     display_name: NewsIntel Event Classifier
@@ -66,6 +69,9 @@ models:
     metrics_file: reports/generic/event_type_metrics.json
     metrics: TBD
     license: cc-by-nc-4.0
+    published_version: cf651b4757647
+    published_utc: '2026-07-20T07:44:27+00:00'
+    published_thresholds: {accident: 0.675, disaster: 0.75, crime: 0.55}
     threshold_file: event_type/xlmr_event_type/event_type_thresholds.json
   evidence_selection:
     display_name: NewsIntel Evidence Selector
@@ -93,6 +99,8 @@ models:
     metrics_file: reports/generic/evidence_metrics.json
     metrics: TBD
     license: cc-by-nc-4.0
+    published_version: c749dd7cf2726
+    published_utc: '2026-07-20T07:44:27+00:00'
   named_entity_recognition:
     display_name: NewsIntel Multilingual NER
     registry_key: ner
@@ -117,6 +125,8 @@ models:
     metrics_file: reports/generic/ner_test_metrics.json
     metrics: TBD
     license: cc-by-nc-4.0
+    published_version: c2d3e275106dc
+    published_utc: '2026-07-20T07:44:27+00:00'
   relation_extraction:
     display_name: NewsIntel Relation Extractor
     registry_key: re
@@ -140,3 +150,5 @@ models:
     metrics_file: reports/generic/re_test_metrics.json
     metrics: TBD
     license: cc-by-nc-4.0
+    published_version: c3350e03a50db
+    published_utc: '2026-07-20T07:44:27+00:00'

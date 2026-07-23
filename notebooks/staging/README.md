@@ -13,7 +13,7 @@ under this directory + a companion Python package `newsintel_staging/`
 ## Hard rules
 
 1. **No databases between stages.** Every stage reads and writes parquet or
-   JSONL files in `data/staging/`. See [`../../data/staging/README.md`](../../data/staging/README.md)
+   JSONL files in `data/staging/`. See [`../../data/README.md`](../../data/README.md)
    for the file naming convention and schema-of-record.
 2. **Backend is read-only.** The staging pipeline does not modify
    `backend/app/` or its schemas. New Pydantic models, LLM clients, prompts,

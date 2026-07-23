@@ -96,8 +96,13 @@ print(out["scores"])
 
 ## Metrics
 
-`[TBD]` — populate from `reports/generic/event_type_metrics.json`. Per-label
-precision/recall/F1 at the tuned thresholds, plus macro-F1.
+**Not yet measured.** The published bundle (`cf651b4757647`, 2026-07-20) carries
+`"metrics": {}`. Populate from `reports/generic/event_type_metrics.json` with
+per-label precision/recall/F1 and macro-F1.
+
+Published per-label thresholds: `accident = 0.675`, `disaster = 0.75`,
+`crime = 0.55`. See
+[docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations
 

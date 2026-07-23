@@ -83,10 +83,10 @@ data/llm_calls/          llm_calls.jsonl — powers the ResponseCache. Gitignore
 
 ```
 00  download_kaggle_dataset       Kaggle bd_eng_news_daily.csv → data/kaggle/
-01  ingest_normalize              CSV → CanonicalArticle parquet (13,674 rows)
-02  clean_dedup                   Whitespace + dedup → 9,916 rows (24% drop)
+01  ingest_normalize              CSV → CanonicalArticle parquet (713,239 rows)
+02  clean_dedup                   Whitespace + dedup → 685,214 rows
 02b prefilter                     Stage A: keyword + embedding + heuristic UNION
-                                  → 1,741 rows (75-82% cut, ≥95% true recall)
+                                  → 46,110 rows (93.3% cut)
 03  pass1_classification          LLM: classify into {accident, disaster,
                                   crop_report, crime, none}
 04  pass1_review                  Filter no_event → s04_pass1_filtered
@@ -157,9 +157,11 @@ Deferred:
 ## Numbers you should know
 
 ```
-9,916       Cleaned articles in s02_cleaned_articles.parquet
-1,741       Prefilter survivors at cosine threshold 0.45
-~6%         Real positive rate from Pass-1 (post-strict-prompts)
+685,214     Cleaned articles in s02_cleaned_articles.parquet
+46,110      Prefilter survivors (cosine 0.6 en / 0.72 bn)
+34.1%       Pass-1 no-event rate over the 10,938 classified so far
+8,935       Verified events; 8,351 incidents after clustering
+$0.36       Total LLM teacher cost, 26,857 calls
 751         Recovered Pass-1 labels (the ground-truth-ish training set)
 ~48         True positives in the 751 (the actual events)
 367+        Unit tests, all green

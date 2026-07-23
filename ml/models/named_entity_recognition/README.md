@@ -113,9 +113,14 @@ for entity in ner.predict("A truck overturned in Cox's Bazar, killing two.")["en
 
 ## Metrics
 
-`[TBD]` — populate from `reports/generic/ner_test_metrics.json`. Report
-entity-level micro-F1 overall, **per language**, and per entity type. A pooled
+**Not yet measured.** The published bundle (`c2d3e275106dc`, 2026-07-20) carries
+`"metrics": {}`. Populate from `reports/generic/ner_test_metrics.json` with
+entity-level micro-F1 overall, **per language**, and per entity type — a pooled
 number hides that Bengali and English do not perform alike.
+
+A **superseded** 13-type NER model trained locally scored 0.507 span-F1. It uses
+a different taxonomy and is **not** comparable to this model; see
+[docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations
 

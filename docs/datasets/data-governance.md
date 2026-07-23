@@ -9,7 +9,7 @@ What data this project uses, what may be published, and what may not.
 | **Primary corpus** | [`towhidultonmoy/english-newsarticles-of-bangladesh`](https://www.kaggle.com/datasets/towhidultonmoy/english-newsarticles-of-bangladesh) on Kaggle — English-language Bangladeshi news articles |
 | **Languages** | English and Bengali |
 | **Collection** | Downloaded with `kagglehub`; not scraped by this project |
-| **Volume** | 13,674 raw rows → 9,916 after cleaning and deduplication → 1,741 after prefiltering |
+| **Volume** | 713,239 raw rows → 685,214 after cleaning and deduplication → 46,110 after prefiltering |
 | **Licence** | Set by the Kaggle dataset owner. **Verify the current terms on the dataset page before redistributing anything derived from the article text.** |
 | **Public corpora** | WikiANN (bn+en), MultiCoNER, Re-DocRED, SemEval-2010 Task 8 — each under its own licence, used for NER and RE supplementation |
 
