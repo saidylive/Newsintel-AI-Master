@@ -13,6 +13,7 @@ nbformat.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -70,6 +71,15 @@ def parse_percent(text: str):
     return out
 
 
+def _cell_id(notebook_name: str, index: int, body: str) -> str:
+    """Deterministic cell id: stable across rebuilds, unique within a notebook.
+
+    nbformat v4 ids must be 1-64 chars of ``[a-zA-Z0-9-_]``.
+    """
+    digest = hashlib.sha1(f"{notebook_name}:{index}:{body}".encode()).hexdigest()
+    return digest[:12]
+
+
 def build(src_path: Path, out_path: Path) -> int:
     import nbformat
 
@@ -80,9 +90,14 @@ def build(src_path: Path, out_path: Path) -> int:
         "language_info": {"name": "python"},
         "accelerator": "GPU",
     }
-    for kind, body in parse_percent(src_path.read_text()):
+    for index, (kind, body) in enumerate(parse_percent(src_path.read_text())):
         cell = (nbformat.v4.new_markdown_cell(body) if kind == "markdown"
                 else nbformat.v4.new_code_cell(body))
+        # nbformat assigns a random id per cell, which would make every rebuild
+        # produce a diff even when the source is unchanged — turning `make
+        # notebooks` into permanent churn and hiding real changes in review.
+        # Derive the id from the output name and cell content instead.
+        cell["id"] = _cell_id(out_path.name, index, body)
         nb.cells.append(cell)
     nbformat.validate(nb)
     nbformat.write(nb, str(out_path))

@@ -2,9 +2,11 @@
 
 You are working on **NewsIntel AI**, a multilingual news-intelligence monorepo that
 extracts structured public-safety events (accidents, disasters, crop reports, crimes)
-from Bengali and English Bangladeshi news. Repo root: `/Users/saidy/works/newsintel-ai`.
+from Bengali and English Bangladeshi news. Repo root: `/Users/saidy/works/newsintel-ai-master`.
 
-Two remotes: `origin` → `saidylive/newsintel-ai`, `master` → `saidylive/Newsintel-AI-Master`.
+`origin` → `saidylive/Newsintel-AI-Master`. This repo carries the full history of
+the original `newsintel-ai`, which remains at `/Users/saidy/works/newsintel-ai`
+as the pre-restructure checkout (and holds the real `data/` pipeline state).
 
 **Teacher/student split — the key mental model.** The LLM pipeline
 (`newsintel_staging/`) generates silver labels at BUILD time. Five distilled XLM-R
@@ -167,7 +169,7 @@ $0.06/mo    Projected cost at 6k articles/month, Groq 8b + fallback
 ## How to run things
 
 ```bash
-cd /Users/saidy/works/newsintel-ai
+cd /Users/saidy/works/newsintel-ai-master
 
 # Activate the env (apps/backend/.venv is the canonical venv)
 source apps/backend/.venv/bin/activate
