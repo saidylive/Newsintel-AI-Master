@@ -29,17 +29,25 @@ from pathlib import Path
 
 
 def _find_repo_root() -> Path:
-    """Walk up from this file until a directory with both ``backend/`` and
-    ``notebooks/`` is found. Falls back to two levels up from this module."""
+    """Walk up from this file until the repo root is found.
+
+    Anchored on ``pyproject.toml`` + ``notebooks/`` rather than ``backend/``:
+    the FastAPI service moved to ``apps/backend/`` in the monorepo restructure,
+    and a marker that survives future app-layer moves is the safer anchor.
+    ``NEWSINTEL_ROOT`` overrides everything (Colab mounts the repo on Drive).
+    """
+    env = os.environ.get("NEWSINTEL_ROOT")
+    if env and Path(env).is_dir():
+        return Path(env).resolve()
     here = Path(__file__).resolve()
     for parent in (here, *here.parents):
-        if (parent / "backend").is_dir() and (parent / "notebooks").is_dir():
+        if (parent / "pyproject.toml").is_file() and (parent / "notebooks").is_dir():
             return parent
     return here.parents[2]
 
 
 REPO_ROOT: Path = _find_repo_root()
-BACKEND_DIR: Path = REPO_ROOT / "backend"
+BACKEND_DIR: Path = REPO_ROOT / "apps" / "backend"
 DATA_DIR: Path = REPO_ROOT / "data"
 STAGING_DIR: Path = DATA_DIR / "staging"
 KAGGLE_DIR: Path = DATA_DIR / "kaggle"
@@ -119,12 +127,15 @@ def _add_to_sys_path(*entries: Path) -> None:
 
 
 def _load_env() -> Path | None:
-    """Load ``backend/.env`` into ``os.environ`` if python-dotenv is installed.
+    """Load the first ``.env`` found into ``os.environ`` if python-dotenv is
+    installed.
 
+    Root ``.env`` is the canonical location since the monorepo restructure;
+    ``apps/backend/.env`` is still honoured so existing checkouts keep working.
     Returns the path that was loaded (or ``None`` if no file/lib found).
     """
-    env_path = BACKEND_DIR / ".env"
-    if not env_path.is_file():
+    env_path = next((p for p in (REPO_ROOT / ".env", BACKEND_DIR / ".env") if p.is_file()), None)
+    if env_path is None:
         return None
     try:
         from dotenv import load_dotenv

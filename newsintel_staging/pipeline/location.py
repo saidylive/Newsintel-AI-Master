@@ -157,8 +157,8 @@ _BN_PLACE_MAP: dict[str, str] = {
     "ঝালকাঠি": "Jhalokati", "পিরোজপুর": "Pirojpur",
     # Sylhet division districts
     "মৌলভীবাজার": "Moulvibazar", "হবিগঞ্জ": "Habiganj", "সুনামগঞ্জ": "Sunamganj",
-    # Mymensingh division districts (split from Dhaka in 2015)
-    "নেত্রকোনা": "Netrokona",
+    # Mymensingh division districts (split from Dhaka in 2015). Netrokona is
+    # listed with the Dhaka-division block above, from before the 2015 split.
     # Major city areas / upazilas commonly seen in news
     "মিরপুর": "Mirpur", "মোহাম্মদপুর": "Mohammadpur", "উত্তরা": "Uttara",
     "গুলশান": "Gulshan", "বনানী": "Banani", "মতিঝিল": "Motijheel",

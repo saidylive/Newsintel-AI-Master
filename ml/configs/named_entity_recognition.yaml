@@ -1,0 +1,36 @@
+# Multilingual NER — entity extraction (stage 4)
+#
+#   make train MODEL=named_entity_recognition
+
+model:
+  key: ner
+  hf_repo: saidylive/newsintel-ner
+  base_model: xlm-roberta-base
+  task: token-classification
+  languages: [bn, en]
+  # 11 entity types -> 23 BIO tags ("O" plus B-/I- per type). The authoritative
+  # list is ENTITY_TYPES in ml/preprocessing/prepare_ner_dataset.py; labels are
+  # read back from the trained model's config.json id2label at publish time.
+  entity_types:
+    - PERSON
+    - ORG
+    - LOCATION
+    - DATE
+    - NUMBER
+    - QUANTITY
+    - VEHICLE
+    - CROP
+    - DISASTER_TYPE
+    - CRIME_TYPE
+    - FACILITY
+
+training:
+  model_name: xlm-roberta-base
+  epochs: 2                         # raise to 5-8 for a full run; 2 is the Colab default
+  batch_size: 16
+  lr: 2.0e-5
+  max_length: 256
+  export_onnx: true
+
+inference:
+  apply: "argmax per token; aggregation_strategy='first'; BIO from id2label"

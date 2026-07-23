@@ -1,0 +1,113 @@
+{
+  "_note": "Synthetic illustration of one document traversing all five stages. Scores are hand-written examples, NOT the output of a real model run — do not cite them as metrics.",
+  "doc_id": "sample-en-0001",
+  "stages": {
+    "1_event_detection": {
+      "doc_id": "sample-en-0001",
+      "model_version": "v-example",
+      "stage": "event_detection",
+      "score": 0.94,
+      "relevant": true,
+      "threshold": 0.41
+    },
+    "2_event_classification": {
+      "doc_id": "sample-en-0001",
+      "model_version": "v-example",
+      "stage": "event_classification",
+      "scores": {
+        "accident": 0.96,
+        "disaster": 0.04,
+        "crime": 0.02
+      },
+      "fired": [
+        "accident"
+      ],
+      "thresholds": {
+        "accident": 0.5,
+        "disaster": 0.47,
+        "crime": 0.52
+      }
+    },
+    "3_evidence_selection": {
+      "doc_id": "sample-en-0001",
+      "model_version": "v-example",
+      "stage": "evidence_selection",
+      "target": "injury_count",
+      "selected": [
+        {
+          "index": 0,
+          "text": "A truck carrying construction material overturned on the Dhaka-Chittagong highway early on Tuesday, injuring two people.",
+          "score": 0.91,
+          "span": null
+        }
+      ]
+    },
+    "4_named_entity_recognition": {
+      "doc_id": "sample-en-0001",
+      "model_version": "v-example",
+      "stage": "named_entity_recognition",
+      "entities": [
+        {
+          "type": "VEHICLE",
+          "text": "truck",
+          "start": 2,
+          "end": 7,
+          "score": 0.97
+        },
+        {
+          "type": "LOCATION",
+          "text": "Dhaka-Chittagong highway",
+          "start": 61,
+          "end": 85,
+          "score": 0.95
+        },
+        {
+          "type": "DATE",
+          "text": "Tuesday",
+          "start": 95,
+          "end": 102,
+          "score": 0.93
+        },
+        {
+          "type": "NUMBER",
+          "text": "two",
+          "start": 113,
+          "end": 116,
+          "score": 0.9
+        },
+        {
+          "type": "FACILITY",
+          "text": "district hospital",
+          "start": 234,
+          "end": 251,
+          "score": 0.88
+        }
+      ]
+    },
+    "5_relation_extraction": {
+      "doc_id": "sample-en-0001",
+      "model_version": "v-example",
+      "stage": "relation_extraction",
+      "triples": [
+        {
+          "head": "two",
+          "relation": "HAS_INJURY_COUNT",
+          "tail": "truck",
+          "score": 0.89
+        },
+        {
+          "head": "truck",
+          "relation": "OCCURRED_IN",
+          "tail": "Dhaka-Chittagong highway",
+          "score": 0.92
+        },
+        {
+          "head": "truck",
+          "relation": "OCCURRED_ON",
+          "tail": "Tuesday",
+          "score": 0.86
+        }
+      ]
+    }
+  }
+}

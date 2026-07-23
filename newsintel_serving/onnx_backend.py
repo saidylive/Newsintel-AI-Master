@@ -78,9 +78,9 @@ class OnnxTextModel:
     def event_types(self, text):
         """(fired_types, {label: prob}) using per-label sigmoid + thresholds."""
         probs = _sigmoid(self._logits([text]))[0]
-        pmap = {l: float(probs[i]) for i, l in enumerate(self.labels)}
-        thr = self.thresholds or {l: 0.5 for l in self.labels}
-        fired = [l for l in self.labels if pmap[l] >= thr.get(l, 0.5)]
+        pmap = {label: float(probs[i]) for i, label in enumerate(self.labels)}
+        thr = self.thresholds or {label: 0.5 for label in self.labels}
+        fired = [label for label in self.labels if pmap[label] >= thr.get(label, 0.5)]
         return fired, pmap
 
     def pair_scores(self, conds, sents):
@@ -134,7 +134,7 @@ class OnnxTokenModel:
         #    label — this is HF's aggregation_strategy="first". Without it a word
         #    whose continuation sub-tokens score 'O' gets truncated (সাভার → সা).
         words: list[list] = []
-        for ti, (wid, (s, e)) in enumerate(zip(word_ids, offsets)):
+        for ti, (wid, (s, e)) in enumerate(zip(word_ids, offsets, strict=True)):
             if wid is None or s == e:                  # special token
                 continue
             if words and words[-1][0] == wid:

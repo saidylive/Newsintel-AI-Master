@@ -1,430 +1,353 @@
+<div align="center">
+
 # NewsIntel AI
 
-NewsIntel AI is an AI-assisted news-to-structured-data backend. The current milestone is the **Extracted Events Core**: importing news articles, creating extraction jobs, extracting structured public-safety events, validating outputs, promoting valid events, and exposing analytics APIs.
+**Turning Bengali and English news into structured, citable public-safety intelligence.**
 
-The project is intentionally backend-first. It does not include a frontend, chatbot, billing system, or RSS module yet.
+One pipeline, five independently published models, and a working web
+application — from a raw article to an event record you can trace back to the
+sentence it came from.
 
-## What It Does
+[![Code license](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE)
+[![Model license](https://img.shields.io/badge/models-CC--BY--NC--4.0-lightgrey)](LICENSE-MODELS)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Next.js](https://img.shields.io/badge/next.js-14-black)](apps/frontend)
+[![Tests](https://img.shields.io/badge/tests-459%20passing-brightgreen)](#testing)
 
-The backend can:
+</div>
 
-- Preprocess Bangla news before LLM extraction with the standalone `newsintel_nlp` package.
-- Import articles from CSV and JSONL.
-- Normalize Bengali news article metadata.
-- Create extraction jobs for articles.
-- Prefilter likely event articles using English and Bengali keywords.
-- Extract structured events with a replaceable LLM client:
-  - `fake` for local tests and development
-  - `ollama` for local LLM extraction
-  - `openai` for hosted structured extraction
-  - `groq` for fast hosted JSON-mode extraction
-- Save raw extraction output to staging.
-- Validate extraction schema and business rules before promotion.
-- Promote valid events into final tables:
-  - `news_events`
-  - `event_entities`
-  - `event_evidence`
-- Run analytics from PostgreSQL, with optional ClickHouse support.
-- Use notebooks for experimentation and quality review.
+![NewsIntel AI dashboard](docs/screens/1-Dashboard.png)
 
-## Supported Event Types
+> `[TBD]` Replace with a short animation of the evidence view — see the
+> [screenshot checklist](docs/linkedin/portfolio-guide.md#screenshots-to-prepare).
 
-- `road_accident`
-- `crime`
-- `fire_disaster`
-- `unknown`
+---
 
-`unknown` can appear in extraction output but is not auto-promoted.
+## The problem
 
-## Project Structure
+Thousands of Bangladeshi news articles are published every day. Buried in them
+is data nobody can query: how many road accidents happened in Cox's Bazar last
+month, which districts flooded during the monsoon, how much of the aman harvest
+was lost.
+
+That information exists only as prose. You cannot filter it, chart it, or join
+it to anything else.
+
+NewsIntel AI reads those articles and produces a structured event record — type,
+location, casualty counts, entities, relations — **with the source sentence
+attached to every extracted field**, so a person can verify a number instead of
+trusting it.
+
+## What you see
+
+A dashboard of extracted events by type, district, and date. Open an event and
+you get its entities, its relations, and the sentences the model used as
+evidence. Nothing is a black box: every field points back at the text it came
+from.
+
+## Why it is technically interesting
+
+**An LLM built the training data. No LLM runs in production.**
+
+A large model generated silver labels once. Five small XLM-R models were
+distilled from those labels, quantized to INT8 ONNX, and now run on CPU — no
+per-document API cost, no rate limit, no third-party availability dependency.
+
+The five stages are separate models on purpose: different granularities
+(document, sentence, token, entity pair), independent operating thresholds,
+independent release cadence, and failures you can attribute to a specific stage.
+A registry contract binds training, publishing, and serving together so they
+cannot silently drift apart.
+
+## Links
+
+| | |
+|---|---|
+| **Live demo** | `[TBD]` |
+| **Documentation** | [docs/](docs/) · [architecture](docs/architecture/system-overview.md) · [ML pipeline](docs/architecture/ml-pipeline.md) |
+| **Hugging Face models** | [the five models](#the-five-models) |
+| **Dataset** | Not published — see [data governance](docs/datasets/data-governance.md) |
+| **Article series** | `[TBD]` |
+
+## Key capabilities
+
+- Ingest and normalise Bengali and English news from CSV and JSONL
+- Deduplicate near-identical wire copy before it can leak across data splits
+- Detect whether an article reports a real public-safety event
+- Classify the event type — multi-label, because reality overlaps
+- Select the sentences that support each extracted field
+- Extract 11 entity types and 19 relation types across both languages
+- Resolve locations against a bundled GeoNames Bangladesh gazetteer
+- Normalise Bengali numerals, dates, and units
+- Cluster related reports into single incidents
+- Serve analytics by date, district, and event type
+- Publish every model to Hugging Face as a self-describing bundle
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph ingest["Ingest"]
+        A["News<br/>CSV / JSONL"] --> B["Clean +<br/>deduplicate"]
+    end
+
+    subgraph models["Five models — CPU, ONNX INT8, LLM-free"]
+        C["1 · Detect"] --> D["2 · Classify"] --> E["3 · Evidence"] --> F["4 · NER"] --> G["5 · Relations"]
+    end
+
+    subgraph assemble["Assemble"]
+        H["Knowledge graph<br/>+ geo + numbers"]
+    end
+
+    subgraph app["Application"]
+        I[("PostgreSQL")] --> J["FastAPI"] --> K["Next.js"]
+    end
+
+    B --> C
+    G --> H --> I
+    HF["Hugging Face<br/>5 repositories"] -.->|"manifest-driven"| models
+```
+
+Full diagrams: [system overview](docs/architecture/system-overview.md) ·
+[ML pipeline](docs/architecture/ml-pipeline.md) ·
+[application](docs/architecture/application.md)
+
+## The five models
+
+| Component | Purpose | Languages | Primary metric | Hugging Face |
+|---|---|---|---:|---|
+| **Event Detector** | Detect event-bearing content | BN, EN | `[TBD]` recall @ floor 0.97 | [`newsintel-relevance`](https://huggingface.co/saidylive/newsintel-relevance) |
+| **Event Classifier** | Classify event types (multi-label) | BN, EN | `[TBD]` macro-F1 | [`newsintel-event-type`](https://huggingface.co/saidylive/newsintel-event-type) |
+| **Evidence Selector** | Select supporting sentences | BN, EN | `[TBD]` P@1 | [`newsintel-evidence`](https://huggingface.co/saidylive/newsintel-evidence) |
+| **Multilingual NER** | Extract 11 entity types | BN, EN | `[TBD]` entity F1 | [`newsintel-ner`](https://huggingface.co/saidylive/newsintel-ner) |
+| **Relation Extractor** | Extract 19 relation types | BN, EN | `[TBD]` macro-F1 ex. `NO_RELATION` | [`newsintel-re`](https://huggingface.co/saidylive/newsintel-re) |
+
+All five are `xlm-roberta-base` fine-tunes. Per-model documentation lives in
+[`ml/models/<name>/README.md`](ml/models/); the machine-readable index is
+[`model_registry.yaml`](model_registry.yaml), generated from
+[`ml/common/registry.py`](ml/common/registry.py) and verified by `make registry`.
+
+Every bundle is **self-describing**: a `model_manifest.json` carries the task,
+labels, thresholds, max length, and the exact decision rule, so a serving
+process uses the model without importing any training code.
+
+## End-to-end pipeline
 
 ```text
-backend/
-  app/
-    api/                 FastAPI routers
-    core/                config
-    db/                  SQLAlchemy session/base
-    models/              SQLAlchemy models
-    schemas/             Pydantic schemas
-    services/            import, extraction, Bengali utilities, analytics
-    workers/             Celery tasks
-  migrations/            Alembic migrations
-  seed/                  sample CSV data
-  tests/                 pytest suite
-  pyproject.toml
-
-docs/                    detailed setup and feature docs
-notebooks/               exploration and quality review notebooks
-data/                    local data files, ignored by git
+News ingestion
+  → Cleaning and deduplication
+  → Event detection             ← model 1, recall-first gate
+  → Event-type classification   ← model 2, multi-label router
+  → Evidence sentence selection ← model 3, target-conditioned ranking
+  → Named entity recognition    ← model 4, 11 types, BN + EN
+  → Relation extraction         ← model 5, 19 types
+  → Knowledge graph
+  → Search, analytics, and structured event records
 ```
 
-## Requirements
+Volume through the funnel: **13,674** raw articles → **9,916** after
+deduplication (−24%) → **1,741** after prefiltering → **~6%** positive rate from
+the teacher pass.
 
-- Python 3.11+
-- PostgreSQL
-- Redis
-- Optional: Ollama
-- Optional: ClickHouse
+## Evaluation summary
 
-## Quick Setup
+`[TBD]` — metrics are not yet filled in. Run `make evaluate MODEL=<name>` for
+each model, then populate the table above, the per-model READMEs, and
+`model_registry.yaml` from the JSON written to `reports/generic/`.
+
+**Read this before citing any number from this project.** Training labels are
+**silver, not gold** — generated by an LLM teacher, not by human annotators.
+Every metric therefore measures *agreement with the teacher*, not accuracy
+against ground truth, and Bengali performance is bounded below English at every
+stage because the teacher was weaker on Bengali. A human-annotated gold test set
+is the top item on the [roadmap](#roadmap).
+
+## Quick start
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+git clone https://github.com/saidylive/Newsintel-AI-Master.git
+cd Newsintel-AI-Master
+cp .env.example .env          # then fill it in
+make setup                    # Python env + backend/ML deps + npm install
+make test                     # 459 tests
 ```
 
-Create `backend/.env`:
+Then either bring up the whole stack:
 
 ```bash
-DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/newsintel_ai
-REDIS_URL=redis://localhost:6379/0
-ANALYTICS_BACKEND=postgres
-LLM_PROVIDER=fake
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-4.1-mini
-OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=qwen2.5:7b-instruct
-GROQ_API_KEY=
-GROQ_MODEL=llama-3.3-70b-versatile
-GROQ_BASE_URL=https://api.groq.com/openai/v1
-CLICKHOUSE_HOST=localhost
-CLICKHOUSE_PORT=8123
-CLICKHOUSE_USER=default
-CLICKHOUSE_PASSWORD=
-CLICKHOUSE_DATABASE=default
+make up                       # PostgreSQL, Redis, backend, Celery, frontend
 ```
 
-Create and migrate the database:
+or run the two servers directly:
 
 ```bash
-createdb newsintel_ai
-alembic upgrade head
+make backend                  # FastAPI on :8000
+make frontend                 # Next.js on :3000
 ```
 
-Run the API:
+Verify with `curl localhost:8000/healthz`.
+
+Requires Python ≥ 3.11 and Node ≥ 18. `make help` lists every target.
+
+## Frontend development
 
 ```bash
-uvicorn app.main:app --reload
-```
-
-Open API docs:
-
-```text
-http://localhost:8000/docs
-```
-
-## Import Articles
-
-CSV:
-
-```bash
-curl -X POST http://localhost:8000/articles/import \
-  -H "Content-Type: application/json" \
-  -d '{"file_path": "seed/sample_articles.csv", "file_type": "csv"}'
-```
-
-JSONL:
-
-```bash
-curl -X POST http://localhost:8000/articles/import \
-  -H "Content-Type: application/json" \
-  -d '{"file_path": "data/articles.jsonl", "file_type": "jsonl"}'
-```
-
-The older CSV-only endpoint is still available:
-
-```bash
-curl -X POST "http://localhost:8000/articles/import-csv?file_path=seed/sample_articles.csv"
-```
-
-## Run Extraction
-
-Create jobs for articles without jobs:
-
-```bash
-curl -X POST http://localhost:8000/extraction/jobs/create
-```
-
-Run one pending job:
-
-```bash
-curl -X POST http://localhost:8000/extraction/jobs/run-next
-```
-
-Run a batch:
-
-```bash
-curl -X POST "http://localhost:8000/extraction/jobs/run-batch?limit=10"
-```
-
-Test one article without promotion:
-
-```bash
-curl -X POST http://localhost:8000/extraction/test/1
-```
-
-Test one article specifically with Ollama:
-
-```bash
-curl -X POST http://localhost:8000/extraction/test-ollama/1
-```
-
-Test one article specifically with Groq:
-
-```bash
-curl -X POST http://localhost:8000/extraction/test-groq/1
-```
-
-## LLM Providers
-
-Set `LLM_PROVIDER` in `backend/.env`:
-
-```bash
-LLM_PROVIDER=fake
-LLM_PROVIDER=ollama
-LLM_PROVIDER=openai
-LLM_PROVIDER=groq
-```
-
-Use `fake` for deterministic local development and tests.
-
-For Ollama:
-
-```bash
-ollama pull qwen2.5:7b-instruct
-LLM_PROVIDER=ollama
-OLLAMA_MODEL=qwen2.5:7b-instruct
-```
-
-For OpenAI:
-
-```bash
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4.1-mini
-```
-
-For Groq:
-
-```bash
-LLM_PROVIDER=groq
-GROQ_API_KEY=gsk_...
-GROQ_MODEL=llama-3.3-70b-versatile
-```
-
-## Bengali-First Extraction
-
-The pipeline is optimized for Bengali news first:
-
-- Bengali text cleaning
-- Bengali digit and number-word normalization
-- Bengali keyword prefiltering
-- Bengali metric extraction for deaths, injuries, and arrests
-- Bengali relative date resolution for `আজ`, `গতকাল`, and `পরশু`
-- Bangladesh district alias normalization
-- Bengali Ollama prompt selection when article language is `bn` or Bengali text is detected
-
-See [docs/bengali-extraction.md](docs/bengali-extraction.md).
-
-## Bangla NLP Pre-Extraction Package
-
-The root `newsintel_nlp/` package is a production-oriented preprocessing layer for Bangla articles before Ollama or any other LLM extraction. Its core business rule is strict:
-
-```text
-No explicit numeric value = do not run event extraction.
-```
-
-Main modules:
-
-- `cleaning.py`: `BanglaTextCleaner` removes HTML, URLs, invisible characters, boilerplate, normalizes Unicode and Bangla digits, and returns a `CleanedArticle`.
-- `numbers.py`: `BanglaNumberNormalizer` converts Bangla digits and expressions such as `৫ লাখ টাকা` to `500000 টাকা`, and extracts `NumericMention` objects with context.
-- `classifiers.py`: `TransformerClassifier` and `BanglaNNClassifier` wrap local Hugging Face/PyTorch sequence classifiers for category, numeric relevance, event detection, and event type.
-- `numeric_relevance.py`: combines NN signals and rule-based numeric extraction; extraction only runs when numeric relevance, event detection, and explicit numeric mentions all pass.
-- `event_detection.py`: detects event candidates using NN output plus Bangla trigger words.
-- `deduplication.py`: `SameEventDetector` uses multilingual sentence embeddings for same-event similarity.
-- `pipeline.py`: `BanglaNewsPreExtractionPipeline` produces the Ollama-ready payload.
-- `validation.py`: `NumericEventValidator` removes extracted events that have no numeric values.
-
-Install the NLP dependencies from the repo root:
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the precheck example:
-
-```bash
-python examples/run_precheck.py
-```
-
-Train a classifier from JSONL:
-
-```bash
-python scripts/train_classifier.py \
-  --train_file data/train_numeric_relevance.jsonl \
-  --model_name xlm-roberta-base \
-  --output_dir models/numeric_relevance \
-  --labels not_numeric_event,numeric_event \
-  --epochs 3 \
-  --batch_size 8 \
-  --max_length 512
-```
-
-Predict with a trained local classifier:
-
-```bash
-python scripts/predict_classifier.py \
-  --model_path models/numeric_relevance \
-  --labels not_numeric_event,numeric_event \
-  --text "বাসচাপায় ৩ জন নিহত"
-```
-
-## Analytics
-
-PostgreSQL analytics is the default:
-
-```bash
-ANALYTICS_BACKEND=postgres
-```
-
-ClickHouse can be enabled for analytics reads and promotion-time sync:
-
-```bash
-ANALYTICS_BACKEND=clickhouse
-```
-
-Create the ClickHouse table:
-
-```bash
-curl -X POST http://localhost:8000/analytics/clickhouse/create-table
-```
-
-Sync promoted events:
-
-```bash
-curl -X POST "http://localhost:8000/analytics/clickhouse/sync?limit=500"
-```
-
-Analytics endpoints:
-
-- `GET /analytics/summary`
-- `GET /analytics/by-district`
-- `GET /analytics/by-date`
-- `GET /analytics/by-event-type`
-
-Filters include `event_type`, `event_subtype`, `district`, `division`, `start_date`, `end_date`, and `source`.
-
-## Event Dashboard
-
-The `frontend/` directory is a React + Vite dashboard that visualizes staging pipeline output.
-
-### Run
-
-Start the backend first (from `backend/`):
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Then start the frontend (from `frontend/`):
-
-```bash
+cd apps/frontend
 npm install
-npm run dev
+npm run dev                   # :3000
+npm run build
+npm run lint
 ```
 
-Open `http://localhost:3000`.
+Next.js 14 App Router, React 18, TypeScript, Tailwind, ApexCharts + Recharts.
+`@/*` maps to `./src/*`. Routes under `app/` are thin shells around views in
+`src/views/`. TypeScript only — no `.jsx` files.
 
-### Pages
-
-- **Overview** — total events, deaths, injuries, arrests; timeline; events by division and district
-- **Accidents** — 27 incidents; subtype breakdown; deaths over time; deaths by district
-- **Crime** — 33 incidents; subtype breakdown; victims over time; arrests by district
-- **Disasters** — 41 incidents; flood/fire/storm/cyclone breakdown; deaths over time
-
-Data is served from `data/staging/13_promotion_payload.parquet` and `data/staging/11_incidents_number_history.parquet` via the `/staging/events` and `/staging/metrics` API endpoints.
-
-## Notebooks
-
-The `notebooks/` directory contains experimentation workflows for:
-
-- loading sample articles
-- Bengali cleaning and sampling
-- keyword prefilter tests
-- Ollama extraction tests
-- validation checks
-- batch extraction experiments
-- quality review and aggregation
-- JSONL import comparison
-
-Start Jupyter:
+## Backend development
 
 ```bash
-cd backend
+cd apps/backend
 source .venv/bin/activate
-cd ..
-jupyter notebook
+uvicorn app.main:app --reload         # :8000, interactive docs at /docs
+alembic upgrade head                  # migrations
+pytest tests -q
 ```
 
-See [notebooks/README.md](notebooks/README.md).
+FastAPI + SQLAlchemy + Alembic + Celery. Nine routers, with probes at
+`/healthz` (liveness, touches no dependency) and `/readyz` (readiness, checks
+PostgreSQL).
 
-## Distilled Models (LLM-free extraction)
+Day-to-day operations — importing articles, running extraction jobs, choosing an
+LLM provider, analytics — are in
+[docs/backend/operations.md](docs/backend/operations.md).
 
-A second track distills the LLM pipeline into **five small multilingual models** that run
-on CPU at $0/document — no LLM at serve time, no manual annotation. They are published as
-INT8 ONNX bundles on Hugging Face:
+> The API currently has **no authentication**. Read [SECURITY.md](SECURITY.md)
+> before exposing it anywhere.
 
-| Stage | Model | Repo |
-|---|---|---|
-| 1 · gate | relevance (keep/drop) | [`saidylive/newsintel-relevance`](https://huggingface.co/saidylive/newsintel-relevance) |
-| 2 · router | event type (accident/disaster/crime) | [`saidylive/newsintel-event-type`](https://huggingface.co/saidylive/newsintel-event-type) |
-| 3 · evidence | target-conditioned sentence selection | [`saidylive/newsintel-evidence`](https://huggingface.co/saidylive/newsintel-evidence) |
-| 4 · entities | NER, 13 types | [`saidylive/newsintel-ner`](https://huggingface.co/saidylive/newsintel-ner) |
-| 5 · relations | relation extraction, 19 types | [`saidylive/newsintel-re`](https://huggingface.co/saidylive/newsintel-re) |
-
-```
-document → relevance → event-type → evidence → NER → RE → KG → structured event JSON
-```
-
-Each bundle is **self-describing**: a `model_manifest.json` carries the task, labels,
-thresholds, max length, and the exact decision rule, so a serving process consumes the
-model without importing any training code.
-
-**Three packages, one spine:**
-
-- `newsintel_staging/extract/` — the deterministic extraction library (sentence splitting,
-  NER assembly, Bengali number rules, location/vehicle canonicalisation, KG validation).
-  Stdlib-only; NER/RE model calls are injected. Shared by batch and online.
-- `newsintel_serving/` — CPU/ONNX online serving (`ServingPipeline`, FastAPI `/extract`).
-  See [newsintel_serving/README.md](newsintel_serving/README.md).
-- `notebooks/colab_generic_ie/` — training + the batch orchestrator (notebook 00 runs the
-  whole funnel with per-stage EDA and monitoring).
-  See [notebooks/colab_generic_ie/README.md](notebooks/colab_generic_ie/README.md).
-
-### Export → publish → serve
+## Training
 
 ```bash
-pip install onnxruntime
-python scripts/export_onnx.py                                  # all 5 → INT8 ONNX
-python scripts/publish_models.py --namespace <hf-user>         # dry run: manifests + cards
-python scripts/smoke_test_serving.py --compare --limit 100     # validate ONNX == notebook
-python scripts/publish_models.py --namespace <hf-user> --publish
+make train MODEL=event_detection
+# or
+python -m ml.training --model event_detection --config ml/configs/event_detection.yaml
+python -m ml.training --list
 ```
 
-Serving pulls a **pinned revision** — never a floating `main`:
+| Model | Entry point | Config |
+|---|---|---|
+| Event Detector | `ml/training/train_event_detector.py` | `ml/configs/event_detection.yaml` |
+| Event Classifier | `ml/training/train_event_classifier.py` | `ml/configs/event_classification.yaml` |
+| Evidence Selector | `ml/training/train_evidence_selector.py` | `ml/configs/evidence_selection.yaml` |
+| Multilingual NER | `ml/training/train_ner.py` | `ml/configs/named_entity_recognition.yaml` |
+| Relation Extractor | `ml/training/train_relation_extractor.py` | `ml/configs/relation_extraction.yaml` |
 
-```python
-from newsintel_serving import ServingPipeline
-p = ServingPipeline.from_source(namespace="saidylive", revision={"relevance": "<sha>", ...})
-p.process(article_text, article_id="a1", published_at="2024-07-02")
+Hyper-parameters resolve in this order: in-file default → `ml/configs/<model>.yaml`
+→ `NEWSINTEL_<MODEL>_<KEY>` environment variable. No absolute paths, device IDs,
+dataset locations, or tokens are hard-coded.
+
+The training modules are percent-format: they run as scripts **and** generate the
+Colab notebooks in `notebooks/colab_generic_ie/`. The modules are the source of
+truth — run `make notebooks` to regenerate rather than editing a `.ipynb`.
+
+GPU (Colab T4/L4/A100) for training; CPU for everything else.
+
+## Evaluation
+
+```bash
+make evaluate MODEL=named_entity_recognition
+python -m ml.evaluation --all
+python -m ml.evaluation --list       # which metrics file each model must write
 ```
 
-Models are trained on **silver (LLM-generated) labels** — metrics measure agreement with a
-teacher LLM, not human ground truth. See the model cards for limitations.
+Each model writes the metrics file its `ModelSpec` declares, into
+`reports/generic/`. The publisher embeds that file into the Hugging Face model
+card, so the filename is part of the release contract.
 
-## License
+## Hugging Face publishing
+
+```bash
+make publish MODEL=event_detection DRY_RUN=1     # dry run — the default
+make publish MODEL=event_detection DRY_RUN=0     # actually upload
+python -m ml.publishing --list
+```
+
+Dry run validates artifacts, writes manifests and model cards locally, prints the
+full plan, uploads nothing, and reports which source the Hugging Face token came
+from. Repositories are private unless `--public` is passed explicitly.
+
+```bash
+make registry          # verify model_registry.yaml matches the code registry
+make registry-write    # regenerate it
+```
+
+Weights live in Hugging Face; code lives here. There are **not** five GitHub
+repositories, and training code is never copied into a model repository — each
+model card links back to the training script, evaluation script, and config in
+this repository.
+
+Full process: [docs/models/model-release-process.md](docs/models/model-release-process.md)
+
+## Repository structure
+
+```text
+apps/
+  backend/            FastAPI + SQLAlchemy + Alembic + Celery
+  frontend/           Next.js 14 App Router dashboard
+
+ml/
+  models/             per-model schemas + documentation (5 packages)
+  training/           one entry point per model
+  evaluation/         evaluation harness + dispatcher
+  preprocessing/      dataset construction from silver labels + public corpora
+  inference/          ONNX export, quantization, KG building
+  publishing/         Hugging Face bundles + registry validation
+  configs/            one YAML per model
+  common/             registry contract + configuration overlay
+  tools/              Colab notebook generation
+  legacy_sklearn/     superseded TF-IDF baseline, kept for provenance
+
+pipelines/            end-to-end orchestration
+newsintel_staging/    LLM teacher pipeline, model registry, KG schemas
+newsintel_serving/    manifest-driven CPU inference (deliberately torch-free)
+newsintel_nlp/        Bangla preprocessing utilities
+
+infrastructure/       Docker Compose and setup scripts
+scripts/              resumable pipeline drivers and smoke tests
+notebooks/            Colab (generated) and exploratory notebooks
+data/                 schemas + synthetic samples only — no corpus
+docs/                 architecture, models, datasets, deployment, LinkedIn
+tests/                NLP unit tests
+model_registry.yaml   the five models, generated from ml/common/registry.py
+```
+
+## Testing
+
+```bash
+make test              # 459 tests
+make lint
+```
+
+| Suite | Tests |
+|---|---|
+| `newsintel_staging/tests` + `newsintel_serving/tests` + `tests` | 393 |
+| `apps/backend/tests` | 66 |
+
+Coverage includes schema validation, CSV and JSONL import, Bengali utilities,
+keyword prefiltering, every LLM client (fake / OpenAI / Ollama / Groq), the
+extraction job flow, event promotion, analytics, ClickHouse sync, the model
+registry, response caching, and the ONNX serving path.
+
+## Deployment
+
+```bash
+make up
+```
+
+See [docs/deployment/deployment-guide.md](docs/deployment/deployment-guide.md).
+The shipped configuration is for local development and must not be exposed
+publicly as-is.
+
+## Data and licensing
 
 This repository is **dual-licensed**:
 
@@ -433,60 +356,66 @@ This repository is **dual-licensed**:
 | Source code | **Apache-2.0** | [LICENSE](LICENSE) |
 | Model weights, ONNX bundles, derived data | **CC BY-NC 4.0** | [LICENSE-MODELS](LICENSE-MODELS) |
 
-So the pipeline code is free to use commercially, while the published models remain
-non-commercial. That split reflects provenance: the code is original work, but the models
-are trained on copyrighted news text with LLM-distilled labels.
+The pipeline code is free to use commercially; the published models remain
+non-commercial. That split reflects provenance — the code is original work, but
+the models are trained on copyrighted news text with LLM-distilled labels.
 
-Third-party: base model XLM-RoBERTa-base (MIT); gazetteer derived from GeoNames (CC BY 4.0);
-training corpus `bd_eng_news_daily` (publisher copyright, not redistributed).
+Third party: base model XLM-RoBERTa-base (MIT); gazetteer derived from GeoNames
+(CC BY 4.0); training corpus of Bangladeshi news from Kaggle (publisher
+copyright, **not redistributed**).
 
-## Tests
+No article text, LLM call log, or pipeline state is tracked in git. `data/`
+contains only schemas and synthetic samples. Provenance, personal-information
+handling, bias, splits, and reproduction instructions:
+[docs/datasets/data-governance.md](docs/datasets/data-governance.md).
 
-Run all backend tests:
+## Limitations and responsible use
 
-```bash
-cd backend
-pytest
+- **Silver labels, no gold test set.** Metrics measure agreement with an LLM
+  teacher, not ground truth.
+- **Bengali underperforms English** at every stage — inherited from the teacher
+  and from English-heavy public corpora.
+- **Region- and domain-bound** to Bangladeshi public-safety reporting. Transfer
+  elsewhere is unvalidated.
+- **Reporting bias is not corrected.** Unreported events are absent; coverage
+  skews urban and toward higher casualty counts. Output is **not** an incidence
+  rate and must not be presented as one.
+- **Allegations are not findings.** `CRIME_TYPE` and `ARRESTED_BY` reflect what
+  an article reported, not a legal outcome. Do not build anything that implies
+  otherwise about a named individual.
+- **No cross-sentence relations and no coreference resolution.**
+- **No authentication** on the API.
+- Extracted `PERSON` entities must not be aggregated into profiles of
+  individuals.
+
+## Roadmap
+
+- [ ] **Human-annotated gold test set** — the highest-value work available
+- [ ] Populate every `[TBD]` metric from a real evaluation run
+- [ ] Authentication and rate limiting on the API
+- [ ] Live public demo
+- [ ] Knowledge-graph visualisation in the frontend
+- [ ] RAG / copilot layer over the extracted records
+- [ ] Daily ingestion cron
+- [ ] CI: lint, tests, and registry validation on every push
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md)
+
+## Citation
+
+```bibtex
+@software{saidy_newsintel_ai,
+  author = {Md. Sheikh Saidy},
+  title  = {NewsIntel AI: A multilingual news-intelligence platform for
+            structured public-safety event extraction},
+  year   = {2026},
+  url    = {https://github.com/saidylive/Newsintel-AI-Master}
+}
 ```
 
-Current coverage includes:
+## License
 
-- schema validation
-- CSV and JSONL imports
-- Bengali utilities
-- keyword prefiltering
-- fake/OpenAI/Ollama/Groq extraction clients
-- extraction job flow
-- event promotion
-- analytics
-- ClickHouse sync with mocks
-
-## More Documentation
-
-- [Development setup](docs/development-setup.md)
-- [Extraction schema](docs/extraction-schema.md)
-- [Event taxonomy](docs/event-taxonomy.md)
-- [Ollama extraction](docs/ollama-extraction.md)
-- [Groq extraction](docs/groq-extraction.md)
-- [Bengali extraction](docs/bengali-extraction.md)
-- [JSONL import](docs/jsonl-import.md)
-
-## Current Scope
-
-Implemented:
-
-- Extracted events backend core
-- Bengali-first extraction helpers
-- CSV and JSONL import
-- LLM client abstraction
-- PostgreSQL analytics
-- Optional ClickHouse analytics
-- Notebooks for experimentation
-
-Not implemented yet:
-
-- frontend dashboard
-- chatbot
-- billing
-- RSS ingestion
-- user authentication and multi-tenant product workflows
+Code is [Apache 2.0](LICENSE); model artifacts are [CC BY-NC 4.0](LICENSE-MODELS).
+The source news corpus is covered by neither and is not redistributed.

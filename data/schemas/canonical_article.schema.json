@@ -1,0 +1,97 @@
+{
+  "additionalProperties": false,
+  "description": "One normalized news article ready for the staging pipeline.\n\nProduced by ``newsintel_staging.pipeline.ingest`` from the raw Kaggle\nCSV row. Every downstream stage (clean, Pass-1, Pass-2, verify,\nlocation resolution, clustering) operates on rows that conform to\nthis schema.\n\nNotes\n-----\n- ``body`` is allowed to be the empty string here. Notebook 02 is the\n  stage that drops empty/short bodies; this stage's job is normalize,\n  not filter (see ``data/staging/README.md``).\n- ``source`` defaults to ``\"unknown\"`` upstream when the raw row's\n  ``publisher`` is null (design Q11). This schema doesn't apply that\n  default — the ingest function does.\n- ``article_id`` must be deterministic across runs so re-running the\n  pipeline produces stable joins between artifacts.",
+  "properties": {
+    "article_id": {
+      "description": "Stable, deterministic identifier (e.g. 'kaggle__<md5(url)[:16]>').",
+      "minLength": 1,
+      "title": "Article Id",
+      "type": "string"
+    },
+    "title": {
+      "description": "Article headline as published.",
+      "title": "Title",
+      "type": "string"
+    },
+    "body": {
+      "description": "Article body text. Empty strings are allowed at this stage; notebook 02 filters them.",
+      "title": "Body",
+      "type": "string"
+    },
+    "url": {
+      "description": "Source URL.",
+      "title": "Url",
+      "type": "string"
+    },
+    "source": {
+      "description": "Publisher slug. Defaults to 'unknown' when the raw row's publisher is null.",
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reported publication time, timezone-aware UTC. ``None`` when unparseable.",
+      "title": "Published At"
+    },
+    "collected_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "When the article was scraped, timezone-aware UTC. ``None`` when unparseable.",
+      "title": "Collected At"
+    },
+    "language": {
+      "default": "en",
+      "description": "ISO 639-1 language code. 'en' for English, 'bn' for Bengali.",
+      "enum": [
+        "en",
+        "bn"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "body_hash": {
+      "description": "MD5 of the raw body text (32 hex chars). Used by notebook 02 for dedup.",
+      "maxLength": 32,
+      "minLength": 32,
+      "title": "Body Hash",
+      "type": "string"
+    },
+    "word_count": {
+      "description": "Whitespace-split token count of the body.",
+      "minimum": 0,
+      "title": "Word Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "article_id",
+    "title",
+    "body",
+    "url",
+    "source",
+    "body_hash",
+    "word_count"
+  ],
+  "title": "CanonicalArticle",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/canonical_article.schema.json"
+}

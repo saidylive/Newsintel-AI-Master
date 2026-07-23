@@ -92,7 +92,7 @@ def load_bodies(models_root: Path, staging_root: Path) -> dict:
 
 def compare_against_jsonl(pipeline, jsonl_path: Path, bodies: dict, limit: int = 50) -> dict:
     """Re-run notebook-00 events through serving and aggregate agreement."""
-    nb_events = [json.loads(l) for l in open(jsonl_path)]
+    nb_events = [json.loads(line) for line in open(jsonl_path)]
     nb_events = [e for e in nb_events if str(e.get("article_id")) in bodies][:limit]
 
     compared, gated_out, type_ok, deaths_ok, jac_sum = 0, 0, 0, 0, 0.0

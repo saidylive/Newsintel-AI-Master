@@ -1,0 +1,30 @@
+# Event Classifier — multi-label event-type router (stage 2)
+#
+#   make train MODEL=event_classification
+
+model:
+  key: event_type
+  hf_repo: saidylive/newsintel-event-type
+  base_model: xlm-roberta-base
+  task: text-classification
+  languages: [bn, en]
+  labels: [accident, disaster, crime]
+  multi_label: true                 # one document may fire several types
+
+training:
+  model_name: xlm-roberta-base
+  epochs: 5
+  batch_size: 64
+  warmup_ratio: 0.06
+  precision: bf16
+  lr: 3.0e-5
+  max_length: 256                   # event type is usually clear in the lead
+  seed: 13
+
+  # Caps the BCE positive-class up-weight so the rarest label (disaster) does
+  # not dominate the loss and flood the router with false positives.
+  pos_weight_cap: 10.0
+
+inference:
+  threshold_file: event_type/xlmr_event_type/event_type_thresholds.json
+  apply: "p = sigmoid(logits); fired[i] = p[i] >= thresholds[labels[i]]"

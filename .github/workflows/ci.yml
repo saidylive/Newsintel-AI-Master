@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python — lint, tests, registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          # The backend and the ML layer declare their dependencies separately
+          # on purpose: the API must stay deployable without the training stack.
+          pip install -e "apps/backend[dev]"
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check ml pipelines newsintel_serving tests
+
+      - name: Model registry is in step with the code
+        run: python -m ml.publishing.validate_registry
+
+      - name: ML, staging, serving and NLP tests
+        run: pytest tests newsintel_staging/tests newsintel_serving/tests -q
+
+      - name: Backend tests
+        working-directory: apps/backend
+        run: pytest tests -q
+
+      - name: ML modules import cleanly
+        run: |
+          python -c "import ml, ml.common, ml.models, ml.training, ml.evaluation, ml.publishing, pipelines"
+          python -m ml.training --list
+          python -m ml.evaluation --list
+          python -m ml.publishing --list
+
+  frontend:
+    name: Frontend — lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+
+      - name: Install
+        working-directory: apps/frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: apps/frontend
+        run: npm run lint
+
+      - name: Build
+        working-directory: apps/frontend
+        run: npm run build
+
+  safety:
+    name: Repository safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No secrets, weights, or corpora tracked
+        run: |
+          set -euo pipefail
+          fail=0
+
+          echo "── tracked model weights or checkpoints ──"
+          if git ls-files | grep -E '\.(safetensors|ckpt|pt|pth|onnx|joblib|bin)$'; then
+            echo "::error::model artifacts must live in Hugging Face, not git"; fail=1
+          else echo "none"; fi
+
+          echo "── tracked .env files ──"
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example'; then
+            echo "::error::.env files must never be committed"; fail=1
+          else echo "none"; fi
+
+          echo "── credential-shaped strings ──"
+          if git grep -nEI '(gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' -- . ':!*.lock' ':!package-lock.json'; then
+            echo "::error::possible credential in tracked content"; fail=1
+          else echo "none"; fi
+
+          echo "── absolute developer paths ──"
+          if git grep -nI '/Users/[a-z]' -- '*.py' '*.ts' '*.tsx' '*.yaml' '*.yml' '*.json' ':!*.lock' ':!package-lock.json'; then
+            echo "::error::absolute path in tracked source"; fail=1
+          else echo "none"; fi
+
+          echo "── files over 8 MB ──"
+          # BD.txt (the 7 MB GeoNames gazetteer) is the intended largest file.
+          if git ls-files -z | xargs -0 -I{} sh -c 'test -f "{}" && find "{}" -size +8M' | grep .; then
+            echo "::error::large file tracked"; fail=1
+          else echo "none"; fi
+
+          exit $fail

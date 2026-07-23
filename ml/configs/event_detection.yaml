@@ -1,0 +1,41 @@
+# Event Detector — binary relevance gate (stage 1)
+#
+#   make train MODEL=event_detection
+#   python -m ml.training --model event_detection --config ml/configs/event_detection.yaml
+#
+# Values here override the in-file CFG defaults in
+# ml/training/train_event_detector.py. Environment variables
+# NEWSINTEL_EVENT_DETECTION_<KEY> override this file. See ml/common/config.py.
+
+model:
+  key: relevance                    # registry key in ml/common/registry.py
+  hf_repo: saidylive/newsintel-relevance
+  base_model: xlm-roberta-base
+  task: text-classification
+  languages: [bn, en]
+  labels: [not_relevant, relevant]
+
+training:
+  model_name: xlm-roberta-base
+  epochs: 5
+  batch_size: 64                    # L4 24GB at seq 256 in bf16; drop to 32 on OOM
+  warmup_ratio: 0.06
+  precision: bf16                   # auto-falls back to fp16 on non-Ampere
+  lr: 3.0e-5
+  max_length: 256                   # title + lead is enough for a relevance decision
+  seed: 13
+
+  # The gate is tuned for recall, not accuracy: a document dropped here can
+  # never be recovered by any downstream stage. Precision is maximised subject
+  # to keeping at least this share of true positives.
+  recall_floor: 0.97
+
+  # Silver labels from the LLM teacher pass.
+  label_parquet: "*03_pass1_results.parquet"
+  label_col: no_event
+  positive_is_col_false: true       # relevant = NOT no_event
+
+inference:
+  # Written to relevance_threshold.json at train time and shipped in the bundle.
+  threshold_file: relevance/xlmr_relevance/relevance_threshold.json
+  apply: "p = softmax(logits)[1]; relevant = p >= thresholds['threshold']"

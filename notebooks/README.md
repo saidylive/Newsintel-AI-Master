@@ -30,7 +30,7 @@ For local testing you can copy the backend seed file:
 
 ```bash
 mkdir -p data
-cp backend/seed/sample_articles.csv data/sample_articles.csv
+cp apps/backend/seed/sample_articles.csv data/sample_articles.csv
 ```
 
 Notebook 01 creates:
@@ -142,5 +142,5 @@ Code to publish model using colab VM.
 
 ```bash
 hf auth token
-HF_TOKEN=$(hf auth token) python scripts/publish_models.py --namespace saidylive --publish
+HF_TOKEN=$(hf auth token) python ml/publishing/publish.py --namespace saidylive --publish
 ```

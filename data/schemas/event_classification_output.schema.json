@@ -1,0 +1,51 @@
+{
+  "description": "Multi-label, not multi-class.\n\nA single report can be an accident *and* a disaster (a bus swept off a road\nduring a flood), so the head is sigmoid and each label has its own tuned\nthreshold from ``event_type_thresholds.json``. ``fired`` may be empty even\nfor a document the gate accepted — that is a legitimate outcome, not a bug.",
+  "properties": {
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "model_version": {
+      "description": "Bundle version from model_manifest.json",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "stage": {
+      "default": "event_classification",
+      "title": "Stage",
+      "type": "string"
+    },
+    "scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "label -> sigmoid probability",
+      "title": "Scores",
+      "type": "object"
+    },
+    "fired": {
+      "description": "Labels whose score cleared their own threshold",
+      "items": {
+        "type": "string"
+      },
+      "title": "Fired",
+      "type": "array"
+    },
+    "thresholds": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Thresholds",
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc_id",
+    "model_version",
+    "scores"
+  ],
+  "title": "EventTypeOutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/event_classification_output.schema.json"
+}

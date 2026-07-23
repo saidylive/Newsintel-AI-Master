@@ -1,8 +1,10 @@
-torch
-transformers
-datasets
-sentence-transformers
-scikit-learn
-pydantic
-numpy
-pytest
+# Superseded by pyproject.toml — kept as a pointer so an old bookmark or CI
+# reference does not silently install nothing.
+#
+#   pip install -e ".[dev]"           ML layer + tooling
+#   pip install -e "apps/backend[dev]"  the FastAPI service
+#   pip install -e ".[train]"         fine-tuning the five models
+#   pip install -e ".[serve]"         CPU ONNX inference only
+#
+# See pyproject.toml for the authoritative dependency groups, and
+# apps/backend/pyproject.toml for the service's own (deliberately separate) set.

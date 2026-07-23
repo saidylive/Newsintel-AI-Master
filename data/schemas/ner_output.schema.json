@@ -1,0 +1,77 @@
+{
+  "$defs": {
+    "Entity": {
+      "description": "One extracted entity.\n\nOffsets are into the *input text as given*. Bengali is not byte-aligned to\nLatin script, so consumers must index with character offsets, never bytes.",
+      "properties": {
+        "type": {
+          "description": "One of ENTITY_TYPES",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "description": "Surface form",
+          "title": "Text",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "score": {
+          "description": "Mean subword probability for the span",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "start",
+        "end",
+        "score"
+      ],
+      "title": "Entity",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "model_version": {
+      "description": "Bundle version from model_manifest.json",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "stage": {
+      "default": "named_entity_recognition",
+      "title": "Stage",
+      "type": "string"
+    },
+    "entities": {
+      "description": "In document order",
+      "items": {
+        "$ref": "#/$defs/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc_id",
+    "model_version"
+  ],
+  "title": "NEROutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/ner_output.schema.json"
+}

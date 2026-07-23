@@ -139,12 +139,34 @@ XLM-R base trainers (10/12/13):
 
 ## Editing the notebooks
 
-The `.ipynb` files are **generated** — edit the jupytext percent-format sources
-in `src/` and rebuild:
+The `.ipynb` files are **generated**. Their sources moved out of `src/` and into
+the canonical `ml/` tree in the monorepo restructure — edit the jupytext
+percent-format module and rebuild:
 
 ```bash
-python notebooks/colab_generic_ie/build_notebooks.py
+make notebooks          # or: python -m ml.tools.build_notebooks
 ```
+
+| Notebook | Source module |
+|---|---|
+| `00_full_pipeline_orchestrator` | `pipelines/full_pipeline.py` |
+| `01_setup_and_data_download` | `ml/preprocessing/download_public_datasets.py` |
+| `02_prepare_generic_ner_dataset` | `ml/preprocessing/prepare_ner_dataset.py` |
+| `03_train_generic_ner_model` | `ml/training/train_ner.py` |
+| `04_prepare_relation_extraction_dataset` | `ml/preprocessing/prepare_re_dataset.py` |
+| `05_train_generic_re_model` | `ml/training/train_relation_extractor.py` |
+| `06_kg_builder_and_entity_linking` | `ml/inference/kg_builder.py` |
+| `07_generic_json_extraction_pipeline` | `pipelines/extraction_pipeline.py` |
+| `08_evaluation_and_error_analysis` | `ml/evaluation/evaluate_all.py` |
+| `09_low_resource_export_and_inference_api` | `ml/inference/export_and_serve.py` |
+| `10_event_type_classifier` | `ml/training/train_event_classifier.py` |
+| `11_prepare_sentence_evidence_dataset` | `ml/preprocessing/prepare_evidence_dataset.py` |
+| `12_train_generic_sentence_evidence_model` | `ml/training/train_evidence_selector.py` |
+| `13_train_generic_relevance_classifier` | `ml/training/train_event_detector.py` |
+
+The numeric prefixes are the *build* order and are kept so existing Colab
+bookmarks keep working; the *inference* order is
+relevance → event_type → evidence → ner → re.
 
 ## CPU deployment
 

@@ -1,26 +1,91 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Secrets and local configuration
+# ─────────────────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.*.example
+secrets/
+credentials/
+*.pem
+*.key
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────────────────────────────────────
 .venv/
+venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
 *.egg-info/
-.env
-.DS_Store
-data/
-notebooks/data/
-# Allow the staging pipeline's bundled gazetteer (Q4=a — commit BD.txt for reproducibility).
-!newsintel_staging/geo/data/
-!newsintel_staging/geo/data/**
-notebooks/.ipynb_checkpoints/
-.vscode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Node / frontend
+# ─────────────────────────────────────────────────────────────────────────────
 node_modules/
+.next/
 dist/
 build/
-.next/
-*.log
-*.bak
+*.tsbuildinfo
 
-# ML platform artifacts (large binaries — use model registry path instead)
-models/registry/
-reports/
-data/datasets/
+# ─────────────────────────────────────────────────────────────────────────────
+# Data — never commit corpora, LLM call logs, or pipeline state.
+# Documentation, schemas, and redistributable samples ARE tracked.
+# ─────────────────────────────────────────────────────────────────────────────
+/data/*
+!/data/README.md
+!/data/schemas/
+!/data/samples/
+!/data/annotation_guidelines/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Model weights and training artifacts — these live in Hugging Face, not GitHub.
+# model_registry.yaml is the authoritative index of release locations.
+#
+# NOTE: the directory rules below are ANCHORED with a leading slash. An
+# unanchored `models/` would also swallow apps/backend/app/models/ (SQLAlchemy)
+# and ml/models/ (the five model modules), which are source, not artifacts.
+# ─────────────────────────────────────────────────────────────────────────────
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.bin
+
+/models/
+/checkpoints/
+/outputs/
+/artifacts/
+
+# Local evaluation output. Anchored so it does NOT swallow nested application
+# routes such as apps/frontend/app/ml/reports/.
+/reports/
+
+# Experiment trackers
+/logs/
+wandb/
+mlruns/
+*.log
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Intentional exceptions — small, required, redistributable artifacts
+# ─────────────────────────────────────────────────────────────────────────────
+# GeoNames Bangladesh gazetteer (7 MB, CC BY 4.0). Bundled so location
+# resolution is reproducible from a clean clone with no network access.
+!newsintel_staging/geo/data/
+!newsintel_staging/geo/data/**
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Editor / OS / agent scratch
+# ─────────────────────────────────────────────────────────────────────────────
+.DS_Store
+.vscode/
+.idea/
+*.bak
 .claude/

@@ -16,7 +16,7 @@ POST /extract {text}
 ## The seam
 
 Serving **never imports training code**. It reads each model's
-`model_manifest.json` (written by `scripts/publish_models.py`, see step 2) to
+`model_manifest.json` (written by `ml/publishing/publish.py`, see step 2) to
 learn the task, labels, thresholds, and decision rule, then loads the INT8 ONNX +
 tokenizer. The deterministic assembly (`EventExtractor`) is the *same* library the
 notebook drives — batch and online share one spine.

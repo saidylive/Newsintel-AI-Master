@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "Pass1Event": {
+      "additionalProperties": false,
+      "description": "One target event found in an article by the Pass-1 LLM.",
+      "properties": {
+        "event_type": {
+          "$ref": "#/$defs/Pass1EventType",
+          "description": "One of the four target types."
+        },
+        "evidence_text": {
+          "description": "Verbatim sentence from the article supporting this classification.",
+          "minLength": 1,
+          "title": "Evidence Text",
+          "type": "string"
+        },
+        "evidence_field": {
+          "description": "Which article field the evidence sentence came from.",
+          "enum": [
+            "title",
+            "body"
+          ],
+          "title": "Evidence Field",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "LLM's subjective probability that this label is correct.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "event_type",
+        "evidence_text",
+        "evidence_field",
+        "confidence"
+      ],
+      "title": "Pass1Event",
+      "type": "object"
+    },
+    "Pass1EventType": {
+      "description": "The four target event types the staging pipeline classifies.",
+      "enum": [
+        "accident",
+        "disaster",
+        "crop_report",
+        "crime"
+      ],
+      "title": "Pass1EventType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The full Pass-1 result for one article.\n\nA row in ``03_pass1_results.parquet``.",
+  "properties": {
+    "article_id": {
+      "minLength": 1,
+      "title": "Article Id",
+      "type": "string"
+    },
+    "no_event": {
+      "description": "True iff the article contains no target event. ``events`` must be [].",
+      "title": "No Event",
+      "type": "boolean"
+    },
+    "events": {
+      "description": "Zero or more target events. Multiple events of the same type are allowed.",
+      "items": {
+        "$ref": "#/$defs/Pass1Event"
+      },
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "article_id",
+    "no_event"
+  ],
+  "title": "Pass1Output",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/pass1_output.schema.json"
+}

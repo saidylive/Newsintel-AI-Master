@@ -3,7 +3,7 @@ loaded, ready-to-serve model callables.
 
 Loading is versioned and pinned: a HF source always resolves a specific
 ``revision`` (never floating ``main``). Local resolution reads the same
-``model_manifest.json`` written by ``scripts/publish_models.py``.
+``model_manifest.json`` written by ``ml/publishing/publish.py``.
 """
 from __future__ import annotations
 

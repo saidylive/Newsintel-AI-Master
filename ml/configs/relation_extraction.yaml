@@ -1,0 +1,49 @@
+# Relation Extractor — typed relations between entity pairs (stage 5)
+#
+#   make train MODEL=relation_extraction
+
+model:
+  key: re
+  hf_repo: saidylive/newsintel-re
+  base_model: xlm-roberta-base
+  task: text-classification
+  input: "sentence with the head marked [E1] and the tail marked [E2]"
+  languages: [bn, en]
+  # 19 labels including NO_RELATION. Authoritative list: RELATIONS in
+  # ml/preprocessing/prepare_re_dataset.py.
+  relations:
+    - NO_RELATION
+    - OCCURRED_IN
+    - OCCURRED_ON
+    - INVOLVES_PERSON
+    - INVOLVES_ORG
+    - INVOLVES_VEHICLE
+    - HAS_DEATH_COUNT
+    - HAS_INJURY_COUNT
+    - HAS_DAMAGE_COUNT
+    - HAS_AFFECTED_COUNT
+    - HAS_CROP
+    - HAS_PRODUCTION_AMOUNT
+    - HAS_CRIME_TYPE
+    - HAS_DISASTER_TYPE
+    - ARRESTED_BY
+    - REPORTED_BY
+    - LOCATED_IN
+    - PART_OF
+    - ALIAS_OF
+
+training:
+  model_name: xlm-roberta-base
+  epochs: 2                         # raise for a full run
+  batch_size: 16
+  lr: 2.0e-5
+  max_length: 256
+  export_onnx: true
+
+dataset:
+  # One positive pair to two NO_RELATION pairs sampled from co-occurring
+  # entities in the same sentence.
+  negative_ratio: 2
+
+inference:
+  apply: "mark head/tail [E1]/[E2]; relation = id2label[argmax(softmax(logits))]"

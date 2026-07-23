@@ -1,0 +1,439 @@
+{
+  "$defs": {
+    "PromotionEntity": {
+      "additionalProperties": false,
+      "description": "One extracted entity (vehicle, weapon, etc.) from any member.",
+      "properties": {
+        "article_id": {
+          "minLength": 1,
+          "title": "Article Id",
+          "type": "string"
+        },
+        "event_index": {
+          "minimum": 0,
+          "title": "Event Index",
+          "type": "integer"
+        },
+        "entity_type": {
+          "description": "\"vehicle\" | \"weapon\" | …",
+          "minLength": 1,
+          "title": "Entity Type",
+          "type": "string"
+        },
+        "entity_name": {
+          "minLength": 1,
+          "title": "Entity Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "article_id",
+        "event_index",
+        "entity_type",
+        "entity_name"
+      ],
+      "title": "PromotionEntity",
+      "type": "object"
+    },
+    "PromotionEvidence": {
+      "additionalProperties": false,
+      "description": "One verbatim quote supporting the incident (from any member).",
+      "properties": {
+        "article_id": {
+          "minLength": 1,
+          "title": "Article Id",
+          "type": "string"
+        },
+        "event_index": {
+          "minimum": 0,
+          "title": "Event Index",
+          "type": "integer"
+        },
+        "field": {
+          "enum": [
+            "title",
+            "body"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "article_id",
+        "event_index",
+        "field",
+        "text"
+      ],
+      "title": "PromotionEvidence",
+      "type": "object"
+    },
+    "PromotionMember": {
+      "additionalProperties": false,
+      "description": "One article-level event that contributed to an incident.",
+      "properties": {
+        "article_id": {
+          "minLength": 1,
+          "title": "Article Id",
+          "type": "string"
+        },
+        "event_index": {
+          "minimum": 0,
+          "title": "Event Index",
+          "type": "integer"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "article_id",
+        "event_index",
+        "summary",
+        "confidence"
+      ],
+      "title": "PromotionMember",
+      "type": "object"
+    },
+    "PromotionNumericValue": {
+      "additionalProperties": false,
+      "description": "One numeric metric reported by one member.",
+      "properties": {
+        "article_id": {
+          "minLength": 1,
+          "title": "Article Id",
+          "type": "string"
+        },
+        "event_index": {
+          "minimum": 0,
+          "title": "Event Index",
+          "type": "integer"
+        },
+        "metric_name": {
+          "minLength": 1,
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        }
+      },
+      "required": [
+        "article_id",
+        "event_index",
+        "metric_name",
+        "value"
+      ],
+      "title": "PromotionNumericValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One incident, fully unpacked into a backend-importer-friendly row.",
+  "properties": {
+    "incident_id": {
+      "minLength": 1,
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "accident",
+        "disaster",
+        "crop_report",
+        "crime"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "subtype": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subtype"
+    },
+    "canonical_date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Date"
+    },
+    "earliest_published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Earliest Published At"
+    },
+    "latest_published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Published At"
+    },
+    "country": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Country"
+    },
+    "division": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Division"
+    },
+    "district": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "District"
+    },
+    "upazila": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Upazila"
+    },
+    "location_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location Text"
+    },
+    "latitude": {
+      "anyOf": [
+        {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latitude"
+    },
+    "longitude": {
+      "anyOf": [
+        {
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Longitude"
+    },
+    "geonames_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geonames Id"
+    },
+    "summary": {
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "member_count": {
+      "minimum": 1,
+      "title": "Member Count",
+      "type": "integer"
+    },
+    "top_confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Top Confidence",
+      "type": "number"
+    },
+    "source_publishers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Publishers",
+      "type": "array"
+    },
+    "extraction_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Extraction Model"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/PromotionMember"
+      },
+      "minItems": 1,
+      "title": "Members",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/PromotionEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/PromotionEntity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "numeric_values": {
+      "items": {
+        "$ref": "#/$defs/PromotionNumericValue"
+      },
+      "title": "Numeric Values",
+      "type": "array"
+    }
+  },
+  "required": [
+    "incident_id",
+    "event_type",
+    "summary",
+    "member_count",
+    "top_confidence",
+    "members"
+  ],
+  "title": "PromotionRecord",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/promotion_record.schema.json"
+}

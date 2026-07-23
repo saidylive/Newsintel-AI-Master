@@ -85,7 +85,10 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         hf_slug="newsintel-ner", labels=None,
         metrics_file="ner_test_metrics.json",
         summary="Multilingual NER for public-safety reporting (person, org, location, vehicle, crime/disaster type, \u2026).",
-        stage="4 · entities (13 types)"),
+        # 11 entity types → 23 BIO tags, defined in ml/preprocessing/prepare_ner_dataset.py.
+        # NOT the 13-type LLM-teacher schema in newsintel_staging/kg/ner_schema.py —
+        # the distilled model never learned that one.
+        stage="4 · entities (11 types)"),
     "re": ModelSpec(
         name="re", task="re",
         pytorch_dir="re/xlmr_generic_re", onnx_dir="re/xlmr_generic_re_onnx",

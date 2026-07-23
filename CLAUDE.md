@@ -1,20 +1,49 @@
 # NewsIntel AI — Project Briefing
 
-You are working on **NewsIntel AI**, a backend-first pipeline that extracts structured public-safety events (accidents, disasters, crop reports, crimes) from English Bangladeshi news articles. Repo root: `/Users/saidy/works/newsintel-ai`.
+You are working on **NewsIntel AI**, a multilingual news-intelligence monorepo that
+extracts structured public-safety events (accidents, disasters, crop reports, crimes)
+from Bengali and English Bangladeshi news. Repo root: `/Users/saidy/works/newsintel-ai`.
 
-## Three packages — three concerns
+Two remotes: `origin` → `saidylive/newsintel-ai`, `master` → `saidylive/Newsintel-AI-Master`.
+
+**Teacher/student split — the key mental model.** The LLM pipeline
+(`newsintel_staging/`) generates silver labels at BUILD time. Five distilled XLM-R
+models (`ml/`) serve at RUN time on CPU via ONNX INT8. No LLM runs in production.
+
+## Monorepo layout
 
 ```
-backend/                 FastAPI + SQLAlchemy + Alembic. Production target.
-                         Has news_events, event_entities, event_evidence tables
-                         and Pass-1/Pass-2 LLM clients (Groq, OpenAI, Ollama).
+apps/backend/            FastAPI + SQLAlchemy + Alembic + Celery. Production
+                         target. news_events, event_entities, event_evidence
+                         tables; Pass-1/Pass-2 LLM clients (Groq, OpenAI,
+                         Ollama). Probes at /healthz + /readyz.
                          DO NOT modify unless explicitly asked.
+apps/frontend/           Next.js 14 App Router dashboard. TypeScript only —
+                         the legacy .jsx and src/newsintel/ trees were deleted
+                         in the monorepo restructure.
 
-newsintel_nlp/           Older Bangla-focused experiment (transformers + sklearn,
-                         dataclass-based schemas). Treat as reference, not a dep.
+ml/                      The machine-learning layer.
+   models/               The 5 published models: event_detection,
+                         event_classification, evidence_selection,
+                         named_entity_recognition, relation_extraction.
+                         Each has schema.py + README.md.
+   training/             One entry point per model. PERCENT-FORMAT notebook
+                         sources — they generate notebooks/colab_generic_ie/.
+                         `python -m ml.training --model <name>`
+   evaluation/           evaluate_all.py harness + dispatcher
+   preprocessing/        Dataset construction (NER, RE, evidence, public data)
+   inference/            ONNX export, INT8 quantization, KG builder
+   publishing/           publish.py (HF bundles) + validate_registry.py
+   configs/              One YAML per model — the reproducible training contract
+   common/               registry.py (re-export) + config.py (overlay)
+   tools/                build_notebooks.py — regenerates the Colab notebooks
+   legacy_sklearn/       Superseded TF-IDF baseline. Quarantined, not deleted.
 
-newsintel_staging/       The active pipeline. Pydantic schemas, decoupled LLM
-                         layer (no backend imports), pure-Python pipeline stages.
+pipelines/               full_pipeline.py + extraction_pipeline.py
+                         (also percent-format notebook sources)
+
+newsintel_staging/       The LLM TEACHER pipeline. Pydantic schemas, decoupled
+                         LLM layer (no backend imports), pure-Python stages.
    schemas/              CanonicalArticle, Pass1Output, Accident/Disaster/
                          CropReport/CrimeEvent, Incident, PromotionRecord
    llm/                  Pass1Client + Pass2Client + GroqClient + OllamaClient
@@ -22,21 +51,30 @@ newsintel_staging/       The active pipeline. Pydantic schemas, decoupled LLM
    pipeline/             ingest, clean, pass1_runner, pass1_review,
                          pass2_runner, verify, location, numbers, cluster,
                          evaluate, promotion, regex_extract, prefilter
+   extract/registry.py   MODEL_SPECS — the contract shared by training,
+                         publishing, and serving. ml/common/registry.py
+                         re-exports it; model_registry.yaml is generated
+                         from it and verified by `make registry`.
+   kg/                   KG schemas (LLM-teacher taxonomy — NOT the distilled
+                         model label sets, which live in ml/preprocessing/)
    geo/                  GeoNames Bangladesh gazetteer (BD.txt bundled, 7 MB)
-   tests/                367+ unit + integration tests, all green
+   tests/                Unit + integration tests
 
-notebooks/staging/       15 numbered notebooks (00→13 + 99). Driver layer —
-                         thin cells call into newsintel_staging.*. Each has a
-                         standard 7-section template: Purpose, Setup, Inputs,
-                         Outputs, Work, Sanity checks, Inspection.
+newsintel_serving/       Manifest-driven CPU/ONNX inference. Deliberately
+                         torch-free — no dependency on the training stack.
+newsintel_nlp/           Older Bangla experiment. Still a live dep of tests/.
 
-scripts/                 run_pass1_pass2_full.py, recover_pass1.py
-                         (resumable Ollama drivers for the staging pipeline)
-
-data/staging/            All intermediate parquets land here. Gitignored.
-data/llm_calls/          llm_calls.jsonl — append-only log of every LLM call
-                         with response_content (powers the ResponseCache).
-                         Gitignored.
+infrastructure/docker/   docker-compose.yml (paths are ../../ relative)
+scripts/                 run_pass1_pass2_full.py, recover_pass1.py,
+                         run_xlmr_prefilter.py, smoke_test_serving.py,
+                         run_full_pipeline.py
+notebooks/staging/       LLM-teacher driver notebooks (hand-maintained)
+notebooks/colab_generic_ie/  GENERATED from ml/ — never hand-edit
+docs/                    architecture/, models/, datasets/, deployment/,
+                         linkedin/, backend/
+data/                    Tracked: README.md, schemas/, samples/ ONLY.
+data/staging/            Intermediate parquets. Gitignored.
+data/llm_calls/          llm_calls.jsonl — powers the ResponseCache. Gitignored.
 ```
 
 ## The pipeline (notebook order)
@@ -86,7 +124,7 @@ Deferred:
 
 ## Critical conventions
 
-1. **Don't touch `backend/app/`** unless explicitly asked. Staging is fully
+1. **Don't touch `apps/backend/app/`** unless explicitly asked. Staging is fully
    decoupled (Q3, Q12 from the Step 2 design). Pass-2 prompts compose raw
    provider SDKs directly, no backend imports.
 
@@ -131,11 +169,12 @@ $0.06/mo    Projected cost at 6k articles/month, Groq 8b + fallback
 ```bash
 cd /Users/saidy/works/newsintel-ai
 
-# Activate the env (backend/.venv is the canonical venv)
-source backend/.venv/bin/activate
+# Activate the env (apps/backend/.venv is the canonical venv)
+source apps/backend/.venv/bin/activate
 
 # Run all tests
-pytest backend/tests tests newsintel_staging/tests -q
+make test        # or: pytest tests newsintel_staging/tests newsintel_serving/tests -q
+                 #     cd apps/backend && pytest tests -q
 
 # Run a notebook
 jupyter notebook notebooks/staging/03_pass1_classification.ipynb
@@ -150,7 +189,7 @@ tail -f data/llm_calls/run_full.log
 watch -n 5 'cat data/llm_calls/run_full.progress'
 ```
 
-## Environment variables (all in `backend/.env`)
+## Environment variables (root `.env`; `apps/backend/.env` still honoured)
 
 ```
 GROQ_API_KEY=gsk_...           # user has a real key here

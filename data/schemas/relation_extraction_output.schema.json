@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "Triple": {
+      "properties": {
+        "head": {
+          "title": "Head",
+          "type": "string"
+        },
+        "relation": {
+          "description": "One of RELATIONS",
+          "title": "Relation",
+          "type": "string"
+        },
+        "tail": {
+          "title": "Tail",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "head",
+        "relation",
+        "tail",
+        "score"
+      ],
+      "title": "Triple",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "model_version": {
+      "description": "Bundle version from model_manifest.json",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "stage": {
+      "default": "relation_extraction",
+      "title": "Stage",
+      "type": "string"
+    },
+    "triples": {
+      "description": "NO_RELATION pairs are dropped before this list is built",
+      "items": {
+        "$ref": "#/$defs/Triple"
+      },
+      "title": "Triples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc_id",
+    "model_version"
+  ],
+  "title": "RelationOutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/relation_extraction_output.schema.json"
+}

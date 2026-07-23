@@ -1,0 +1,142 @@
+# NewsIntel AI — model registry
+#
+# GENERATED from ml/common/registry.py (MODEL_SPECS). Do not hand-edit the
+# generated fields; change the ModelSpec and run:
+#
+#     make registry-write        # or: python -m ml.publishing.validate_registry --write
+#
+# `make registry` verifies this file still matches the code.
+#
+# The GitHub repository is the authoritative engineering codebase. The Hugging
+# Face repositories below are the authoritative release locations for weights,
+# tokenizers, label maps, thresholds, and model cards. No weights are tracked
+# in git — see data/README.md and docs/models/model-release-process.md.
+
+version: 1
+models:
+  event_detection:
+    display_name: NewsIntel Event Detector
+    registry_key: relevance
+    hf_repo: saidylive/newsintel-relevance
+    task: text-classification
+    stage: 1 · gate — keep/drop
+    summary: 'Binary relevance gate: does this document describe a real-world public-safety event?'
+    base_model: xlm-roberta-base
+    languages:
+    - bn
+    - en
+    labels:
+    - not_relevant
+    - relevant
+    max_length: 256
+    input_kind: text
+    output_kind: softmax-binary
+    apply: p = softmax(logits)[1]; relevant = p >= thresholds['threshold']
+    module: ml/models/event_detection/
+    config: ml/configs/event_detection.yaml
+    training_entrypoint: ml/training/train_event_detector.py
+    evaluation_entrypoint: ml/evaluation/evaluate_all.py
+    metrics_file: reports/generic/relevance_metrics.json
+    metrics: TBD
+    license: cc-by-nc-4.0
+    threshold_file: relevance/xlmr_relevance/relevance_threshold.json
+  event_classification:
+    display_name: NewsIntel Event Classifier
+    registry_key: event_type
+    hf_repo: saidylive/newsintel-event-type
+    task: text-classification
+    stage: 2 · router — accident/disaster/crime
+    summary: 'Multi-label event-type router: accident / disaster / crime (a document may fire several).'
+    base_model: xlm-roberta-base
+    languages:
+    - bn
+    - en
+    labels:
+    - accident
+    - disaster
+    - crime
+    max_length: 256
+    input_kind: text
+    output_kind: sigmoid-multilabel
+    apply: p = sigmoid(logits); fired[i] = p[i] >= thresholds[labels[i]]
+    module: ml/models/event_classification/
+    config: ml/configs/event_classification.yaml
+    training_entrypoint: ml/training/train_event_classifier.py
+    evaluation_entrypoint: ml/evaluation/evaluate_all.py
+    metrics_file: reports/generic/event_type_metrics.json
+    metrics: TBD
+    license: cc-by-nc-4.0
+    threshold_file: event_type/xlmr_event_type/event_type_thresholds.json
+  evidence_selection:
+    display_name: NewsIntel Evidence Selector
+    registry_key: evidence
+    hf_repo: saidylive/newsintel-evidence
+    task: text-classification
+    stage: 3 · target-conditioned sentence selection
+    summary: 'Target-conditioned evidence selector: scores (target, sentence) pairs to rank supporting
+      sentences.'
+    base_model: xlm-roberta-base
+    languages:
+    - bn
+    - en
+    labels:
+    - not_evidence
+    - evidence
+    max_length: 192
+    input_kind: text-pair
+    output_kind: softmax-pair
+    apply: score = softmax(logits)[1] over (condition, sentence); rank top-k
+    module: ml/models/evidence_selection/
+    config: ml/configs/evidence_selection.yaml
+    training_entrypoint: ml/training/train_evidence_selector.py
+    evaluation_entrypoint: ml/evaluation/evaluate_all.py
+    metrics_file: reports/generic/evidence_metrics.json
+    metrics: TBD
+    license: cc-by-nc-4.0
+  named_entity_recognition:
+    display_name: NewsIntel Multilingual NER
+    registry_key: ner
+    hf_repo: saidylive/newsintel-ner
+    task: token-classification
+    stage: 4 · entities (11 types)
+    summary: Multilingual NER for public-safety reporting (person, org, location, vehicle, crime/disaster
+      type, …).
+    base_model: xlm-roberta-base
+    languages:
+    - bn
+    - en
+    labels: read from config.json id2label
+    max_length: 256
+    input_kind: tokens
+    output_kind: token-tags
+    apply: argmax per token; aggregation_strategy='first'; BIO from id2label
+    module: ml/models/named_entity_recognition/
+    config: ml/configs/named_entity_recognition.yaml
+    training_entrypoint: ml/training/train_ner.py
+    evaluation_entrypoint: ml/evaluation/evaluate_all.py
+    metrics_file: reports/generic/ner_test_metrics.json
+    metrics: TBD
+    license: cc-by-nc-4.0
+  relation_extraction:
+    display_name: NewsIntel Relation Extractor
+    registry_key: re
+    hf_repo: saidylive/newsintel-re
+    task: text-classification
+    stage: 5 · relations (19 types)
+    summary: Relation extraction over [E1]/[E2]-marked sentences (OCCURRED_IN, HAS_DEATH_COUNT, …).
+    base_model: xlm-roberta-base
+    languages:
+    - bn
+    - en
+    labels: read from config.json id2label
+    max_length: 256
+    input_kind: text
+    output_kind: sequence-cls
+    apply: mark head/tail [E1]/[E2]; relation = id2label[argmax(softmax(logits))]
+    module: ml/models/relation_extraction/
+    config: ml/configs/relation_extraction.yaml
+    training_entrypoint: ml/training/train_relation_extractor.py
+    evaluation_entrypoint: ml/evaluation/evaluate_all.py
+    metrics_file: reports/generic/re_test_metrics.json
+    metrics: TBD
+    license: cc-by-nc-4.0

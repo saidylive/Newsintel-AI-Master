@@ -1,0 +1,48 @@
+{
+  "description": "The gate decision.\n\n``score`` is the probability of the ``relevant`` class. ``relevant`` is that\nscore compared against the tuned threshold shipped in the bundle\n(``relevance_threshold.json``) — NOT a plain argmax. The threshold is chosen\nto hold recall at or above the configured floor, because a document dropped\nhere is invisible to every downstream stage.",
+  "properties": {
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "model_version": {
+      "description": "Bundle version from model_manifest.json",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "stage": {
+      "default": "event_detection",
+      "title": "Stage",
+      "type": "string"
+    },
+    "score": {
+      "description": "P(relevant)",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+    },
+    "relevant": {
+      "title": "Relevant",
+      "type": "boolean"
+    },
+    "threshold": {
+      "description": "Threshold actually applied",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "required": [
+    "doc_id",
+    "model_version",
+    "score",
+    "relevant",
+    "threshold"
+  ],
+  "title": "RelevanceOutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/event_detection_output.schema.json"
+}

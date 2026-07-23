@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "ScoredSentence": {
+      "properties": {
+        "index": {
+          "description": "Position in the input sentence list",
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "score": {
+          "description": "P(evidence | target, sentence)",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Span"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Offset into the source document"
+        }
+      },
+      "required": [
+        "index",
+        "text",
+        "score"
+      ],
+      "title": "ScoredSentence",
+      "type": "object"
+    },
+    "Span": {
+      "description": "A character span in the document, with the surface form it covers.",
+      "properties": {
+        "start": {
+          "description": "Inclusive character offset into the source text",
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "description": "Exclusive character offset into the source text",
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "text": {
+          "description": "Surface form at [start, end)",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "title": "Span",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "model_version": {
+      "description": "Bundle version from model_manifest.json",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "stage": {
+      "default": "evidence_selection",
+      "title": "Stage",
+      "type": "string"
+    },
+    "target": {
+      "title": "Target",
+      "type": "string"
+    },
+    "selected": {
+      "description": "Top-k, highest score first",
+      "items": {
+        "$ref": "#/$defs/ScoredSentence"
+      },
+      "title": "Selected",
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc_id",
+    "model_version",
+    "target",
+    "selected"
+  ],
+  "title": "EvidenceOutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/saidylive/Newsintel-AI-Master/blob/main/data/schemas/evidence_selection_output.schema.json"
+}

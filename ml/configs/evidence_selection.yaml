@@ -1,0 +1,33 @@
+# Evidence Selector — target-conditioned sentence ranking (stage 3)
+#
+#   make train MODEL=evidence_selection
+
+model:
+  key: evidence
+  hf_repo: saidylive/newsintel-evidence
+  base_model: xlm-roberta-base
+  task: text-classification
+  input: text-pair                  # (target condition, candidate sentence)
+  languages: [bn, en]
+  labels: [not_evidence, evidence]
+
+training:
+  # XLM-R rather than MiniLM: MiniLM lagged badly on Bengali in side-by-side runs.
+  model_name: xlm-roberta-base
+  epochs: 5
+  batch_size: 256                   # short pairs — throughput-bound, not memory-bound
+  grad_accum: 1
+  lr: 5.0e-5                        # linear-scaled for the ~8x larger batch
+  warmup_ratio: 0.06                # without warmup the large batch underfits early
+  max_length: 192                   # both the condition and the sentence are short
+  precision: bf16
+  num_workers: 8
+  grad_checkpointing: false         # memory is not the constraint here
+  early_stopping_patience: 2
+  export_onnx: true
+  seed: 13
+  balance_sources: true
+  drop_target_types: []
+
+inference:
+  apply: "score = softmax(logits)[1] over (condition, sentence); rank top-k"

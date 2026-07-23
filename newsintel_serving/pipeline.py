@@ -50,7 +50,7 @@ class ServingPipeline:
         for tgt in TARGETS_BY_TYPE.get(event_type, ["location"]):
             cond = f"type: ATTRIBUTE | target: {tgt} | need:  | event: {event_type or ''}"
             scores = self.evidence_model.pair_scores([cond] * len(sents), sents)
-            ranked = sorted(zip(sents, scores), key=lambda x: -x[1])[:top_k]
+            ranked = sorted(zip(sents, scores, strict=True), key=lambda x: -x[1])[:top_k]
             rows += [{"target": tgt, "sentence": s, "score": round(float(sc), 4)} for s, sc in ranked]
         return rows
 
