@@ -52,6 +52,32 @@ NLP suites.
 - **Comments** explain *why*, not *what*. Prefer a short comment on a
   non-obvious constraint over a paragraph restating the code.
 
+## The frontend lockfile is generated on Linux
+
+`apps/frontend/package-lock.json` must be regenerated with:
+
+```bash
+make lockfile
+```
+
+**Do not commit a lockfile produced by a bare `npm install` on macOS or
+Windows.** npm prunes optional dependencies that do not apply to the current
+platform out of the lockfile, so a macOS-generated lock omits packages that
+Linux CI requires. CI then fails with:
+
+```
+npm error `npm ci` can only install packages when your package.json and
+npm error package-lock.json ... are in sync.
+npm error Missing: @emnapi/core@1.11.2 from lock file
+```
+
+`make lockfile` runs `npm install` inside the same `node:20` image CI uses, so
+the result is valid on every platform. It has been verified against Node 20, 22
+and 24.
+
+If you only need to install dependencies, use `npm ci` (or `make setup-frontend`)
+— it installs from the lock without rewriting it.
+
 ## Notebooks are generated, not hand-edited
 
 The Colab training notebooks under `notebooks/colab_generic_ie/` are **build

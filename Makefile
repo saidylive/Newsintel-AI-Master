@@ -24,7 +24,7 @@ DRY_RUN ?= 1
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-python setup-frontend backend frontend up down logs \
         test test-backend test-ml lint format train evaluate publish \
-        registry registry-write notebooks smoke clean lint-debt
+        registry registry-write notebooks smoke clean lint-debt lockfile
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -50,7 +50,19 @@ setup-python: ## Create the venv and install backend + ML dependencies
 	@echo "python env ready, $(VENV)"
 
 setup-frontend: ## Install frontend npm dependencies
-	cd $(FRONTEND) && npm install
+	cd $(FRONTEND) && npm ci
+
+lockfile: ## Regenerate apps/frontend/package-lock.json (Linux, via Docker)
+	@# npm prunes optional dependencies that do not apply to the current
+	@# platform out of the lockfile. A lock generated on macOS is therefore
+	@# missing packages that Linux CI requires, and `npm ci` fails there with
+	@# "Missing: @emnapi/core ... from lock file". Generating on Linux with the
+	@# npm CI actually runs keeps the lock valid everywhere. Never hand-edit it,
+	@# and do not commit a lock produced by a bare `npm install` on macOS.
+	cd $(FRONTEND) && rm -rf node_modules package-lock.json && \
+		docker run --rm -v "$$PWD":/w -w /w node:20 \
+		npm install --no-audit --no-fund
+	@echo "lockfile regenerated, $(FRONTEND)/package-lock.json"
 
 # ── Run ──────────────────────────────────────────────────────────────────────
 

@@ -14,9 +14,9 @@ jobs:
     name: Python — lint, tests, registry
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -24,6 +24,12 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
+          # The [dev] extra pulls sentence-transformers (the staging prefilter
+          # imports it), which pulls torch. On Linux the default wheel carries
+          # bundled CUDA libraries — roughly 900 MB for a job that only ever
+          # runs on CPU. Install torch from the CPU index first so the resolver
+          # is already satisfied when [dev] asks for it.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
           # The backend and the ML layer declare their dependencies separately
           # on purpose: the API must stay deployable without the training stack.
           pip install -e "apps/backend[dev]"
@@ -53,9 +59,12 @@ jobs:
     name: Frontend — lint and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      # Node 20 matches the npm that generates the committed lockfile
+      # (see `make lockfile`). Changing this without regenerating the lock will
+      # break `npm ci`.
+      - uses: actions/setup-node@v5
         with:
           node-version: "20"
           cache: npm
@@ -77,7 +86,7 @@ jobs:
     name: Repository safety
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: No secrets, weights, or corpora tracked
         run: |
