@@ -12,13 +12,11 @@ sentence it came from.
 [![Model license](https://img.shields.io/badge/models-CC--BY--NC--4.0-lightgrey)](LICENSE-MODELS)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Next.js](https://img.shields.io/badge/next.js-14-black)](apps/frontend)
-[![Tests](https://img.shields.io/badge/tests-459%20passing-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/tests-465%20passing-brightgreen)](#testing)
 
 </div>
 
-![NewsIntel AI dashboard](docs/screens/1-Dashboard.png)
-
-> `[TBD]` Replace with a short animation of the evidence view.
+![NewsIntel AI — Global Intelligence Dashboard](docs/screens/overview.png)
 
 ---
 
@@ -43,6 +41,27 @@ A dashboard of extracted events by type, district, and date. Open an event and
 you get its entities, its relations, and the sentences the model used as
 evidence. Nothing is a black box: every field points back at the text it came
 from.
+
+### Extraction you can audit
+
+The differentiating view: a structured event beside its **original Bengali
+article, with the exact evidence sentences the model used highlighted inline.**
+You verify a number instead of trusting it.
+
+![Event detail with Bengali evidence highlighting](docs/screens/evidence-view.png)
+
+### The rest of the product
+
+<table>
+<tr>
+<td width="50%"><img alt="Model Evaluation — test-set metrics for all five models" src="docs/screens/model-evaluation.png"></td>
+<td width="50%"><img alt="Model Registry — the five published Hugging Face models" src="docs/screens/model-registry.png"></td>
+</tr>
+<tr>
+<td align="center"><b>Model Evaluation</b> — real test metrics, per-label breakdowns, silver-label provenance stated on the page</td>
+<td align="center"><b>Model Registry</b> — the five published models, release metadata and taxonomy, generated from <code>model_registry.yaml</code></td>
+</tr>
+</table>
 
 ## Why it is technically interesting
 
@@ -217,7 +236,7 @@ git clone https://github.com/saidylive/Newsintel-AI-Master.git
 cd Newsintel-AI-Master
 cp .env.example .env          # then fill it in
 make setup                    # Python env + backend/ML deps + npm install
-make test                     # 459 tests
+make test                     # 465 tests
 ```
 
 Then either bring up the whole stack:
@@ -371,14 +390,14 @@ model_registry.yaml   the five models, generated from ml/common/registry.py
 ## Testing
 
 ```bash
-make test              # 459 tests
+make test              # 465 tests
 make lint
 ```
 
 | Suite | Tests |
 |---|---|
 | `newsintel_staging/tests` + `newsintel_serving/tests` + `tests` | 393 |
-| `apps/backend/tests` | 66 |
+| `apps/backend/tests` | 72 |
 
 Coverage includes schema validation, CSV and JSONL import, Bengali utilities,
 keyword prefiltering, every LLM client (fake / OpenAI / Ollama / Groq), the
