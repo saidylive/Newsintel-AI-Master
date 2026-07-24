@@ -12,7 +12,7 @@ import {
   groupByMonth,
   groupByDivision,
   groupByDistrict,
-  sumMetric,
+  sumMetricGuarded,
 } from '../utils/dataHelpers'
 import { TYPE_CONFIG, BRAND_COLOR } from '../constants/theme'
 
@@ -22,9 +22,13 @@ export default function Overview() {
   if (loading) return <Spinner />
   if (error) return <ErrorBox message={error.message} />
 
-  const totalDeaths = sumMetric(events, metrics, 'death_count')
-  const totalInjured = sumMetric(events, metrics, 'injury_count')
-  const totalArrested = sumMetric(events, metrics, 'arrested_count')
+  const deaths = sumMetricGuarded(events, metrics, 'death_count')
+  const injured = sumMetricGuarded(events, metrics, 'injury_count')
+  const arrested = sumMetricGuarded(events, metrics, 'arrested_count')
+  const totalDeaths = deaths.total
+  const totalInjured = injured.total
+  const totalArrested = arrested.total
+  const outliersExcluded = deaths.excluded + injured.excluded + arrested.excluded
 
   const monthlyData = groupByMonth(events).map((d) => ({
     month: d.month,
@@ -64,6 +68,15 @@ export default function Overview() {
         <StatCard title="Injured" value={totalInjured} color="#F59E0B" icon="🏥" />
         <StatCard title="Arrested" value={totalArrested} color="#10B981" icon="🚔" />
       </div>
+
+      {outliersExcluded > 0 && (
+        <p className="-mt-3 text-[11px] text-gray-400">
+          Casualty totals exclude {outliersExcluded.toLocaleString()} implausible
+          per-incident values (number-extraction outliers &gt; 1,000). The number
+          channel is the pipeline&rsquo;s least reliable signal — see the model
+          evaluation notes.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

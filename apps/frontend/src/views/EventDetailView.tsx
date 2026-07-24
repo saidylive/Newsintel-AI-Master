@@ -21,6 +21,8 @@ interface Evidence {
 }
 interface Entity {
   entity_type?: string
+  // The promotion payload uses `entity_name`; older shapes used `name`.
+  entity_name?: string
   name?: string
   role?: string
 }
@@ -389,13 +391,16 @@ export default function EventDetailView({ id }: { id: string }) {
             Entities ({event.entities.length})
           </h2>
           <div className="flex flex-wrap gap-2">
-            {event.entities.map((ent, i) => (
-              <span key={i} className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
-                {ent.entity_type && <span className="text-gray-400 mr-1">{ent.entity_type}:</span>}
-                {ent.name || JSON.stringify(ent)}
-                {ent.role && <span className="text-gray-400 ml-1">({ent.role})</span>}
-              </span>
-            ))}
+            {event.entities
+              .map((ent) => ({ ...ent, label: ent.entity_name || ent.name }))
+              .filter((ent) => ent.label)
+              .map((ent, i) => (
+                <span key={i} className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                  {ent.entity_type && <span className="text-gray-400 mr-1">{ent.entity_type}:</span>}
+                  {ent.label}
+                  {ent.role && <span className="text-gray-400 ml-1">({ent.role})</span>}
+                </span>
+              ))}
           </div>
         </div>
       )}

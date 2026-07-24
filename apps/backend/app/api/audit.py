@@ -2,16 +2,17 @@
 
 import json
 import logging
-from pathlib import Path
 
 import pandas as pd
 from fastapi import APIRouter
 
+from app.core.paths import LLM_CALLS_LOG, STAGING_DIR
+
 router = APIRouter(prefix="/audit", tags=["audit"])
 logger = logging.getLogger(__name__)
 
-_STAGING = Path(__file__).parent.parent.parent.parent / "data" / "staging"
-_LLM_CALLS = Path(__file__).parent.parent.parent.parent / "data" / "llm_calls" / "llm_calls.jsonl"
+_STAGING = STAGING_DIR
+_LLM_CALLS = LLM_CALLS_LOG
 
 
 def _parquet_len(filename: str) -> int | None:

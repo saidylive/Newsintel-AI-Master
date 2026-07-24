@@ -8,23 +8,20 @@ All data is read from the ml/ package artifacts on disk:
 """
 
 import json
-import os
 from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+# Committed artifacts (model_registry.yaml) live in the checkout; the heavy,
+# git-ignored data (reports/generic) lives under DATA_ROOT, which NEWSINTEL_ROOT
+# can redirect to a Drive mount. Both come from the shared resolver so the
+# monorepo layout is defined in exactly one place — see app/core/paths.py.
+from app.core.paths import CHECKOUT_ROOT as _CHECKOUT_ROOT
+from app.core.paths import DATA_ROOT as _ROOT
+
 router = APIRouter(prefix="/ml", tags=["ml-platform"])
-
-# The git checkout root — apps/backend/app/api/ → ../../../.. . This is where
-# committed artifacts (model_registry.yaml) always live, regardless of where the
-# heavy data is mounted.
-_CHECKOUT_ROOT = Path(__file__).resolve().parents[4]
-
-# Project root for the heavy artifacts. Overridable so a container (or a Drive
-# mount holding the checkpoints and full reports) can point elsewhere.
-_ROOT = Path(os.environ.get("NEWSINTEL_ROOT") or _CHECKOUT_ROOT)
 
 # The five published models. Committed, so this works from a clean clone.
 _REGISTRY_YAML = _CHECKOUT_ROOT / "model_registry.yaml"

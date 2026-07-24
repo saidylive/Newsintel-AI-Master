@@ -1,14 +1,15 @@
 import math
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException
 
+from app.core.paths import STAGING_DIR
+
 router = APIRouter(prefix="/staging", tags=["staging"])
 
-_STAGING = Path(__file__).parent.parent.parent.parent / "data" / "staging"
+_STAGING = STAGING_DIR
 
 
 def _read(filename: str) -> pd.DataFrame:

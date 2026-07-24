@@ -59,15 +59,54 @@ export function groupBySubtype(
     .map(([name, value]) => ({ name, value }))
 }
 
+// Per-incident plausibility ceilings for casualty counts. A value above these
+// is almost certainly a number-extraction error — a monetary or population
+// figure the model mislabelled as a casualty count (the corpus contains real
+// examples: "1,000,000 deaths" from a single local road accident). A single
+// Bangladeshi local-news incident does not exceed these, so such values are
+// excluded from headline totals rather than allowed to dominate them.
+//
+// Effect on the corpus: this drops ~2% of death_count rows but brings the sum
+// from an absurd 3.37M to a realistic ~39k; the median (2) is unchanged. It is
+// a display-layer guard against known pipeline noise — see
+// docs/models/evaluation-status.md (only ~2% of numbers are located back in the
+// article body, so the number channel is the least reliable one).
+const PLAUSIBLE_MAX: Record<string, number> = {
+  death_count: 1000,
+  injury_count: 1000,
+  arrested_count: 1000,
+  victim_count: 1000,
+  missing_count: 1000,
+  suspect_count: 1000,
+}
+
+/** Total metric values across the given events, excluding implausible outliers. */
 export function sumMetric(
   events: NewsEvent[],
   metrics: EventMetric[],
   metricName: string
 ): number {
+  return sumMetricGuarded(events, metrics, metricName).total
+}
+
+/** Like sumMetric, but also reports how many outlier values were excluded so
+ *  the UI can disclose the guard instead of hiding it. */
+export function sumMetricGuarded(
+  events: NewsEvent[],
+  metrics: EventMetric[],
+  metricName: string
+): { total: number; excluded: number } {
   const ids = new Set(events.map((e) => e.incident_id))
-  return metrics
-    .filter((m) => ids.has(m.incident_id) && m.metric_name === metricName)
-    .reduce((s, m) => s + (Number(m.value) || 0), 0)
+  const cap = PLAUSIBLE_MAX[metricName] ?? Infinity
+  let total = 0
+  let excluded = 0
+  for (const m of metrics) {
+    if (!ids.has(m.incident_id) || m.metric_name !== metricName) continue
+    const v = Number(m.value) || 0
+    if (v > cap) excluded += 1
+    else total += v
+  }
+  return { total, excluded }
 }
 
 export function metricByDistrict(

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import logging
 from functools import lru_cache
-from pathlib import Path
 
 from app.core.config import get_settings
+from app.core.paths import LLM_CALLS_LOG
 from newsintel_staging.llm.cost_tracker import CostTracker
 from newsintel_staging.llm.pass1_client import Pass1Client
 from newsintel_staging.llm.pass2_client import Pass2Client
@@ -17,9 +17,7 @@ from newsintel_staging.llm.pass2_client import Pass2Client
 logger = logging.getLogger(__name__)
 
 # Mirror the notebooks' log location so all LLM calls land in one file.
-_LLM_LOG = (
-    Path(__file__).parent.parent.parent.parent.parent / "data" / "llm_calls" / "llm_calls.jsonl"
-)
+_LLM_LOG = LLM_CALLS_LOG
 
 
 def _build_chat_llm(settings):
