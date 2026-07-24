@@ -15,6 +15,7 @@ dependencies = [
     "openai>=1.40.0",
     "psycopg[binary]>=3.1.0",
     "pydantic-settings>=2.2.0",
+    "pyyaml>=6.0.0",           # /ml/published reads model_registry.yaml
     "pydantic>=2.7.0",
     "python-multipart>=0.0.9",
     "redis>=5.0.0",

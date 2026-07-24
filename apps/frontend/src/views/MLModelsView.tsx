@@ -3,259 +3,230 @@ import { useState, useEffect } from 'react'
 import Spinner from '../components/ui/Spinner'
 import ErrorBox from '../components/ui/ErrorBox'
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// ── Types (mirror /ml/published) ──────────────────────────────────────────────
 
-interface ModelEntry {
-  name: string
-  version: string
+interface PublishedModel {
+  module: string
+  registry_key: string
+  display_name: string
+  hf_repo: string | null
+  hf_url: string | null
   task: string
-  status: 'production' | 'staging' | 'archived'
-  model_type: string
-  artifact_path: string
-  training_dataset_version: string | null
-  metrics: Record<string, number | string | object>
-  quality_passed: boolean
-  registered_at: string
-  promoted_at: string | null
+  stage: string
+  summary: string
+  languages: string[]
+  base_model: string
+  labels: string[] | string | null
+  metrics: Record<string, number>
+  metrics_note: string | null
+  thresholds: Record<string, number> | null
+  published_version: string | null
+  published_utc: string | null
+  config: string | null
+  training_entrypoint: string | null
+  detail: { per_label?: unknown[]; full?: Record<string, unknown> }
 }
 
-interface MLSummary {
-  total_versions: number
-  production_count: number
-  staging_count: number
-  archived_count: number
-  production_models: Array<{
-    name: string
-    version: string
-    task: string
-    model_type: string
-    registered_at: string
-    promoted_at: string | null
-    key_metrics: Record<string, number>
-  }>
+interface PublishedResponse {
+  registry_version: number
+  count: number
+  labels_are: string
+  models: PublishedModel[]
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+// ── Presentation helpers (shared shape with MLReportsView) ────────────────────
 
-const STATUS_STYLE: Record<string, { bg: string; text: string; label: string }> = {
-  production: { bg: '#D1FAE5', text: '#065F46', label: 'Production' },
-  staging:    { bg: '#FEF3C7', text: '#92400E', label: 'Staging'    },
-  archived:   { bg: '#F3F4F6', text: '#6B7280', label: 'Archived'   },
+const STAGE_EMOJI: Record<string, string> = {
+  event_detection: '🚦',
+  event_classification: '🧭',
+  evidence_selection: '🔎',
+  named_entity_recognition: '🏷️',
+  relation_extraction: '🔗',
 }
 
-const TASK_STYLE: Record<string, { icon: string; label: string; color: string }> = {
-  binary_relevance: { icon: '⚡', label: 'Binary Relevance', color: '#3B82F6' },
-  event_type:       { icon: '🏷️', label: 'Event Type',       color: '#8B5CF6' },
+const METRIC_LABELS: Record<string, string> = {
+  f1: 'F1', macro_f1: 'Macro F1', entity_f1: 'Entity F1', recall_at_1_domain: 'R@1',
 }
 
-const METRIC_DISPLAY: Record<string, string> = {
-  val_f1_event:       'F1 (event)',
-  val_recall_event:   'Recall',
-  val_precision_event:'Precision',
-  val_macro_f1:       'Macro F1',
-  val_accuracy:       'Accuracy',
-  cv_f1_mean:         'CV F1',
-  cv_macro_f1_mean:   'CV F1',
-  accuracy:           'Test Accuracy',
-  macro_f1:           'Test Macro F1',
-  f1_event:           'Test F1',
+const HEADLINE_KEY: Record<string, string> = {
+  event_detection: 'f1',
+  event_classification: 'macro_f1',
+  evidence_selection: 'recall_at_1_domain',
+  named_entity_recognition: 'entity_f1',
+  relation_extraction: 'macro_f1',
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function fmt(iso: string | null | undefined) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  })
-}
-
-function fmtPct(v: unknown) {
-  if (typeof v !== 'number') return '—'
+function pct(v: number): string {
   return `${(v * 100).toFixed(1)}%`
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
-
-function StatusBadge({ status }: { status: string }) {
-  const s = STATUS_STYLE[status] ?? { bg: '#F3F4F6', text: '#6B7280', label: status }
-  return (
-    <span
-      className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-      style={{ background: s.bg, color: s.text }}
-    >
-      {s.label}
-    </span>
-  )
+function scoreColor(v: number): string {
+  return v >= 0.9 ? '#10B981' : v >= 0.75 ? '#F59E0B' : '#EF4444'
 }
 
-function MetricPill({ label, value }: { label: string; value: number }) {
-  const pct   = value * 100
-  const color = pct >= 90 ? '#10B981' : pct >= 75 ? '#F59E0B' : '#EF4444'
-  return (
-    <div className="flex flex-col items-center rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 min-w-[80px]">
-      <span className="text-[10px] text-gray-500 font-medium mb-0.5">{label}</span>
-      <span className="text-sm font-bold" style={{ color }}>{pct.toFixed(1)}%</span>
-    </div>
-  )
+function langLabel(code: string): string {
+  return code === 'bn' ? 'বাংলা' : code === 'en' ? 'English' : code.toUpperCase()
 }
 
-function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {
+function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+function labelList(labels: string[] | string | null): { chips: string[]; note: string | null } {
+  if (Array.isArray(labels)) return { chips: labels, note: null }
+  if (typeof labels === 'string') return { chips: [], note: labels }
+  return { chips: [], note: null }
+}
+
+// ── Summary strip ─────────────────────────────────────────────────────────────
+
+function SummaryCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
     <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
       <p className="text-xs font-medium text-gray-500 mb-1">{label}</p>
-      <p className="text-3xl font-bold" style={{ color }}>{value}</p>
+      <p className="text-2xl font-bold" style={{ color }}>{value}</p>
+      {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
     </div>
   )
 }
 
-function ModelCard({ model }: { model: ModelEntry }) {
+// ── Labels / taxonomy ─────────────────────────────────────────────────────────
+
+function Taxonomy({ labels }: { labels: string[] | string | null }) {
   const [open, setOpen] = useState(false)
-  const task   = TASK_STYLE[model.task] ?? { icon: '🤖', label: model.task, color: '#6B7280' }
-  const metrics = model.metrics as Record<string, number>
+  const { chips, note } = labelList(labels)
 
-  const keyMetrics = Object.entries(METRIC_DISPLAY)
-    .map(([k, label]) => ({ label, value: metrics[k] }))
-    .filter(({ value }) => typeof value === 'number' && value > 0)
-    .slice(0, 4)
+  // The registry uses this sentinel when labels are learned (NER/RE). When the
+  // per-label report is present the backend replaces it with real types; when
+  // it is not (a clean clone), show a friendly pointer rather than the raw string.
+  if (note) {
+    const learned = note.includes('config.json')
+    return (
+      <p className="text-[11px] text-gray-400 italic">
+        {learned ? 'Label taxonomy learned from data — see Eval Reports for the per-label breakdown.' : `Labels: ${note}`}
+      </p>
+    )
+  }
+  if (chips.length === 0) return null
 
-  // Per-class metrics if available
-  const perClass = (model.metrics as any).per_class as
-    Record<string, { f1: number; precision: number; recall: number; support: number }> | undefined
+  const COLLAPSED = 8
+  const shown = open ? chips : chips.slice(0, COLLAPSED)
+  const hidden = chips.length - shown.length
 
   return (
-    <div className={`rounded-xl border bg-white shadow-sm overflow-hidden transition-all ${
-      model.status === 'production' ? 'border-green-200' : 'border-gray-100'
-    }`}>
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">
+        Label taxonomy ({chips.length})
+      </p>
+      <div className="flex flex-wrap gap-1">
+        {shown.map(l => (
+          <span key={l} className="rounded bg-gray-100 text-gray-600 px-1.5 py-0.5 text-[10px] font-mono">{l}</span>
+        ))}
+        {hidden > 0 && (
+          <button
+            onClick={() => setOpen(true)}
+            className="rounded bg-indigo-50 text-indigo-600 px-1.5 py-0.5 text-[10px] font-semibold hover:bg-indigo-100"
+          >
+            +{hidden} more
+          </button>
+        )}
+        {open && chips.length > COLLAPSED && (
+          <button
+            onClick={() => setOpen(false)}
+            className="rounded bg-gray-50 text-gray-500 px-1.5 py-0.5 text-[10px] font-semibold hover:bg-gray-100"
+          >
+            show less
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ── Registry card ─────────────────────────────────────────────────────────────
+
+function RegistryCard({ m }: { m: PublishedModel }) {
+  const headlineKey = HEADLINE_KEY[m.module]
+  const headline = headlineKey ? m.metrics[headlineKey] : undefined
+
+  return (
+    <div className="rounded-xl border border-green-200 bg-white shadow-sm overflow-hidden">
       {/* Header */}
       <div className="flex items-start gap-4 p-5">
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
-          style={{ background: task.color + '18' }}
-        >
-          {task.icon}
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-xl">
+          {STAGE_EMOJI[m.module] ?? '🤖'}
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm font-bold text-gray-900">{model.name}</h3>
-            <StatusBadge status={model.status} />
-            {model.quality_passed && (
-              <span className="text-[10px] font-semibold text-green-600 bg-green-50 rounded-full px-2 py-0.5">
-                ✓ QA passed
-              </span>
-            )}
+            <h3 className="text-sm font-bold text-gray-900">{m.display_name}</h3>
+            <span className="rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-[10px] font-bold">Published</span>
+            <span className="rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-[10px] font-semibold">{m.stage}</span>
           </div>
-          <div className="mt-0.5 flex items-center gap-3 flex-wrap">
-            <span className="text-xs text-gray-400 font-mono">{model.version}</span>
-            <span className="text-xs text-gray-400">
-              {task.label} · {model.model_type.replace(/_/g, ' ')}
-            </span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-gray-400">
-            Registered {fmt(model.registered_at)}
-            {model.promoted_at && <span> · Promoted {fmt(model.promoted_at)}</span>}
+          <p className="text-[11px] text-gray-500 mt-1 max-w-xl">{m.summary}</p>
+          <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[10px] text-gray-400">
+            <span className="font-mono">{m.task}</span>
+            <span>·</span>
+            <span className="font-mono">{m.base_model}</span>
+            <span>·</span>
+            {m.languages.map(l => (
+              <span key={l} className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-500">{langLabel(l)}</span>
+            ))}
           </div>
         </div>
 
-        <button
-          onClick={() => setOpen(o => !o)}
-          className="shrink-0 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-50 transition-colors"
-        >
-          {open ? '▲ Less' : '▼ Details'}
-        </button>
+        <div className="shrink-0 flex flex-col items-end gap-1.5">
+          {m.hf_url && (
+            <a
+              href={m.hf_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+            >
+              🤗 Hugging Face ↗
+            </a>
+          )}
+          {typeof headline === 'number' && (
+            <span className="text-[11px] text-gray-400">
+              {METRIC_LABELS[headlineKey] ?? headlineKey}{' '}
+              <span className="font-bold" style={{ color: scoreColor(headline) }}>{pct(headline)}</span>
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Key metrics row */}
-      {keyMetrics.length > 0 && (
-        <div className="px-5 pb-4 flex gap-2 flex-wrap">
-          {keyMetrics.map(({ label, value }) => (
-            <MetricPill key={label} label={label} value={value as number} />
-          ))}
+      {/* Body: release facts + taxonomy + code pointers */}
+      <div className="border-t border-gray-100 bg-gray-50 px-5 py-4 space-y-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] sm:grid-cols-4">
+          <div>
+            <p className="text-gray-400">HF repository</p>
+            <p className="font-mono text-gray-700 truncate">{m.hf_repo ?? '—'}</p>
+          </div>
+          <div>
+            <p className="text-gray-400">Bundle version</p>
+            <p className="font-mono text-gray-700">{m.published_version ? m.published_version.slice(0, 12) : '—'}</p>
+          </div>
+          <div>
+            <p className="text-gray-400">Published</p>
+            <p className="text-gray-700">{fmtDate(m.published_utc)}</p>
+          </div>
+          <div>
+            <p className="text-gray-400">Format</p>
+            <p className="text-gray-700">ONNX INT8</p>
+          </div>
         </div>
-      )}
 
-      {/* Expanded details */}
-      {open && (
-        <div className="border-t border-gray-100 bg-gray-50 px-5 py-4 space-y-4">
-          {/* Confusion matrix image */}
-          <ConfusionMatrixImage modelName={model.name} version={model.version} />
+        <Taxonomy labels={m.labels} />
 
-          {/* Per-class breakdown */}
-          {perClass && Object.keys(perClass).length > 0 && (
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-2">
-                Per-class performance (val set)
-              </p>
-              <div className="rounded-lg overflow-hidden border border-gray-200">
-                <table className="w-full text-xs">
-                  <thead className="bg-gray-100 text-gray-500 font-semibold">
-                    <tr>
-                      <th className="px-3 py-2 text-left">Class</th>
-                      <th className="px-3 py-2 text-right">F1</th>
-                      <th className="px-3 py-2 text-right">Precision</th>
-                      <th className="px-3 py-2 text-right">Recall</th>
-                      <th className="px-3 py-2 text-right">Support</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 bg-white">
-                    {Object.entries(perClass).map(([cls, s]) => (
-                      <tr key={cls}>
-                        <td className="px-3 py-2 font-medium text-gray-700 capitalize">{cls}</td>
-                        <td className="px-3 py-2 text-right font-semibold" style={{
-                          color: s.f1 >= 0.9 ? '#10B981' : s.f1 >= 0.75 ? '#F59E0B' : '#EF4444'
-                        }}>{fmtPct(s.f1)}</td>
-                        <td className="px-3 py-2 text-right text-gray-600">{fmtPct(s.precision)}</td>
-                        <td className="px-3 py-2 text-right text-gray-600">{fmtPct(s.recall)}</td>
-                        <td className="px-3 py-2 text-right text-gray-400">{s.support}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* Raw metrics */}
-          <details className="text-xs">
-            <summary className="cursor-pointer text-gray-400 hover:text-gray-600 font-medium">
-              All metrics (raw)
-            </summary>
-            <pre className="mt-2 rounded-lg bg-gray-900 text-green-400 p-3 overflow-x-auto text-[10px] leading-relaxed">
-              {JSON.stringify(
-                Object.fromEntries(
-                  Object.entries(metrics).filter(([, v]) => typeof v !== 'object')
-                ),
-                null, 2
-              )}
-            </pre>
-          </details>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function ConfusionMatrixImage({ modelName, version }: { modelName: string; version: string }) {
-  const filename = `${modelName}_${version}.png`
-  const src      = `/api/ml/images/${filename}`
-  const [ok, setOk]   = useState(true)
-  const [loaded, setLoaded] = useState(false)
-
-  if (!ok) return null
-  return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-2">
-        Confusion matrix
-      </p>
-      <img
-        src={src}
-        alt={`Confusion matrix for ${modelName} ${version}`}
-        className={`rounded-lg border border-gray-200 max-w-xs transition-opacity ${loaded ? 'opacity-100' : 'opacity-0'}`}
-        onLoad={() => setLoaded(true)}
-        onError={() => setOk(false)}
-      />
+        {(m.config || m.training_entrypoint) && (
+          <div className="pt-1 space-y-0.5 text-[10px] text-gray-400">
+            {m.config && <p>config: <code className="text-gray-600">{m.config}</code></p>}
+            {m.training_entrypoint && <p>train: <code className="text-gray-600">{m.training_entrypoint}</code></p>}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -263,26 +234,24 @@ function ConfusionMatrixImage({ modelName, version }: { modelName: string; versi
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function MLModelsView() {
-  const [models,  setModels]  = useState<ModelEntry[]>([])
-  const [summary, setSummary] = useState<MLSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState<string | null>(null)
-  const [filter,  setFilter]  = useState<'all' | 'production' | 'staging' | 'archived'>('all')
+  const [data, setData]    = useState<PublishedResponse | null>(null)
+  const [loading, setLoad] = useState(true)
+  const [error, setError]  = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/ml/models').then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json() }),
-      fetch('/api/ml/summary').then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json() }),
-    ])
-      .then(([m, s]) => { setModels(m); setSummary(s) })
+    fetch('/api/ml/published')
+      .then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json() })
+      .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
-      .finally(() => setLoading(false))
+      .finally(() => setLoad(false))
   }, [])
 
   if (loading) return <Spinner />
   if (error)   return <ErrorBox message={error} />
 
-  const displayed = filter === 'all' ? models : models.filter(m => m.status === filter)
+  const models = data?.models ?? []
+  const languages = Array.from(new Set(models.flatMap(m => m.languages)))
+  const baseModels = Array.from(new Set(models.map(m => m.base_model)))
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -290,51 +259,39 @@ export default function MLModelsView() {
       <div>
         <h1 className="text-xl font-bold text-gray-900">Model Registry</h1>
         <p className="text-sm text-gray-500 mt-0.5">
-          Trained classifiers tracked by the NewsIntel ML platform
+          The five published NewsIntel models on Hugging Face, in pipeline order.
         </p>
       </div>
 
-      {/* Summary cards */}
-      {summary && (
+      {/* Summary strip */}
+      {models.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <SummaryCard label="Total versions"   value={summary.total_versions}   color="#374151" />
-          <SummaryCard label="In production"    value={summary.production_count} color="#10B981" />
-          <SummaryCard label="Staging"          value={summary.staging_count}    color="#F59E0B" />
-          <SummaryCard label="Archived"         value={summary.archived_count}   color="#9CA3AF" />
+          <SummaryCard label="Published models" value={String(models.length)} sub="all in production" color="#10B981" />
+          <SummaryCard label="Languages" value={languages.map(langLabel).join(' · ') || '—'} color="#374151" />
+          <SummaryCard label="Base model" value={baseModels.length === 1 ? 'XLM-R' : String(baseModels.length)} sub={baseModels[0]} color="#6366F1" />
+          <SummaryCard label="Serving" value="ONNX INT8" sub="CPU, torch-free" color="#8B5CF6" />
         </div>
       )}
 
-      {/* Filter pills */}
-      <div className="flex gap-2 flex-wrap">
-        {(['all', 'production', 'staging', 'archived'] as const).map(f => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all border ${
-              filter === f
-                ? 'border-transparent text-white bg-blue-600 shadow'
-                : 'border-gray-200 text-gray-600 bg-white hover:bg-gray-50'
-            }`}
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
-        <span className="ml-auto text-xs text-gray-400 self-center">
-          {displayed.length} version{displayed.length !== 1 ? 's' : ''}
-        </span>
+      {/* Provenance note — links the registry to the evaluation page */}
+      <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-xs text-gray-500">
+        The GitHub repository is the engineering source of truth; weights live in the five
+        Hugging Face repositories. This registry is generated from{' '}
+        <code className="bg-gray-100 px-1 rounded">model_registry.yaml</code>. For test-set
+        metrics and per-label breakdowns, see <strong>Eval Reports</strong>.
       </div>
 
-      {/* Model cards */}
-      {displayed.length === 0 ? (
+      {/* Registry cards */}
+      {models.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-200 p-12 text-center text-sm text-gray-400">
-          No models found.
-          <p className="mt-1 text-xs">Run <code className="bg-gray-100 px-1 rounded">python ml/legacy_sklearn/scripts/train_all.py</code> to train your first model.</p>
+          No models found in the registry.
+          <p className="mt-1 text-xs">
+            Expected <code className="bg-gray-100 px-1 rounded">model_registry.yaml</code> at the repository root.
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {displayed.map(m => (
-            <ModelCard key={`${m.name}-${m.version}`} model={m} />
-          ))}
+          {models.map(m => <RegistryCard key={m.module} m={m} />)}
         </div>
       )}
     </div>

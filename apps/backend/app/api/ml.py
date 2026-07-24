@@ -17,13 +17,27 @@ from fastapi.responses import FileResponse
 
 router = APIRouter(prefix="/ml", tags=["ml-platform"])
 
-# Project root: apps/backend/app/api/ → ../../../.. → repo root.
-# Overridable so a container that mounts the app at a different depth (see
-# infrastructure/docker/docker-compose.yml) can still find the artifacts.
-_ROOT = Path(os.environ.get("NEWSINTEL_ROOT") or Path(__file__).resolve().parents[4])
+# The git checkout root — apps/backend/app/api/ → ../../../.. . This is where
+# committed artifacts (model_registry.yaml) always live, regardless of where the
+# heavy data is mounted.
+_CHECKOUT_ROOT = Path(__file__).resolve().parents[4]
+
+# Project root for the heavy artifacts. Overridable so a container (or a Drive
+# mount holding the checkpoints and full reports) can point elsewhere.
+_ROOT = Path(os.environ.get("NEWSINTEL_ROOT") or _CHECKOUT_ROOT)
+
+# The five published models. Committed, so this works from a clean clone.
+_REGISTRY_YAML = _CHECKOUT_ROOT / "model_registry.yaml"
+
+# Legacy scikit-learn platform artifacts (superseded; git-ignored, so absent in
+# a clean clone). Kept for backward compatibility of the older endpoints.
 _REGISTRY_MANIFEST = _ROOT / "models" / "registry" / "manifest.json"
 _REPORTS_DIR       = _ROOT / "reports" / "metrics"
 _IMAGES_DIR        = _ROOT / "reports" / "confusion_matrices"
+
+# Full per-model evaluation detail (per-label CSVs, richer JSON). Git-ignored —
+# present locally or on the training Drive, absent in a clone. Try both roots.
+_GENERIC_REPORT_DIRS = [_ROOT / "reports" / "generic", _CHECKOUT_ROOT / "reports" / "generic"]
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -42,6 +56,99 @@ def _safe_read_json(path: Path) -> Optional[dict[str, Any]]:
         return json.loads(path.read_text())
     except Exception:
         return None
+
+
+# ── Published models (the five distilled XLM-R models) ────────────────────────
+
+def _load_registry() -> dict[str, Any]:
+    """Parse model_registry.yaml (the source of truth for the five models)."""
+    if not _REGISTRY_YAML.exists():
+        return {}
+    try:
+        import yaml
+        return yaml.safe_load(_REGISTRY_YAML.read_text()) or {}
+    except Exception:
+        return {}
+
+
+def _stage_order(stage: str) -> int:
+    """Sort key from a stage string like '4 · entities (11 types)' → 4."""
+    head = (stage or "").strip().split()[0] if stage else ""
+    return int(head) if head.isdigit() else 99
+
+
+def _find_generic_report(filename: str) -> Optional[Path]:
+    for d in _GENERIC_REPORT_DIRS:
+        p = d / filename
+        if p.exists():
+            return p
+    return None
+
+
+def _per_label_from_csv(filename: str) -> Optional[list[dict[str, Any]]]:
+    """Read a per-label / per-relation metrics CSV into rows, best effort.
+
+    These files are git-ignored, so this returns None in a clean clone — the
+    headline metrics from the registry still render; only the drill-down is
+    absent.
+    """
+    path = _find_generic_report(filename)
+    if path is None:
+        return None
+    import csv
+
+    rows: list[dict[str, Any]] = []
+    try:
+        with path.open(newline="") as fh:
+            for raw in csv.DictReader(fh):
+                # First column is unnamed (the label); normalise its key to "label".
+                label = raw.get("") or raw.get("label") or next(iter(raw.values()), "")
+                if label in ("accuracy", "macro avg", "weighted avg"):
+                    continue
+
+                def num(*keys: str) -> Optional[float]:
+                    for k in keys:
+                        v = raw.get(k)
+                        if v not in (None, ""):
+                            try:
+                                return round(float(v), 4)
+                            except ValueError:
+                                return None
+                    return None
+
+                rows.append({
+                    "label": label,
+                    "precision": num("precision"),
+                    "recall": num("recall"),
+                    "f1": num("f1", "f1-score"),
+                    "support": num("support", "number"),
+                })
+    except Exception:
+        return None
+    return rows or None
+
+
+def _detail_for(module: str, metrics_file: str) -> dict[str, Any]:
+    """Optional drill-down for a model, from its git-ignored generic reports."""
+    detail: dict[str, Any] = {}
+    if module == "named_entity_recognition":
+        pl = _per_label_from_csv("ner_per_label_metrics.csv")
+        if pl:
+            detail["per_label"] = pl
+    elif module == "relation_extraction":
+        pl = _per_label_from_csv("re_per_relation_metrics.csv")
+        if pl:
+            detail["per_label"] = pl
+
+    # The metrics JSON itself sometimes carries richer structure (evidence
+    # ranking-by-source, event_type is_event, …). Surface it when present.
+    if metrics_file:
+        full = _find_generic_report(metrics_file)
+        if full:
+            data = _safe_read_json(full)
+            if data:
+                detail["full"] = data
+    return detail
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
@@ -141,3 +248,70 @@ def get_ml_summary() -> dict[str, Any]:
         })
 
     return summary
+
+
+@router.get("/published")
+def list_published_models() -> dict[str, Any]:
+    """The five published XLM-R models, from model_registry.yaml.
+
+    This is the current, authoritative model set (the ONNX bundles on Hugging
+    Face). The registry is committed, so this works from a clean clone; per-label
+    drill-downs are enriched from the git-ignored reports/generic/ when present.
+
+    Distinct from the older /models and /reports endpoints, which serve the
+    superseded scikit-learn platform.
+    """
+    reg = _load_registry()
+    models_block = reg.get("models", {}) or {}
+
+    models: list[dict[str, Any]] = []
+    for module, entry in models_block.items():
+        metrics = entry.get("metrics")
+        # A bare "TBD" string means unmeasured; expose an empty dict instead.
+        metrics = metrics if isinstance(metrics, dict) else {}
+        note = metrics.pop("note", None) if isinstance(metrics, dict) else None
+
+        detail = _detail_for(module, entry.get("metrics_file", "").split("/")[-1])
+
+        # NER/RE declare labels as None in the code registry (they are learned),
+        # so the YAML carries the sentinel string "read from config.json
+        # id2label". Surface the real taxonomy from the per-label report when it
+        # is available, so the UI shows entity/relation types rather than an
+        # internal placeholder. Falls back to the sentinel in a clean clone.
+        labels = entry.get("labels")
+        if isinstance(labels, str) and detail.get("per_label"):
+            derived = [row["label"] for row in detail["per_label"] if row.get("label")]
+            if derived:
+                labels = derived
+
+        models.append({
+            "module": module,
+            "registry_key": entry.get("registry_key"),
+            "display_name": entry.get("display_name"),
+            "hf_repo": entry.get("hf_repo"),
+            "hf_url": f"https://huggingface.co/{entry['hf_repo']}" if entry.get("hf_repo") else None,
+            "task": entry.get("task"),
+            "stage": entry.get("stage"),
+            "summary": entry.get("summary"),
+            "languages": entry.get("languages", []),
+            "base_model": entry.get("base_model"),
+            "labels": labels,
+            "metrics": {k: v for k, v in metrics.items() if isinstance(v, (int, float))},
+            "metrics_note": note,
+            "thresholds": entry.get("published_thresholds"),
+            "published_version": entry.get("published_version"),
+            "published_utc": entry.get("published_utc"),
+            "config": entry.get("config"),
+            "training_entrypoint": entry.get("training_entrypoint"),
+            "detail": detail,
+        })
+
+    models.sort(key=lambda m: _stage_order(m.get("stage", "")))
+    return {
+        "registry_version": reg.get("version"),
+        "count": len(models),
+        # Silver-label provenance is a first-class field so the UI can never
+        # present these as gold-standard numbers.
+        "labels_are": "silver (LLM-teacher agreement, not human gold)",
+        "models": models,
+    }
