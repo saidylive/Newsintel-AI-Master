@@ -18,8 +18,7 @@ sentence it came from.
 
 ![NewsIntel AI dashboard](docs/screens/1-Dashboard.png)
 
-> `[TBD]` Replace with a short animation of the evidence view — see the
-> [screenshot checklist](docs/linkedin/portfolio-guide.md#screenshots-to-prepare).
+> `[TBD]` Replace with a short animation of the evidence view.
 
 ---
 

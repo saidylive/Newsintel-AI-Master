@@ -89,3 +89,7 @@ mlruns/
 .idea/
 *.bak
 .claude/
+
+# Personal marketing / posting notes — kept local, never shipped in the public
+# repo (see docs discussion). Engineering docs stay tracked; promo copy does not.
+docs/linkedin/
