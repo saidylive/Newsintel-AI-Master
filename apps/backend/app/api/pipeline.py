@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.api.auth_deps import require_admin
 from app.api.deps import get_db
 from app.core.config import get_settings
 from app.models.article import Article
@@ -56,7 +57,7 @@ class PipelineConfigResponse(BaseModel):
 
 # ── Endpoints ───────────────────────────────────────────────────────────────
 
-@router.post("/process/{article_id}", response_model=EnqueueResponse)
+@router.post("/process/{article_id}", response_model=EnqueueResponse, dependencies=[Depends(require_admin)])
 def enqueue_article(
     article_id: int,
     db: Annotated[Session, Depends(get_db)],
@@ -75,7 +76,7 @@ def enqueue_article(
     )
 
 
-@router.post("/process_batch", response_model=BatchEnqueueResponse)
+@router.post("/process_batch", response_model=BatchEnqueueResponse, dependencies=[Depends(require_admin)])
 def enqueue_batch(
     limit: int = 100,
     unprocessed_only: bool = True,
@@ -208,7 +209,7 @@ class ResetResponse(BaseModel):
     message: str
 
 
-@router.post("/cancel", response_model=CancelResponse)
+@router.post("/cancel", response_model=CancelResponse, dependencies=[Depends(require_admin)])
 def cancel_pipeline() -> CancelResponse:
     """Purge all pending Celery tasks without touching stored events."""
     from app.workers.celery_app import celery_app
@@ -220,7 +221,7 @@ def cancel_pipeline() -> CancelResponse:
     )
 
 
-@router.post("/reset", response_model=ResetResponse)
+@router.post("/reset", response_model=ResetResponse, dependencies=[Depends(require_admin)])
 def reset_events(db: Annotated[Session, Depends(get_db)]) -> ResetResponse:
     """Truncate news_events (and related tables) — does not touch Celery."""
     events_deleted = db.scalar(select(func.count()).select_from(NewsEvent)) or 0

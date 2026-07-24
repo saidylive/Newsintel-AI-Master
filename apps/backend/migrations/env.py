@@ -5,7 +5,8 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.db.base import Base
-from app.models import Article, EventEntity, EventEvidence, EventExtractionJob, ExtractedEventStaging, NewsEvent
+from app.models import Article, EventEntity, EventEvidence, EventExtractionJob, ExtractedEventStaging, NewsEvent, User
+from app.models.app_setting import AppSetting
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)

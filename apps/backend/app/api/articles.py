@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, outerjoin, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.auth_deps import require_admin
 from app.db.session import get_db
 from app.models import Article, NewsEvent
 from app.models.event import EventEntity, EventEvidence
@@ -28,7 +29,7 @@ from app.services.importers.article_import_service import import_articles
 router = APIRouter(prefix="/articles", tags=["articles"])
 
 
-@router.post("/import", response_model=UnifiedArticleImportSummary)
+@router.post("/import", response_model=UnifiedArticleImportSummary, dependencies=[Depends(require_admin)])
 def import_article_file(
     request: ArticleImportRequest,
     db: Annotated[Session, Depends(get_db)],
@@ -40,7 +41,7 @@ def import_article_file(
     return result.__dict__
 
 
-@router.post("/import-csv", response_model=ArticleImportSummary)
+@router.post("/import-csv", response_model=ArticleImportSummary, dependencies=[Depends(require_admin)])
 def import_csv(
     db: Annotated[Session, Depends(get_db)],
     file: UploadFile | None = File(default=None),
@@ -211,7 +212,7 @@ def _clear_article_pipeline(article_id: int, db: Session) -> None:
     db.commit()
 
 
-@router.post("/{article_id}/requeue", response_model=dict)
+@router.post("/{article_id}/requeue", response_model=dict, dependencies=[Depends(require_admin)])
 def requeue_article(article_id: int, db: Annotated[Session, Depends(get_db)]) -> dict:
     article = db.get(Article, article_id)
     if not article:
@@ -229,7 +230,7 @@ def requeue_article(article_id: int, db: Annotated[Session, Depends(get_db)]) ->
     }
 
 
-@router.post("/{article_id}/process", response_model=dict)
+@router.post("/{article_id}/process", response_model=dict, dependencies=[Depends(require_admin)])
 def process_article_now(article_id: int, db: Annotated[Session, Depends(get_db)]) -> dict:
     """Run the full pipeline synchronously and return the result immediately."""
     import time

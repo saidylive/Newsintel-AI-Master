@@ -29,6 +29,19 @@ class Settings(BaseSettings):
     clickhouse_password: str = ""
     clickhouse_database: str = "default"
 
+    # ── Authentication ───────────────────────────────────────────────────────
+    # JWT signing secret. The default is INSECURE and for local dev only — set a
+    # strong random JWT_SECRET in production (e.g. `openssl rand -hex 32`).
+    jwt_secret: str = "dev-insecure-secret-change-me-in-production-0000"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 14
+
+    # Initial admin, seeded on startup when the users table is empty. Leave the
+    # password unset in shared environments and create the admin out of band.
+    initial_admin_email: str = "admin@newsintel.local"
+    initial_admin_password: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -217,6 +217,7 @@ class ExtractionJobService:
             self.extraction_client = self._default_client()
         return self.extraction_client
 
-    @staticmethod
-    def _default_client() -> LLMExtractionClient:
-        return create_extraction_client()
+    def _default_client(self) -> LLMExtractionClient:
+        # Pass the session so a runtime provider override from the admin panel
+        # is honoured, falling back to the LLM_PROVIDER env default.
+        return create_extraction_client(db=self.db)

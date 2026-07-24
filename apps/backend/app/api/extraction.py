@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.auth_deps import require_admin
 from app.db.session import get_db
 from app.models import Article, EventExtractionJob, ExtractedEventStaging
 from app.services.extraction.client import LLMExtractionError
@@ -12,7 +13,8 @@ from app.services.extraction.job_service import ExtractionJobService
 from app.services.extraction.ollama_client import OllamaExtractionClient
 from app.services.extraction.validation import EventValidationService
 
-router = APIRouter(prefix="/extraction", tags=["extraction"])
+router = APIRouter(prefix="/extraction", tags=["extraction"],
+                   dependencies=[Depends(require_admin)])
 
 
 @router.post("/jobs/create")
