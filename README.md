@@ -114,19 +114,30 @@ Full diagrams: [system overview](docs/architecture/system-overview.md) ·
 
 ## The five models
 
-| Component | Purpose | Languages | Decision rule as published | Metric | Hugging Face |
-|---|---|---|---|---:|---|
-| **Event Detector** | Detect event-bearing content | BN, EN | `p ≥ 0.098`, tuned to hold recall ≥ 0.97 | `[TBD]` | [`newsintel-relevance`](https://huggingface.co/saidylive/newsintel-relevance) |
-| **Event Classifier** | Classify event types (multi-label) | BN, EN | per-label: accident 0.675, disaster 0.75, crime 0.55 | `[TBD]` | [`newsintel-event-type`](https://huggingface.co/saidylive/newsintel-event-type) |
-| **Evidence Selector** | Select supporting sentences | BN, EN | rank top-k by `P(evidence \| target, sentence)` | `[TBD]` | [`newsintel-evidence`](https://huggingface.co/saidylive/newsintel-evidence) |
-| **Multilingual NER** | Extract 11 entity types (23 BIO tags) | BN, EN | argmax per token, first-subword aggregation | `[TBD]` | [`newsintel-ner`](https://huggingface.co/saidylive/newsintel-ner) |
-| **Relation Extractor** | Extract 19 relation types | BN, EN | argmax over `[E1]`/`[E2]`-marked sentence | `[TBD]` | [`newsintel-re`](https://huggingface.co/saidylive/newsintel-re) |
+| Component | Purpose | Languages | Metric (silver test set) | Hugging Face |
+|---|---|---|---:|---|
+| **Event Detector** | Detect event-bearing content | BN, EN | **F1 0.92** · P 0.88 / R 0.96 | [`newsintel-relevance`](https://huggingface.co/saidylive/newsintel-relevance) |
+| **Event Classifier** | Classify event types (multi-label) | BN, EN | **macro-F1 0.88** · micro 0.90 | [`newsintel-event-type`](https://huggingface.co/saidylive/newsintel-event-type) |
+| **Evidence Selector** | Select supporting sentences | BN, EN | **R@1 0.81** (domain) · 0.89 blended | [`newsintel-evidence`](https://huggingface.co/saidylive/newsintel-evidence) |
+| **Multilingual NER** | Extract 11 entity types (23 BIO tags) | BN, EN | **entity-F1 0.84** · P 0.83 / R 0.86 | [`newsintel-ner`](https://huggingface.co/saidylive/newsintel-ner) |
+| **Relation Extractor** | Extract 19 relation types | BN, EN | **macro-F1 0.78** · acc 0.94 | [`newsintel-re`](https://huggingface.co/saidylive/newsintel-re) |
 
-All five published 2026-07-20 as ONNX INT8. The detector's threshold sits well
-below 0.5 on purpose: the gate is tuned for recall, because a document dropped
-there is invisible to every stage after it.
+All five published 2026-07-20 as ONNX INT8, `xlm-roberta-base` fine-tunes.
 
-All five are `xlm-roberta-base` fine-tunes. Per-model documentation lives in
+**These are silver-label metrics** — measured against the LLM teacher's labels,
+not human gold. Read them as *agreement with the teacher*, and see the two
+caveats that matter most: the evidence selector's blended R@1 (0.89) is lifted
+by public benchmark data, so the **domain** figure (0.81, and bn-F1 0.59) is the
+honest one; and the end-to-end pipeline is far weaker than any single stage
+(field exact-match **0.13**), because stage errors compound. Full breakdown,
+per-label and per-language, in
+[docs/models/evaluation-status.md](docs/models/evaluation-status.md).
+
+The detector's decision threshold is `p ≥ 0.098`, well below 0.5 on purpose: the
+gate is tuned for recall (floor 0.97), because a document dropped there is
+invisible to every stage after it.
+
+Per-model documentation lives in
 [`ml/models/<name>/README.md`](ml/models/); the machine-readable index is
 [`model_registry.yaml`](model_registry.yaml), generated from
 [`ml/common/registry.py`](ml/common/registry.py) and verified by `make registry`.
@@ -169,18 +180,22 @@ resumable and still incomplete. Total LLM teacher cost to date: **$0.36** across
 
 ## Evaluation summary
 
-**The five published models have no recorded metrics yet.** Their published
-manifests carry `"metrics": {}` — the evaluation files were not present when the
-bundles were released on 2026-07-20. Running `make evaluate MODEL=<name>` for
-each of the five closes this gap, and it is the top item on the
-[roadmap](#roadmap).
+Per-model test-set metrics (silver labels):
 
-[**docs/models/evaluation-status.md**](docs/models/evaluation-status.md) is the
-full, honest inventory: what was released, what has actually been measured, and
-what two superseded model lineages scored (they use different label taxonomies
-and are not comparable).
+| Model | Headline | Detail |
+|---|---:|---|
+| Event Detector | F1 **0.92** | P 0.88 / R 0.96 · ROC-AUC 0.96 · PR-AUC 0.98 |
+| Event Classifier | macro-F1 **0.88** | micro-F1 0.90 · is-event F1 0.93 |
+| Evidence Selector | R@1 **0.81** domain | R@1 0.89 blended · MRR 0.94 · bn-F1 0.59 |
+| Multilingual NER | entity-F1 **0.84** | P 0.83 / R 0.86 · token-acc 0.94 |
+| Relation Extractor | macro-F1 **0.78** | accuracy 0.94 |
 
-What *has* been measured, from a real pipeline run:
+The per-label and per-language breakdowns, the two superseded model lineages,
+and the sobering **end-to-end** numbers (field exact-match **0.13** once stage
+errors compound) are in
+[**docs/models/evaluation-status.md**](docs/models/evaluation-status.md).
+
+Pipeline-level metrics from a real run:
 
 | | |
 |---|---:|
@@ -191,9 +206,9 @@ What *has* been measured, from a real pipeline run:
 
 **Read this before citing any number from this project.** Training labels are
 **silver, not gold** — generated by an LLM teacher, not by human annotators.
-Every model metric will therefore measure *agreement with the teacher*, not
-accuracy against ground truth, and Bengali performance is bounded below English
-at every stage because the teacher was weaker on Bengali. A human-annotated gold
+Every model metric therefore measures *agreement with the teacher*, not accuracy
+against ground truth, and Bengali performance is bounded below English at every
+stage because the teacher was weaker on Bengali. A human-annotated gold
 test set is the single highest-value improvement available.
 
 ## Quick start
@@ -425,7 +440,9 @@ handling, bias, splits, and reproduction instructions:
 ## Roadmap
 
 - [ ] **Human-annotated gold test set** — the highest-value work available
-- [ ] Populate every `[TBD]` metric from a real evaluation run
+- [x] Populate per-model metrics from the real evaluation runs
+- [ ] Re-publish the Hugging Face bundles so the model cards carry the metrics
+      (the manifests still read `"metrics": {}` from the 2026-07-20 release)
 - [ ] Authentication and rate limiting on the API
 - [ ] Live public demo
 - [ ] Knowledge-graph visualisation in the frontend

@@ -96,12 +96,17 @@ print(out["scores"])
 
 ## Metrics
 
-**Not yet measured.** The published bundle (`cf651b4757647`, 2026-07-20) carries
-`"metrics": {}`. Populate from `reports/generic/event_type_metrics.json` with
-per-label precision/recall/F1 and macro-F1.
+On the silver test set, at the tuned per-label thresholds (`accident 0.675`,
+`disaster 0.75`, `crime 0.55`):
 
-Published per-label thresholds: `accident = 0.675`, `disaster = 0.75`,
-`crime = 0.55`. See
+| Metric | Value |
+|---|---:|
+| macro-F1 | **0.884** |
+| micro-F1 | 0.897 |
+| is-event (any label fired) F1 | 0.930 |
+
+Silver labels. Source: `reports/generic/event_type_metrics.json`. The published
+bundle manifest still reads `"metrics": {}`; re-publish to embed these. See
 [docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations

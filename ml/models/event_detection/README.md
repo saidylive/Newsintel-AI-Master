@@ -101,13 +101,20 @@ evaluation reported. See [`newsintel_serving/README.md`](../../../newsintel_serv
 
 ## Metrics
 
-**Not yet measured.** The published bundle (`c549c9b441a7c`, 2026-07-20) carries
-`"metrics": {}`. Populate from `reports/generic/relevance_metrics.json` after
-`make evaluate MODEL=event_detection`, reporting precision, recall and F1 at the
-tuned threshold.
+On the silver test set, at the tuned threshold `0.0982` (chosen to hold recall
+at the 0.97 floor):
 
-What *was* published: `threshold = 0.0982`, chosen to satisfy
-`recall_floor = 0.97`. See
+| Metric | Value |
+|---|---:|
+| F1 | **0.917** |
+| Precision | 0.875 |
+| Recall | 0.963 |
+| ROC-AUC | 0.957 |
+| PR-AUC | 0.978 |
+
+Silver labels — this measures agreement with the LLM teacher, not gold ground
+truth. Source: `reports/generic/relevance_metrics.json`. The published bundle
+manifest still reads `"metrics": {}`; re-publish to embed these. Full context in
 [docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations

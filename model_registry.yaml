@@ -37,7 +37,7 @@ models:
     training_entrypoint: ml/training/train_event_detector.py
     evaluation_entrypoint: ml/evaluation/evaluate_all.py
     metrics_file: reports/generic/relevance_metrics.json
-    metrics: TBD
+    metrics: {f1: 0.917, precision: 0.875, recall: 0.963, roc_auc: 0.957, note: silver, at recall-floor threshold}
     license: cc-by-nc-4.0
     published_version: c549c9b441a7c
     published_utc: '2026-07-20T07:44:27+00:00'
@@ -67,7 +67,7 @@ models:
     training_entrypoint: ml/training/train_event_classifier.py
     evaluation_entrypoint: ml/evaluation/evaluate_all.py
     metrics_file: reports/generic/event_type_metrics.json
-    metrics: TBD
+    metrics: {macro_f1: 0.884, micro_f1: 0.897, is_event_f1: 0.930, note: silver}
     license: cc-by-nc-4.0
     published_version: cf651b4757647
     published_utc: '2026-07-20T07:44:27+00:00'
@@ -97,7 +97,7 @@ models:
     training_entrypoint: ml/training/train_evidence_selector.py
     evaluation_entrypoint: ml/evaluation/evaluate_all.py
     metrics_file: reports/generic/evidence_metrics.json
-    metrics: TBD
+    metrics: {recall_at_1_domain: 0.811, recall_at_1_blended: 0.892, mrr: 0.938, bn_f1: 0.588, note: silver; domain=newsintel slice}
     license: cc-by-nc-4.0
     published_version: c749dd7cf2726
     published_utc: '2026-07-20T07:44:27+00:00'
@@ -123,7 +123,7 @@ models:
     training_entrypoint: ml/training/train_ner.py
     evaluation_entrypoint: ml/evaluation/evaluate_all.py
     metrics_file: reports/generic/ner_test_metrics.json
-    metrics: TBD
+    metrics: {entity_f1: 0.841, precision: 0.826, recall: 0.856, token_accuracy: 0.944, note: silver}
     license: cc-by-nc-4.0
     published_version: c2d3e275106dc
     published_utc: '2026-07-20T07:44:27+00:00'
@@ -148,7 +148,7 @@ models:
     training_entrypoint: ml/training/train_relation_extractor.py
     evaluation_entrypoint: ml/evaluation/evaluate_all.py
     metrics_file: reports/generic/re_test_metrics.json
-    metrics: TBD
+    metrics: {macro_f1: 0.782, accuracy: 0.939, note: silver, macro-F1 includes NO_RELATION}
     license: cc-by-nc-4.0
     published_version: c3350e03a50db
     published_utc: '2026-07-20T07:44:27+00:00'

@@ -110,14 +110,23 @@ print(out["triples"])   # [{'head': 'Three', 'relation': 'HAS_DEATH_COUNT', ...}
 
 ## Metrics
 
-**Not yet measured.** The published bundle (`c3350e03a50db`, 2026-07-20) carries
-`"metrics": {}`. Populate from `reports/generic/re_test_metrics.json` with
-macro-F1 excluding `NO_RELATION` plus per-relation F1; list rare relations
-(`ALIAS_OF`, `HAS_PRODUCTION_AMOUNT`) with their support counts.
+On the silver test set:
 
-A **superseded** 16-label relation model trained locally scored 0.452 macro-F1
-at 0.657 accuracy. Different taxonomy, **not** comparable; see
+| Metric | Value |
+|---|---:|
+| macro-F1 | **0.782** |
+| accuracy | 0.939 |
+
+Macro-F1 here **includes** `NO_RELATION` (itself F1 0.95 over 7,148 of 12,373
+test pairs). Strongest relations: `INVOLVES_VEHICLE` 0.997, `OCCURRED_IN` 0.99,
+`HAS_CRIME_TYPE` 0.996. Weakest have almost no support — `HAS_CROP` (2 examples)
+and `HAS_PRODUCTION_AMOUNT` (1) both score 0. Full per-relation table in
 [docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
+
+Silver labels. Source: `reports/generic/re_test_metrics.json` +
+`re_per_relation_metrics.csv`. A **superseded** 16-label local model scored 0.452
+macro-F1 — a different taxonomy, not comparable. The published manifest still
+reads `"metrics": {}`; re-publish to embed these.
 
 ## Limitations
 

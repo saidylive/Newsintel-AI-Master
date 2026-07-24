@@ -108,9 +108,22 @@ print(out["selected"][0]["text"])
 
 ## Metrics
 
-**Not yet measured.** The published bundle (`c749dd7cf2726`, 2026-07-20) carries
-`"metrics": {}`. Populate from `reports/generic/evidence_metrics.json` with
-precision@1/@3 and MRR per target type, not a pooled F1. See
+On the silver test set. **Two numbers matter here**: the blended set includes
+public benchmarks (FEVER, HotpotQA, Re-DocRED) that inflate the headline, so the
+newsintel **domain slice** is the honest figure.
+
+| Metric | Blended | Domain (newsintel) |
+|---|---:|---:|
+| recall@1 | 0.892 | **0.811** |
+| recall@3 | 0.874 | 0.775 |
+| MRR | 0.938 | 0.889 |
+| nDCG@5 | 0.898 | 0.816 |
+| classification F1 | 0.687 | 0.596 |
+
+Bengali-only F1 on the domain slice is **0.588** — the concrete cost of the
+teacher being weaker on Bengali. Silver labels. Source:
+`reports/generic/evidence_metrics.json`. The published manifest still reads
+`"metrics": {}`; re-publish to embed these. See
 [docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
 
 ## Limitations

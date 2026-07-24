@@ -113,14 +113,24 @@ for entity in ner.predict("A truck overturned in Cox's Bazar, killing two.")["en
 
 ## Metrics
 
-**Not yet measured.** The published bundle (`c2d3e275106dc`, 2026-07-20) carries
-`"metrics": {}`. Populate from `reports/generic/ner_test_metrics.json` with
-entity-level micro-F1 overall, **per language**, and per entity type — a pooled
-number hides that Bengali and English do not perform alike.
+On the silver test set, entity-level (exact span + type):
 
-A **superseded** 13-type NER model trained locally scored 0.507 span-F1. It uses
-a different taxonomy and is **not** comparable to this model; see
+| Metric | Value |
+|---|---:|
+| entity-F1 | **0.841** |
+| precision | 0.826 |
+| recall | 0.856 |
+| token accuracy | 0.944 |
+
+Strongest types: `DISASTER_TYPE` 0.97, `VEHICLE` 0.93, `CROP` 0.94,
+`CRIME_TYPE` 0.92. Weakest: `DATE` 0.55, `NUMBER` 0.74, and `QUANTITY` (support 1,
+not meaningful). Full per-label table in
 [docs/models/evaluation-status.md](../../../docs/models/evaluation-status.md).
+
+Silver labels. Source: `reports/generic/ner_test_metrics.json` +
+`ner_per_label_metrics.csv`. A **superseded** 13-type local model scored 0.507
+span-F1 — a different taxonomy, not comparable. The published manifest still
+reads `"metrics": {}`; re-publish to embed these.
 
 ## Limitations
 
