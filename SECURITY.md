@@ -56,8 +56,23 @@ The default configuration in `.env.example` and
 `infrastructure/docker/docker-compose.yml` is for **local development**. Before
 exposing any of it publicly:
 
-- Replace every placeholder credential.
-- Put the backend behind TLS and an authenticating reverse proxy — the API
-  currently ships without authentication.
+- Replace every placeholder credential, and **set a strong `JWT_SECRET`**
+  (`openssl rand -hex 32`). The default in `.env.example` is public and for
+  local dev only — anyone with it can forge admin tokens.
+- Change or disable the seeded initial admin. Leave `INITIAL_ADMIN_PASSWORD`
+  unset in shared environments and create the admin out of band.
+- Put the backend behind TLS. Write endpoints require an admin JWT, but reads
+  are intentionally open and the API is **not rate-limited** — front it with a
+  reverse proxy that terminates TLS and throttles requests.
 - Restrict CORS to your actual frontend origin.
 - Do not expose PostgreSQL, Redis, or ClickHouse ports to the internet.
+
+### Authentication notes
+
+- Passwords are stored only as argon2id hashes; login is timing-equalised and
+  returns one generic message, so it does not reveal whether an account exists.
+- Access and refresh tokens carry a `type` claim and cannot be substituted for
+  one another. Tokens are not revocable server-side yet — keep the access-token
+  lifetime short (the default is 30 minutes).
+- The admin config surface is an explicit allowlist; API keys and other secrets
+  are never editable through it and remain environment-only.

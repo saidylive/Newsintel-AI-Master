@@ -280,16 +280,32 @@ alembic upgrade head                  # migrations
 pytest tests -q
 ```
 
-FastAPI + SQLAlchemy + Alembic + Celery. Nine routers, with probes at
-`/healthz` (liveness, touches no dependency) and `/readyz` (readiness, checks
-PostgreSQL).
+FastAPI + SQLAlchemy + Alembic + Celery, with probes at `/healthz` (liveness,
+touches no dependency) and `/readyz` (readiness, checks PostgreSQL).
 
 Day-to-day operations — importing articles, running extraction jobs, choosing an
 LLM provider, analytics — are in
 [docs/backend/operations.md](docs/backend/operations.md).
 
-> The API currently has **no authentication**. Read [SECURITY.md](SECURITY.md)
-> before exposing it anywhere.
+### Authentication and the admin panel
+
+Operator accounts authenticate with JWT (argon2id password hashing). **Write
+endpoints require an admin; public reads and the health probes stay open**, so
+the dashboard and demo work without a login. On first startup an admin is seeded
+from `INITIAL_ADMIN_*` when the users table is empty.
+
+- `POST /auth/login` → `{access_token, refresh_token}`; send `Authorization:
+  Bearer <token>`. `/auth/refresh`, `/auth/me`, `/auth/change-password`.
+- `/admin/users` — manage operator accounts. `/admin/config` — a curated set of
+  runtime settings (LLM provider/model, thresholds, analytics backend) that
+  override the env defaults **without a redeploy**. Secrets stay in the
+  environment and are never editable through the UI.
+- The frontend has a sign-in page and an `/admin` panel (users + configuration),
+  gated to admins.
+
+> The default `JWT_SECRET` in `.env.example` is for local dev only. Set a strong
+> one (`openssl rand -hex 32`) and put the API behind TLS before exposing it —
+> see [SECURITY.md](SECURITY.md).
 
 ## Training
 
@@ -451,7 +467,8 @@ handling, bias, splits, and reproduction instructions:
   an article reported, not a legal outcome. Do not build anything that implies
   otherwise about a named individual.
 - **No cross-sentence relations and no coreference resolution.**
-- **No authentication** on the API.
+- **No rate limiting yet.** Auth protects writes, but the API is not throttled;
+  put it behind a reverse proxy that rate-limits before public exposure.
 - Extracted `PERSON` entities must not be aggregated into profiles of
   individuals.
 
@@ -461,7 +478,8 @@ handling, bias, splits, and reproduction instructions:
 - [x] Populate per-model metrics from the real evaluation runs
 - [ ] Re-publish the Hugging Face bundles so the model cards carry the metrics
       (the manifests still read `"metrics": {}` from the 2026-07-20 release)
-- [ ] Authentication and rate limiting on the API
+- [x] Authentication + admin panel (users and runtime config)
+- [ ] Rate limiting on the API
 - [ ] Live public demo
 - [ ] Knowledge-graph visualisation in the frontend
 - [ ] RAG / copilot layer over the extracted records

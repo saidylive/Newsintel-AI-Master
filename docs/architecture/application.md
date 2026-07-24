@@ -39,17 +39,33 @@ flowchart LR
 
 ### Routes
 
-| Prefix | Purpose |
-|---|---|
-| `/healthz`, `/readyz` | Liveness and readiness probes |
-| `/articles` | Import (CSV, JSONL), list, detail, sources |
-| `/extraction` | Create and inspect extraction jobs |
-| `/events` | Promoted events, list and detail |
-| `/analytics` | Aggregates by date, district, event type; ClickHouse sync |
-| `/staging` | Staging-pipeline state |
-| `/audit` | Pipeline audit trail |
-| `/pipeline` | Pipeline control and status |
-| `/ml` | Model registry, evaluation reports, confusion-matrix images |
+| Prefix | Purpose | Auth |
+|---|---|---|
+| `/healthz`, `/readyz` | Liveness and readiness probes | open |
+| `/auth` | login, refresh, me, change-password | open (login) |
+| `/admin/users` | Manage operator accounts | admin |
+| `/admin/config` | Runtime settings (allowlist) | admin |
+| `/articles` | Import, list, detail, sources | writes: admin |
+| `/extraction` | Create and inspect extraction jobs | admin |
+| `/events` | Promoted events, list and detail | open (read) |
+| `/analytics` | Aggregates by date, district, event type | open (read) |
+| `/staging` | Staging-pipeline state | open (read) |
+| `/audit` | Pipeline audit trail | open (read) |
+| `/pipeline` | Pipeline control and status | writes: admin |
+| `/ml` | Model registry + evaluation | open (read) |
+
+### Authentication and authorization
+
+Operator accounts authenticate with JWT (argon2id hashing). The rule is
+**writes require an admin; reads and health probes stay open**, so the dashboard
+and demo work without a login. `get_current_user` / `require_admin` dependencies
+enforce it; an initial admin is seeded from `INITIAL_ADMIN_*` on first startup.
+
+Runtime configuration (`/admin/config`) is an explicit allowlist — LLM
+provider/model, thresholds, analytics backend — whose values override the env
+defaults without a redeploy. The extraction factory resolves the provider
+through this layer. Secrets stay in the environment and are never editable
+through the UI. Details in [SECURITY.md](../../SECURITY.md).
 
 ### Health and readiness
 
@@ -73,9 +89,10 @@ database present.
 
 ### Not yet implemented
 
-- **Authentication and authorization.** The API is currently unauthenticated.
-  Do not expose it publicly without a proxy in front — see [SECURITY.md](../../SECURITY.md).
-- **Rate limiting.**
+- **Rate limiting.** Auth protects writes, but requests are not throttled — front
+  the API with a reverse proxy before public exposure.
+- **Server-side token revocation.** Access tokens are stateless; keep their
+  lifetime short.
 - **Structured request logging and tracing.**
 
 ## Frontend
@@ -115,9 +132,14 @@ display, entity and relation visualisation, and API integration. It contains no
 model code and no credentials. Anything reaching the browser via
 `NEXT_PUBLIC_*` is public by definition.
 
+The `/login` page and the admin panel (`/admin` users, `/admin/config`) are
+client-gated to admins by an auth context that stores JWTs and transparently
+refreshes them on a 401. Backend calls go through the `/api/auth/*` and
+`/api/admin/*` proxy paths (namespaced under `/api/` so they never collide with
+the `/admin` page routes).
+
 ### Not yet implemented
 
-- Authentication UI (there is no auth to build a UI for yet)
 - Knowledge-graph visualisation — relations are shown as a list, not a graph
 - User feedback capture
 

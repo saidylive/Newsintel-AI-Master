@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { NAV_SECTIONS } from '@/constants/navigation'
 import type { NavItem } from '@/constants/navigation'
 import { BRAND_COLOR } from '@/constants/theme'
+import { useAuth } from '@/auth/AuthContext'
 
 function SidebarNavItem({ to, label, icon }: NavItem) {
   const pathname = usePathname()
@@ -58,21 +59,67 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-gray-200 bg-gray-50 px-4 py-4">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-white"
-            style={{ background: BRAND_COLOR }}
-          >
-            A
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-gray-700 truncate">Analyst</p>
-            <p className="text-[10px] text-gray-400 truncate">Staging pipeline</p>
-          </div>
-        </div>
-      </div>
+      {/* Footer — auth state */}
+      <SidebarFooter />
     </aside>
+  )
+}
+
+function SidebarFooter() {
+  const { user, isAdmin, logout, loading } = useAuth()
+  const router = useRouter()
+
+  if (loading) {
+    return <div className="border-t border-gray-200 bg-gray-50 px-4 py-4 text-[11px] text-gray-400">…</div>
+  }
+
+  if (!user) {
+    return (
+      <div className="border-t border-gray-200 bg-gray-50 px-4 py-4">
+        <Link
+          href="/login"
+          className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+        >
+          🔑 Admin sign in
+        </Link>
+      </div>
+    )
+  }
+
+  const initial = (user.email[0] || 'U').toUpperCase()
+  return (
+    <div className="border-t border-gray-200 bg-gray-50 px-3 py-4 space-y-2">
+      {isAdmin && (
+        <Link
+          href="/admin"
+          className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        >
+          <span className="w-5 text-center text-base leading-none">🛠️</span>
+          <span>Administration</span>
+        </Link>
+      )}
+      <div className="flex items-center gap-3 px-1">
+        <div
+          className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-white"
+          style={{ background: BRAND_COLOR }}
+        >
+          {initial}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-medium text-gray-700 truncate">{user.email}</p>
+          <p className="text-[10px] text-gray-400 truncate capitalize">{user.role}</p>
+        </div>
+        <button
+          onClick={() => {
+            logout()
+            router.push('/overview')
+          }}
+          title="Sign out"
+          className="rounded-lg px-2 py-1 text-xs text-gray-400 hover:bg-gray-100 hover:text-red-600"
+        >
+          ⏻
+        </button>
+      </div>
+    </div>
   )
 }
