@@ -29,11 +29,17 @@ _ROOT_MARKERS = ("model_registry.yaml", ".git")
 
 
 def _walk_up_to_root(start: Path) -> Path:
-    for parent in start.resolve().parents:
+    resolved = start.resolve()
+    for parent in resolved.parents:
         if any((parent / m).exists() for m in _ROOT_MARKERS):
             return parent
-    # Last resort: the old count-based location (apps/backend/app/... → repo).
-    return start.resolve().parents[4]
+    # No marker found — e.g. a deploy image that copies only apps/backend and
+    # strips .git, so neither model_registry.yaml nor .git is present. Fall back
+    # to the historical count-based location when the tree is deep enough, else
+    # the filesystem root. Must never raise at import time (a shallow container
+    # path like /app/app/core/paths.py has fewer than five parents).
+    parents = resolved.parents
+    return parents[4] if len(parents) > 4 else parents[-1]
 
 
 CHECKOUT_ROOT: Path = _walk_up_to_root(Path(__file__))

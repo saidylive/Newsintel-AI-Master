@@ -17,6 +17,9 @@ PIP        := $(VENV)/bin/pip
 BACKEND    := $(ROOT)/apps/backend
 FRONTEND   := $(ROOT)/apps/frontend
 COMPOSE    := $(ROOT)/infrastructure/docker/docker-compose.yml
+# Route Compose variable substitution (e.g. NEWSINTEL_DATA_DIR) through the root
+# .env — Compose otherwise looks beside the compose file, which has no .env.
+DC         := docker compose --env-file $(ROOT)/.env -f $(COMPOSE)
 
 MODEL   ?=
 DRY_RUN ?= 1
@@ -72,14 +75,14 @@ backend: ## Run the FastAPI dev server on :8000
 frontend: ## Run the Next.js dev server on :3000
 	cd $(FRONTEND) && npm run dev
 
-up: ## Start the full stack with Docker Compose
-	docker compose -f $(COMPOSE) up --build
+up: ## Start the full stack with Docker Compose (detached; use `make logs` to follow)
+	$(DC) up --build -d
 
 down: ## Stop the Docker Compose stack
-	docker compose -f $(COMPOSE) down
+	$(DC) down
 
 logs: ## Tail Docker Compose logs
-	docker compose -f $(COMPOSE) logs -f
+	$(DC) logs -f
 
 # ── Quality ──────────────────────────────────────────────────────────────────
 

@@ -1,3 +1,10 @@
+# Pin the Compose project name. Without this, the project defaults to the parent
+# directory name ("docker"), which collides with any other stack whose compose
+# also lives in a docker/ folder — they would silently share volumes (notably
+# postgres_data, freezing the DB password from whichever stack initialised it
+# first). A unique name isolates this stack's containers, network, and volumes.
+name: newsintel-ai
+
 services:
 
   # ── Data stores ─────────────────────────────────────────────────────────────
@@ -47,9 +54,11 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-newsintel_ai}
       REDIS_URL: redis://redis:6379/0
       PYTHONPATH: /packages
+      # data/ is mounted at /data, so the data root is the filesystem root.
+      NEWSINTEL_ROOT: /
     volumes:
       - ../../apps/backend:/app
-      - ../../data:/data
+      - ${NEWSINTEL_DATA_DIR:-../../data}:/data
       - ../../newsintel_staging:/packages/newsintel_staging
     depends_on:
       postgres:
@@ -69,9 +78,11 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-newsintel_ai}
       REDIS_URL: redis://redis:6379/0
       PYTHONPATH: /packages
+      # data/ is mounted at /data, so the data root is the filesystem root.
+      NEWSINTEL_ROOT: /
     volumes:
       - ../../apps/backend:/app
-      - ../../data:/data
+      - ${NEWSINTEL_DATA_DIR:-../../data}:/data
       - ../../newsintel_staging:/packages/newsintel_staging
     depends_on:
       postgres:
