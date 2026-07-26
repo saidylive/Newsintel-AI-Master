@@ -11,12 +11,15 @@ from app.schemas.events import EventEntityRead, EventEvidenceRead, NewsEventRead
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-@router.get("", response_model=list[NewsEventRead])
+@router.get("", response_model=list[NewsEventRead], response_model_exclude={"members"})
 def list_events(
     db: Annotated[Session, Depends(get_db)],
     event_type: str | None = None,
     district: str | None = None,
-    limit: int = Query(default=100, ge=1, le=500),
+    # The dashboards aggregate the full incident set client-side; the cap is
+    # generous so a single fetch covers it. `members` is excluded from the list
+    # payload (only the detail view needs it) to keep the response light.
+    limit: int = Query(default=100, ge=1, le=10000),
     offset: int = Query(default=0, ge=0),
 ) -> list[NewsEvent]:
     stmt = select(NewsEvent).order_by(NewsEvent.id.desc()).offset(offset).limit(limit)

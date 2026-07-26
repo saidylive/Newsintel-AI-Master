@@ -27,7 +27,8 @@ DRY_RUN ?= 1
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-python setup-frontend backend frontend up down logs \
         test test-backend test-ml lint format train evaluate publish \
-        registry registry-write notebooks smoke clean lint-debt lockfile
+        registry registry-write notebooks smoke clean lint-debt lockfile \
+        import-events
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -83,6 +84,9 @@ down: ## Stop the Docker Compose stack
 
 logs: ## Tail Docker Compose logs
 	$(DC) logs -f
+
+import-events: ## Load the promotion payload into Postgres (idempotent upsert on incident_id)
+	$(DC) exec backend python -m app.services.importers
 
 # ── Quality ──────────────────────────────────────────────────────────────────
 

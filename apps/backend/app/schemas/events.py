@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -8,7 +9,8 @@ class NewsEventRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    article_id: int
+    incident_id: str | None
+    article_id: int | None
     event_type: str
     event_subtype: str | None
     event_date: date | None
@@ -31,6 +33,11 @@ class NewsEventRead(BaseModel):
     summary: str | None
     confidence: Decimal | None
     extraction_model: str | None
+    member_count: int | None
+    geonames_id: int | None
+    source_publishers: list[str] | None
+    members: list[dict[str, Any]] | None
+    metrics: list[dict[str, Any]] | None
     created_at: datetime
     updated_at: datetime
 
@@ -40,7 +47,7 @@ class EventEntityRead(BaseModel):
 
     id: int
     event_id: int
-    article_id: int
+    article_id: int | None
     entity_type: str
     entity_name: str
     normalized_name: str | None
@@ -54,7 +61,7 @@ class EventEvidenceRead(BaseModel):
 
     id: int
     event_id: int
-    article_id: int
+    article_id: int | None
     field_name: str | None
     extracted_value: str | None
     evidence_sentence: str | None

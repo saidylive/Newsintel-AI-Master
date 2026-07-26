@@ -1,11 +1,13 @@
 from datetime import date, datetime
 from decimal import Decimal
 
+from typing import Any
+
 from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, Numeric, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.types import BigIntPrimaryKey
+from app.models.types import BigIntPrimaryKey, JSONBType
 
 
 class NewsEvent(Base):
@@ -16,7 +18,11 @@ class NewsEvent(Base):
     )
 
     id: Mapped[int] = mapped_column(BigIntPrimaryKey, primary_key=True, autoincrement=True)
-    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), nullable=False, index=True)
+    # Natural key for teacher-pipeline incidents (one row per clustered incident).
+    # Unique when present; NULL for backend-extracted, article-level events.
+    incident_id: Mapped[str | None] = mapped_column(Text, unique=True, index=True)
+    # An incident aggregates many articles, so it owns no single article.
+    article_id: Mapped[int | None] = mapped_column(ForeignKey("articles.id"), nullable=True, index=True)
     event_type: Mapped[str] = mapped_column(Text, nullable=False, index=True)
     event_subtype: Mapped[str | None] = mapped_column(Text)
     event_date: Mapped[date | None] = mapped_column(Date, index=True)
@@ -39,6 +45,12 @@ class NewsEvent(Base):
     summary: Mapped[str | None] = mapped_column(Text)
     confidence: Mapped[Decimal | None] = mapped_column(Numeric)
     extraction_model: Mapped[str | None] = mapped_column(Text)
+    # Incident-level provenance from the promotion payload (NULL for article events).
+    member_count: Mapped[int | None] = mapped_column(Integer)
+    geonames_id: Mapped[int | None] = mapped_column(Integer)
+    source_publishers: Mapped[Any | None] = mapped_column(JSONBType)
+    members: Mapped[Any | None] = mapped_column(JSONBType)
+    metrics: Mapped[Any | None] = mapped_column(JSONBType)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -56,7 +68,7 @@ class EventEntity(Base):
 
     id: Mapped[int] = mapped_column(BigIntPrimaryKey, primary_key=True, autoincrement=True)
     event_id: Mapped[int] = mapped_column(ForeignKey("news_events.id"), nullable=False, index=True)
-    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), nullable=False, index=True)
+    article_id: Mapped[int | None] = mapped_column(ForeignKey("articles.id"), nullable=True, index=True)
     entity_type: Mapped[str] = mapped_column(Text, nullable=False, index=True)
     entity_name: Mapped[str] = mapped_column(Text, nullable=False)
     normalized_name: Mapped[str | None] = mapped_column(Text)
@@ -74,7 +86,7 @@ class EventEvidence(Base):
 
     id: Mapped[int] = mapped_column(BigIntPrimaryKey, primary_key=True, autoincrement=True)
     event_id: Mapped[int] = mapped_column(ForeignKey("news_events.id"), nullable=False, index=True)
-    article_id: Mapped[int] = mapped_column(ForeignKey("articles.id"), nullable=False, index=True)
+    article_id: Mapped[int | None] = mapped_column(ForeignKey("articles.id"), nullable=True, index=True)
     field_name: Mapped[str | None] = mapped_column(Text)
     extracted_value: Mapped[str | None] = mapped_column(Text)
     evidence_sentence: Mapped[str | None] = mapped_column(Text)

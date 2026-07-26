@@ -47,7 +47,9 @@ class PostgresAnalyticsService:
                 func.coalesce(func.sum(NewsEvent.affected_count), 0).label("affected_count"),
             )
             .select_from(NewsEvent)
-            .join(Article)
+            # Outer join: incident-level events (from the promotion payload) have
+            # no owning article; only the optional `source` filter needs Article.
+            .outerjoin(Article)
             .group_by(bucket_column)
             .order_by(bucket_column)
         )
@@ -64,7 +66,8 @@ class PostgresAnalyticsService:
                 func.coalesce(func.sum(NewsEvent.affected_count), 0).label("affected_count"),
             )
             .select_from(NewsEvent)
-            .join(Article)
+            # Outer join: see _bucket — incident events carry no article_id.
+            .outerjoin(Article)
         )
         return self._apply_filters(stmt, filters)
 
