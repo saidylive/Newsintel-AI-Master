@@ -64,8 +64,12 @@ more than usual here: Bangladeshi outlets frequently republish wire copy with
 minor edits, so near-duplicate articles would otherwise land on both sides of a
 split and inflate every reported metric.
 
-Deduplication runs on normalised text before splitting (`newsintel_staging/pipeline/clean.py`),
-which is what removes 24% of the raw corpus.
+Deduplication runs on normalised text before splitting
+(`newsintel_staging/pipeline/clean.py`). That cleaning-and-dedup pass removes
+about 3.9% of the canonical corpus (713,239 → 685,214 — 27,639 too-short
+articles plus 386 near-duplicates). The bulk of duplicate removal happens
+earlier, at ingestion, where combining the source datasets and dropping
+body-hash duplicates reduces the raw pool to the 713,239 canonical set.
 
 `[TBD]` — per-split row counts and class distribution per model. Populate from
 an evaluation run; do not estimate them.

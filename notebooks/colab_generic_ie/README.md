@@ -17,7 +17,7 @@ Document
   → 13  Relevance Classifier      relevant vs not (first gate)
   → 10  Event-Type Classifier     accident / disaster / crime (multi-label)
   → 12  Sentence-Evidence Selector target-conditioned sentence selection
-  → 03  Generic NER               13 entity types
+  → 03  Generic NER               11 entity types (23 BIO labels incl. O)
   → 05  Relation Extraction       19 relations
   → 06  Knowledge Graph           entity-linked triples
   → 07  Generic JSON Extraction   the assembled event record
@@ -108,7 +108,7 @@ Measured on the current repo/Drive state (balanced datasets, XLM-R base):
 
 | Model | nb | Metric |
 |-------|----|--------|
-| **NER** (13 types) | 03 | seqeval **F1 0.84** — DISASTER 0.97, VEHICLE 0.93, CRIME 0.92, PERSON 0.91, LOCATION 0.82, ORG 0.77 |
+| **NER** (11 types, 23 BIO labels) | 03 | seqeval **F1 0.84** — DISASTER 0.97, VEHICLE 0.93, CRIME 0.92, PERSON 0.91, LOCATION 0.82, ORG 0.77 |
 | **Relation Extraction** (19) | 05 | accuracy **0.94**, macro-F1 **0.78** |
 | **Knowledge Graph** | 06 | ~42k triples, entity-linked (bn↔en aliases + gazetteer) |
 | **Sentence-Evidence Selector** | 12 | NewsIntel ranking **MRR 0.886**, ATTRIBUTE **Recall@5 0.944**, ROC-AUC 0.887; Bengali `death_count` demo 0.69 vs 0.06 |

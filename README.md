@@ -81,11 +81,11 @@ cannot silently drift apart.
 
 | | |
 |---|---|
-| **Live demo** | `[TBD]` |
+| **Live demo** | Not publicly deployed yet — run it locally (see [Quick start](#quick-start)) |
 | **Documentation** | [docs/](docs/) · [architecture](docs/architecture/system-overview.md) · [ML pipeline](docs/architecture/ml-pipeline.md) |
 | **Hugging Face models** | [the five models](#the-five-models) |
 | **Dataset** | Not published — see [data governance](docs/datasets/data-governance.md) |
-| **Article series** | `[TBD]` |
+| **Article series** | LinkedIn technical series — [Part 1](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-multilingualai-activity-7486110611794182144-_Rwn) · [Part 2](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-mlops-activity-7487415645677125632-y5VH) |
 
 ## Key capabilities
 
@@ -484,7 +484,7 @@ handling, bias, splits, and reproduction instructions:
 - [ ] Knowledge-graph visualisation in the frontend
 - [ ] RAG / copilot layer over the extracted records
 - [ ] Daily ingestion cron
-- [ ] CI: lint, tests, and registry validation on every push
+- [x] CI on every push — ruff lint, model-registry validation, the Python test suites (ML, staging, serving, backend), frontend lint + build, and a repository-safety scan (no secrets, weights, or corpora tracked)
 
 ## Contributing
 
