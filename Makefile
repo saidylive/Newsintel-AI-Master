@@ -28,7 +28,7 @@ DRY_RUN ?= 1
 .PHONY: help setup setup-python setup-frontend backend frontend up down logs \
         test test-backend test-ml lint format train evaluate publish \
         registry registry-write notebooks smoke clean lint-debt lockfile \
-        import-events
+        import-events import-articles publish-dataset
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -86,7 +86,10 @@ logs: ## Tail Docker Compose logs
 	$(DC) logs -f
 
 import-events: ## Load the promotion payload into Postgres (idempotent upsert on incident_id)
-	$(DC) exec backend python -m app.services.importers
+	$(DC) exec backend python -m app.services.importers events
+
+import-articles: ## Load only the incident-member article bodies into Postgres (idempotent)
+	$(DC) exec backend python -m app.services.importers articles
 
 # ── Quality ──────────────────────────────────────────────────────────────────
 
@@ -125,6 +128,10 @@ evaluate: ## Evaluate one model — make evaluate MODEL=event_detection
 publish: ## Publish to Hugging Face — make publish MODEL=event_detection DRY_RUN=1
 	@test -n "$(MODEL)" || { echo "usage: make publish MODEL=<name> [DRY_RUN=0]"; exit 2; }
 	$(PY) -m ml.publishing --model $(MODEL) $(if $(filter 0,$(DRY_RUN)),--publish,)
+
+publish-dataset: ## Publish corpus to HF (public metadata + private full text) — make publish-dataset NAMESPACE=you [DRY_RUN=0]
+	@test -n "$(NAMESPACE)" || { echo "usage: make publish-dataset NAMESPACE=<hf-user> [DRY_RUN=0]"; exit 2; }
+	$(PY) scripts/publish_dataset.py --namespace $(NAMESPACE) $(if $(filter 0,$(DRY_RUN)),--publish,)
 
 registry: ## Validate model_registry.yaml against the code registry
 	$(PY) -m ml.publishing.validate_registry

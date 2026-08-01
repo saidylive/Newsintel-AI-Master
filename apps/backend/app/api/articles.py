@@ -81,6 +81,24 @@ def list_sources(db: Annotated[Session, Depends(get_db)]) -> list[str]:
     return list(rows)
 
 
+@router.get("/by-external/{external_id}")
+def get_article_by_external(
+    external_id: str, db: Annotated[Session, Depends(get_db)]
+) -> dict:
+    """Raw title/body for an article by its staging ``external_id``.
+
+    Serves the event-detail drill-down (incident members reference articles by
+    their staging id). Declared before ``/{article_id}`` — the two-segment path
+    never collides with that int route.
+    """
+    article = db.scalar(
+        select(Article).where(Article.external_id == external_id).limit(1)
+    )
+    if article is None:
+        raise HTTPException(status_code=404, detail=f"Article not found: {external_id}")
+    return {"article_id": external_id, "title": article.title, "body": article.body}
+
+
 @router.get("", response_model=ArticleListResponse)
 def list_articles(
     db: Annotated[Session, Depends(get_db)],

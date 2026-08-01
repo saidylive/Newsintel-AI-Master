@@ -161,7 +161,7 @@ function ArticleCollapsible({
     if (content || loading) return
     setLoading(true)
     try {
-      const res = await fetch(`/staging/articles/${encodeURIComponent(member.article_id)}`)
+      const res = await fetch(`/api/articles/by-external/${encodeURIComponent(member.article_id)}`)
       if (!res.ok) throw new Error(`${res.status}`)
       setContent(await res.json())
     } catch (e: unknown) {
