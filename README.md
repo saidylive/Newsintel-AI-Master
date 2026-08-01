@@ -85,7 +85,7 @@ cannot silently drift apart.
 | **Documentation** | [docs/](docs/) · [architecture](docs/architecture/system-overview.md) · [ML pipeline](docs/architecture/ml-pipeline.md) |
 | **Hugging Face models** | [the five models](#the-five-models) |
 | **Dataset** | Not published — see [data governance](docs/datasets/data-governance.md) |
-| **Article series** | LinkedIn technical series — [Part 1](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-multilingualai-activity-7486110611794182144-_Rwn) · [Part 2](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-mlops-activity-7487415645677125632-y5VH) |
+| **Article series** | LinkedIn technical series — [Part 1](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-multilingualai-activity-7486110611794182144-_Rwn) · [Part 2](https://www.linkedin.com/posts/sheikh-saidy_machinelearning-nlp-mlops-activity-7487415645677125632-y5VH) · [Part 3](https://lnkd.in/p/gwx4uZXW) |
 
 ## Key capabilities
 
