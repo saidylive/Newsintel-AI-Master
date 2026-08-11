@@ -48,6 +48,14 @@ serve = [
     "fastapi>=0.111.0",
     "uvicorn[standard]>=0.30.0",
 ]
+# Exporting trained checkpoints to ONNX + INT8 (ml/inference/export_onnx.py).
+# Only the ONNX tooling lives here: the export has to *load* the PyTorch models
+# first, so pair it with [train] — `pip install -e ".[train,export]"`. Kept out
+# of [serve], which is deliberately torch-free and consumes the result.
+export = [
+    "onnx>=1.16.0",
+    "onnxruntime>=1.17.0",
+]
 # Publishing bundles to Hugging Face.
 publish = [
     "huggingface-hub>=0.23.0",
@@ -65,6 +73,11 @@ dev = [
     # The staging test suite exercises the embedding prefilter directly, so the
     # dev environment needs it — `make test` fails without it on a clean clone.
     "sentence-transformers>=2.6.0",
+    # `make smoke` runs the ONNX serving path, and ml/inference/export_onnx.py
+    # exports/quantizes through the same pair. Without them here, `make setup`
+    # leaves both broken and the export script pip-installs behind your back.
+    "onnx>=1.16.0",
+    "onnxruntime>=1.17.0",
     "pytest>=8.2.0",
     "pytest-asyncio>=0.23.0",
     "ruff>=0.5.0",
