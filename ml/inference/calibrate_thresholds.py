@@ -48,8 +48,14 @@ DATASETS = {
 EVENT_TYPES = ("accident", "disaster", "crime")
 
 
-def _score(texts: list[str], onnx_dir: Path, max_length: int, batch_size: int) -> np.ndarray:
-    """Run the INT8 graph over `texts`, returning raw logits."""
+def score_texts(texts: list[str], onnx_dir: Path, max_length: int, batch_size: int,
+                pair_first: list[str] | None = None) -> np.ndarray:
+    """Run the INT8 graph over `texts`, returning raw logits.
+
+    `pair_first` supplies the first segment for text-pair models; leave it None
+    to encode each text on its own. Shared with ml.evaluation.eval_bundles so
+    both paths score through exactly the same tokenisation and batching.
+    """
     import onnxruntime as ort
     from transformers import AutoTokenizer
 
@@ -60,8 +66,11 @@ def _score(texts: list[str], onnx_dir: Path, max_length: int, batch_size: int) -
     tty = sys.stderr.isatty()
     out = []
     for i in range(0, len(texts), batch_size):
-        enc = tok(texts[i : i + batch_size], return_tensors="np", truncation=True,
-                  padding=True, max_length=max_length)
+        chunk = texts[i : i + batch_size]
+        enc = (tok(pair_first[i : i + batch_size], chunk, return_tensors="np", truncation=True,
+                   padding=True, max_length=max_length)
+               if pair_first is not None else
+               tok(chunk, return_tensors="np", truncation=True, padding=True, max_length=max_length))
         out.append(sess.run(None, {"input_ids": enc["input_ids"].astype(np.int64),
                                    "attention_mask": enc["attention_mask"].astype(np.int64)})[0])
         if tty:
@@ -103,7 +112,7 @@ def calibrate_relevance(root: Path, spec, batch_size: int) -> tuple[dict, dict]:
     texts = [df["text"].iloc[i] for i in te]
     truth = y[te]
 
-    logits = _score(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
+    logits = score_texts(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
     e = np.exp(logits - logits.max(axis=1, keepdims=True))
     probs = (e / e.sum(axis=1, keepdims=True))[:, 1]          # softmax(logits)[1] == P(relevant)
 
@@ -124,7 +133,7 @@ def calibrate_event_type(root: Path, spec, batch_size: int) -> tuple[dict, dict]
     texts = [df["text"].iloc[i] for i in te]
     truth = Y[te]
 
-    logits = _score(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
+    logits = score_texts(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
     probs = 1.0 / (1.0 + np.exp(-logits))                     # per-label sigmoid
 
     thresholds, report = {}, {"held_out_rows": len(te), "per_label": {}}
