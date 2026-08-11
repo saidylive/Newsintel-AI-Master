@@ -138,9 +138,24 @@ refreshes them on a 401. Backend calls go through the `/api/auth/*` and
 `/api/admin/*` proxy paths (namespaced under `/api/` so they never collide with
 the `/admin` page routes).
 
+The `/kg` page renders a knowledge graph over the promoted incidents. `GET /kg`
+projects each incident onto its district, event type, subtype and entities, then
+links any two of those that share an incident — edge weight is the number of
+distinct incidents the pair co-occurs in. Nodes are sized by incident count, so
+districts and event types surface as hubs and entities hang off them. Filters
+(event type, which dimensions to show, a minimum-incident threshold) are applied
+server-side; the response is capped to the busiest nodes and reports whether it
+was truncated.
+
+The edges are co-occurrence, not extracted relation triples: `event_entities`
+currently carries only `vehicle` and `weapon` rows, and no entity-to-entity
+relations are persisted. Importing the relation-extraction output would let the
+same endpoint serve real triples without changing its response shape.
+
 ### Not yet implemented
 
-- Knowledge-graph visualisation — relations are shown as a list, not a graph
+- Relation-triple edges in the knowledge graph — see above; edges are
+  co-occurrence until the RE output is imported
 - User feedback capture
 
 ## Local development

@@ -15,6 +15,7 @@ const nextConfig = {
       { source: '/api/ml/:path*',        destination: `${BACKEND}/ml/:path*` },
       { source: '/api/events',           destination: `${BACKEND}/events` },
       { source: '/api/events/:path*',    destination: `${BACKEND}/events/:path*` },
+      { source: '/api/kg',               destination: `${BACKEND}/kg` },
       { source: '/api/auth/:path*',      destination: `${BACKEND}/auth/:path*` },
       { source: '/api/admin/:path*',     destination: `${BACKEND}/admin/:path*` },
     ]

@@ -13,6 +13,7 @@ from app.api import (
     events,
     extraction,
     health,
+    kg,
     ml,
     pipeline,
     staging,
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(articles.router)
     app.include_router(extraction.router)
     app.include_router(events.router)
+    app.include_router(kg.router)
     app.include_router(analytics.router)
     app.include_router(staging.router)
     app.include_router(audit.router)

@@ -23,6 +23,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Events',
     items: [
       { to: '/events',     label: 'All Events',      icon: '📋' },
+      { to: '/kg',         label: 'Knowledge Graph', icon: '🕸️' },
     ],
   },
   {
