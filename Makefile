@@ -26,6 +26,7 @@ DRY_RUN ?= 1
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-python setup-frontend backend frontend up down logs \
+        migrate bootstrap \
         test test-backend test-ml lint format train evaluate publish \
         registry registry-write notebooks smoke clean lint-debt lockfile \
         import-events import-articles publish-dataset
@@ -84,6 +85,14 @@ down: ## Stop the Docker Compose stack
 
 logs: ## Tail Docker Compose logs
 	$(DC) logs -f
+
+migrate: ## Apply Alembic migrations inside the backend container (stack must be up)
+	$(DC) exec backend alembic upgrade head
+
+bootstrap: ## First-run: start the stack, wait for health, then migrate the schema
+	$(DC) up --build -d --wait
+	$(DC) exec backend alembic upgrade head
+	@echo "stack up and schema migrated — now run 'make import-events'"
 
 import-events: ## Load the promotion payload into Postgres (idempotent upsert on incident_id)
 	$(DC) exec backend python -m app.services.importers events

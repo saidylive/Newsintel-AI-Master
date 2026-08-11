@@ -25,6 +25,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - newsintel
 
   redis:
     image: redis:7-alpine
@@ -38,6 +40,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - newsintel
 
   # ── Application ─────────────────────────────────────────────────────────────
 
@@ -66,6 +70,8 @@ services:
       redis:
         condition: service_healthy
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - newsintel
 
   celery:
     build:
@@ -90,6 +96,8 @@ services:
       redis:
         condition: service_healthy
     command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=2
+    networks:
+      - newsintel
 
   frontend:
     build:
@@ -107,6 +115,8 @@ services:
       - HOSTNAME=0.0.0.0
     depends_on:
       - backend
+    networks:
+      - newsintel
 
   # ── Optional: ClickHouse analytics ──────────────────────────────────────────
   # Enable with: docker compose --profile clickhouse up
@@ -130,6 +140,20 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks:
+      - newsintel
+
+# A single explicit, named bridge network for the whole stack. Declaring it here
+# (rather than relying on Compose's implicit "<project>_default") pins its name and
+# makes it `attachable`, so a container that the Docker daemon resurrects detached
+# after a Desktop/host restart — `restart: unless-stopped` brings it back without
+# rejoining the net — can be repaired with `make up` (reconciles) or, in a pinch,
+# `docker network connect --alias <svc> newsintel-ai <container>`.
+networks:
+  newsintel:
+    name: newsintel-ai
+    driver: bridge
+    attachable: true
 
 volumes:
   postgres_data:
