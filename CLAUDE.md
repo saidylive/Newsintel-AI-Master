@@ -208,29 +208,41 @@ OLLAMA_HOST=http://localhost:11434
 
 ## Current state (as of this briefing)
 
-- All 15 staging notebooks built; 1-11 executable. 12/13/99 need full chain
-  to be run to be meaningful.
+- All 15 staging notebooks built; 1-11 executable.
 - Optimization stack (Stages A + B + C-β + caching) complete with tests.
-- Pass-1 partially run: 418 / 1,741 prefiltered articles classified
-  (s03_pass1_results.parquet has 1,051 rows total including 633 from earlier
-  non-prefilter runs).
-- Pass-2 has only ~26 articles processed across the 4 types
-  (s05/s06/s07/s07b parquets).
-- `scripts/run_pass1_pass2_full.py` is the resumable driver to finish both.
-  Running it again skips already-classified articles (parquet-level resume)
-  AND skips identical prompts (cache-level skip).
+- **The LLM-teacher run is complete.** All 13 stages have output in
+  `data/staging/`, through `13_promotion_payload.parquet` (8,351 incidents).
+  The funnel matches "Numbers you should know" above; `12_evaluation_metrics.json`
+  is computed. Re-runs are free — `data/llm_calls/llm_calls.jsonl` holds the
+  26,855-entry ResponseCache.
+- The pipeline runs on Colab against Google Drive (`MyDrive/newsintel-ai`), not
+  locally — see `notebooks/colab/` for the Pass-1/Pass-2 drivers (OpenRouter,
+  Ollama and vLLM variants). Drive is the source of truth for `data/`.
+- The promotion payload is imported into Postgres: 8,351 `news_events`,
+  5,266 `event_entities`, 18,180 `event_evidence`. `make bootstrap` brings up
+  the stack and migrates a fresh volume; `make import-events` loads the payload.
+- `data/distill/` holds the 5 trained XLM-R students (FP32 torch) plus the
+  sklearn baselines. They have not been re-exported to ONNX INT8 yet.
+- `scripts/run_pass1_pass2_full.py` remains the resumable driver. Running it
+  again skips already-classified articles (parquet-level resume) AND skips
+  identical prompts (cache-level skip).
 
 ## Open work / natural next steps
 
-1. **Finish the in-flight full run** (~2 h Ollama, free) — gives you a
-   complete pipeline state to feed notebook 12/13/99.
-2. **Backend importer** that consumes s13_promotion_payload.parquet and
-   writes extracted_event_staging + news_events rows. ~half day. The "Q9
-   graduation" path.
+1. **ONNX INT8 re-export** of the recovered `data/distill/` XLM-R checkpoints,
+   to regenerate the published `ml/models/` bundles. Three of the five
+   (relevance, eventtype, evidence) have no `metrics.json` and are unevaluated.
+2. **Import the member article bodies** — `make import-articles` has not been
+   run, so only incidents are in Postgres, not the article text.
 3. **Daily cron** to process new articles automatically (free thanks to cache).
-4. **Distillation (Phase D)** to drop Pass-1 LLM cost to zero. ~1 day setup;
-   needs ~1,000+ clean labels.
+4. **Distillation (Phase D)** to drop Pass-1 LLM cost to zero. The training
+   sets already exist in `data/generic/processed/` (NER / RE / evidence).
 5. **Semantic dedup before prefilter** — another ~5-15% volume reduction.
+6. **Relation-triple KG edges** — import the RE output so `/kg` can serve real
+   triples instead of co-occurrence (see docs/architecture/application.md).
+
+Done: the full teacher run, the backend importer ("Q9 graduation"), and the
+knowledge-graph endpoint + dashboard view.
 
 ## When responding
 
