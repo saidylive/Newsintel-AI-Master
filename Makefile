@@ -14,6 +14,12 @@ ROOT       := $(shell pwd)
 VENV       := $(ROOT)/apps/backend/.venv
 PY         := $(VENV)/bin/python
 PIP        := $(VENV)/bin/pip
+# The interpreter that CREATES the venv — not $(PY), which is the one inside it.
+# Both pyproject files require >=3.11 while a stock macOS `python3` is still
+# 3.9, so bootstrapping with `python3` builds a venv that then fails at install
+# with "requires a different Python: 3.9.6 not in '>=3.11'". Override if your
+# 3.11+ is named differently:  make setup BASE_PYTHON=python3.13
+BASE_PYTHON ?= python3.12
 BACKEND    := $(ROOT)/apps/backend
 FRONTEND   := $(ROOT)/apps/frontend
 COMPOSE    := $(ROOT)/infrastructure/docker/docker-compose.yml
@@ -48,7 +54,11 @@ help: ## Show this help
 setup: setup-python setup-frontend ## Install all dependencies
 
 setup-python: ## Create the venv and install backend + ML dependencies
-	@test -d $(VENV) || python3 -m venv $(VENV)
+	@test -d $(VENV) || command -v $(BASE_PYTHON) >/dev/null || { \
+		echo "error: $(BASE_PYTHON) not found, and the repo requires Python >=3.11."; \
+		echo "       install it (brew install python@3.12) or point at your own:"; \
+		echo "       make setup BASE_PYTHON=python3.13"; exit 1; }
+	@test -d $(VENV) || $(BASE_PYTHON) -m venv $(VENV)
 	$(PIP) install --upgrade pip
 	$(PIP) install -e "$(BACKEND)[dev]"
 	$(PIP) install -e ".[dev]"
