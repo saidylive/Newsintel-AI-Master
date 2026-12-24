@@ -40,6 +40,12 @@ PROCESSED = ROOT / "data" / "generic" / "processed"
 MODEL_DIR = ROOT / "models" / "generic" / "evidence" / "evidence_selector"
 REPORTS = ROOT / "reports" / "generic"
 ARTIFACTS = ROOT / "artifacts" / "generic"
+# Set by ml/evaluation/evidence_ablation.py: a variant gets its own model and
+# report folders, so it can never touch the real model or its metrics.
+VARIANT = os.environ.get("NEWSINTEL_EVIDENCE_VARIANT", "")
+if VARIANT:
+    MODEL_DIR = ROOT / "models" / "generic" / "ablation" / "evidence" / VARIANT
+    REPORTS = ROOT / "reports" / "generic" / "ablation" / VARIANT
 for d in (MODEL_DIR, REPORTS, ARTIFACTS):
     d.mkdir(parents=True, exist_ok=True)
 
@@ -104,6 +110,10 @@ CFG = {
     "balance_sources": True,    # oversample minority sources (newsintel / bn) during training
     "drop_target_types": [],    # keep EVENT: dropping it gutted NewsIntel to ~5% of rows and
                                 # collapsed Bengali. EVENT is fuzzy but it carries the domain volume.
+    # ── ablation switches (defaults = the published setup) ──────────────────
+    "condition": "full",        # full | no_description | type_only | none (sentence alone)
+    "class_weighting": True,    # inverse-frequency loss weights
+    "train_sources": [],        # limit train + valid to these sources; [] = all. Test never changes.
 }
 
 # Reproducible configuration: ml/configs/evidence_selection.yaml and NEWSINTEL_EVIDENCE_SELECTION_*
@@ -131,13 +141,23 @@ if CFG["drop_target_types"]:
     print("dropped target types", CFG["drop_target_types"])
 print(ds)
 
-def build_pair(ex):
-    """The two text segments encoded as a pair (condition, candidate sentence)."""
-    cond = (f"type: {ex['target_type']} | target: {ex['target']} | "
-            f"need: {ex['target_description']} | event: {ex.get('event_type', '')}")
-    return {"text_a": cond, "text_b": ex["sentence"]}
+if CFG["train_sources"]:
+    for part in ("train", "valid"):
+        ds[part] = ds[part].filter(lambda ex: ex["source"] in CFG["train_sources"])
+        assert len(ds[part]), f"no {part} rows from sources {CFG['train_sources']}"
+    print("train/valid limited to", CFG["train_sources"])
 
-ds = ds.map(build_pair)
+def build_pair(ex, mode):
+    """The two text segments encoded as a pair (condition, candidate sentence)."""
+    parts = {"full": (f"type: {ex['target_type']} | target: {ex['target']} | "
+                      f"need: {ex['target_description']} | event: {ex.get('event_type', '')}"),
+             "no_description": (f"type: {ex['target_type']} | target: {ex['target']} | "
+                                f"event: {ex.get('event_type', '')}"),
+             "type_only": f"type: {ex['target_type']} | event: {ex.get('event_type', '')}",
+             "none": ""}
+    return {"text_a": parts[mode], "text_b": ex["sentence"]}
+
+ds = ds.map(build_pair, fn_kwargs={"mode": CFG["condition"]})
 
 # %% [markdown]
 # ## Tokenize (text pair)
@@ -183,6 +203,8 @@ if CFG["grad_checkpointing"]:
 
 train_labels = np.array(ds["train"]["label"])
 w = len(train_labels) / (2 * np.bincount(train_labels))    # inverse-frequency (class balance)
+if not CFG["class_weighting"]:
+    w = np.ones(2)
 CLASS_WEIGHT = torch.tensor(w, dtype=torch.float32)
 print("class weights (not_evidence, evidence):", [round(float(x), 3) for x in CLASS_WEIGHT])
 
@@ -262,6 +284,7 @@ args = TrainingArguments(
     dataloader_pin_memory=True,
     eval_strategy="epoch",
     save_strategy="epoch",
+    save_total_limit=1 if VARIANT else None,  # keep ablation runs from filling the disk
     load_best_model_at_end=True,
     metric_for_best_model="f1",
     logging_steps=100,
@@ -279,7 +302,7 @@ from ml.common.runlog import Run, backup_files, guard_model_dir
 
 guard_model_dir(MODEL_DIR)
 backup_files(REPORTS, ("evidence_*",))
-run = Run("evidence", ROOT, CFG)
+run = Run(f"ablation/{VARIANT}" if VARIANT else "evidence", ROOT, CFG)
 run.train(trainer)
 
 # %% [markdown]
