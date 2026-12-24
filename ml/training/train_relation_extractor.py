@@ -120,7 +120,12 @@ trainer = Trainer(model=model, args=args,
                   train_dataset=tokenized["train"], eval_dataset=tokenized["valid"],
                   data_collator=DataCollatorWithPadding(tokenizer),
                   compute_metrics=compute_metrics)
-trainer.train()
+from ml.common.runlog import Run, backup_files, guard_model_dir, language_of
+
+guard_model_dir(MODEL_DIR)
+backup_files(REPORTS, ("re_*",))
+run = Run("re", ROOT, CFG)
+run.train(trainer)
 
 # %% [markdown]
 # ## Evaluate — accuracy, macro F1, per-relation report, confusion matrix
@@ -144,6 +149,28 @@ rep_df.to_csv(REPORTS / "re_per_relation_metrics.csv")
 print(classification_report(y_true, y_pred, labels=present, target_names=names, zero_division=0))
 
 # %%
+# Every test pair with its scores, plus per-language and per-source results.
+exp = np.exp(pred_out.predictions - pred_out.predictions.max(axis=1, keepdims=True))
+probs = exp / exp.sum(axis=1, keepdims=True)
+rows = [{"record_id": ex["record_id"], "article_id": ex["article_id"], "source": ex["source"],
+         "lang": language_of(ex["text"]), "text": ex["text"], "head": ex["head_text"],
+         "tail": ex["tail_text"], "gold": id2rel[int(g)], "pred": id2rel[int(p)],
+         "probs": {id2rel[i]: round(float(x), 6) for i, x in enumerate(pr)}}
+        for ex, g, p, pr in zip(ds["test"], y_true, y_pred, probs)]
+run.predictions(rows)
+
+def scores(subset):
+    gold, pred = [r["gold"] for r in subset], [r["pred"] for r in subset]
+    return {"pairs": len(subset), "accuracy": float(accuracy_score(gold, pred)),
+            "macro_f1": float(f1_score(gold, pred, average="macro", zero_division=0)),
+            "per_relation": classification_report(gold, pred, zero_division=0, output_dict=True)}
+
+for field in ("lang", "source"):
+    run.metrics("per_language_metrics.json" if field == "lang" else "per_source_metrics.json",
+                {value: scores([r for r in rows if r[field] == value])
+                 for value in sorted({r[field] for r in rows})})
+
+# %%
 import matplotlib.pyplot as plt
 
 cm = confusion_matrix(y_true, y_pred, labels=present)
@@ -163,6 +190,7 @@ plt.show()
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 trainer.save_model(str(MODEL_DIR))
 tokenizer.save_pretrained(str(MODEL_DIR))
+run.saved_model(MODEL_DIR)
 json.dump({"config": CFG,
            "accuracy": float(accuracy_score(y_true, y_pred)),
            "macro_f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0))},

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score the distilled bundles on their held-out splits into reports/generic/.
+"""Score the INT8 bundles on the shared test split into reports/generic/int8/.
 
 The publisher embeds ``reports/generic/<metrics_file>`` into each model card;
 without it the card says "metrics: MISSING". This produces those files for the
@@ -81,45 +81,40 @@ def _onnx_dir(root: Path, spec) -> Path:
     return root / "models" / "generic" / spec.onnx_dir
 
 
-def eval_relevance(root: Path, spec, batch_size: int, max_rows: int | None) -> dict:
-    import pandas as pd
-    from sklearn.model_selection import train_test_split
+def _records(root: Path, model: str, name: str) -> list[dict]:
+    """Rows of the split the checkpoint was actually trained against."""
+    from ml.common.runlog import read_jsonl
 
+    path = root / "reports" / "generic" / "runs" / model / f"{name}_predictions.jsonl"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} — retrain the model so its split is recorded")
+    return read_jsonl(path)
+
+
+def eval_relevance(root: Path, spec, batch_size: int, max_rows: int | None) -> dict:
     from ml.inference.calibrate_thresholds import score_texts
 
-    df = pd.read_parquet(root / "data/distill/task1_relevance_dataset.parquet")
-    y = df["label"].to_numpy().astype(int)
-    _, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=0, stratify=y)
-    if max_rows:
-        te = te[:max_rows]
-    logits = score_texts([df["text"].iloc[i] for i in te], _onnx_dir(root, spec),
+    rows = _records(root, "relevance", "test")[:max_rows]
+    logits = score_texts([r["text"] for r in rows], _onnx_dir(root, spec),
                          spec.max_length, batch_size)
     e = np.exp(logits - logits.max(axis=1, keepdims=True))
     probs = (e / e.sum(axis=1, keepdims=True))[:, 1]
     thr = float((_thresholds(root, spec) or {}).get("threshold", 0.5))
-    truth = y[te]
+    truth = np.array([r["gold"] for r in rows])
     return {"threshold": thr, "at_threshold": _prf(probs, truth, thr),
             "at_default_0.5": _prf(probs, truth, 0.5),
-            "held_out_rows": int(len(te)),
-            "split": "train_test_split(test_size=0.2, random_state=0, stratify=label)"}
+            "held_out_rows": len(rows), "split": "shared near-duplicate-safe test split"}
 
 
 def eval_event_type(root: Path, spec, batch_size: int, max_rows: int | None) -> dict:
-    import pandas as pd
-    from sklearn.model_selection import train_test_split
-
     from ml.inference.calibrate_thresholds import score_texts
 
-    df = pd.read_parquet(root / "data/distill/task2_eventtype_dataset.parquet")
-    Y = df[[f"has_{t}" for t in EVENT_TYPES]].to_numpy().astype(int)
-    _, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=0)
-    if max_rows:
-        te = te[:max_rows]
-    logits = score_texts([df["text"].iloc[i] for i in te], _onnx_dir(root, spec),
+    rows = _records(root, "event_type", "test")[:max_rows]
+    logits = score_texts([r["text"] for r in rows], _onnx_dir(root, spec),
                          spec.max_length, batch_size)
     probs = 1.0 / (1.0 + np.exp(-logits))
     thr_map = _thresholds(root, spec) or {}
-    truth = Y[te]
+    truth = np.array([r["gold"] for r in rows])
 
     per_label, f1s = {}, []
     for i, label in enumerate(EVENT_TYPES):
@@ -141,46 +136,32 @@ def eval_event_type(root: Path, spec, batch_size: int, max_rows: int | None) -> 
     return {"thresholds": {t: float(thr_map.get(t, 0.5)) for t in EVENT_TYPES},
             "micro_f1": round(2 * micro_p * micro_r / (micro_p + micro_r), 4) if micro_p + micro_r else 0.0,
             "macro_f1": round(float(np.mean(f1s)), 4),
-            "per_label": per_label, "held_out_rows": int(len(te)),
-            "split": "train_test_split(test_size=0.2, random_state=0)  # multi-label, unstratified"}
+            "per_label": per_label, "held_out_rows": len(rows),
+            "split": "shared near-duplicate-safe test split"}
 
 
 def eval_evidence(root: Path, spec, batch_size: int, max_rows: int | None) -> dict:
-    import pandas as pd
-    from sklearn.model_selection import GroupShuffleSplit
-
+    from ml.common.runlog import read_jsonl
     from ml.inference.calibrate_thresholds import score_texts
 
-    df = pd.read_parquet(root / "data/distill/task3_evidence_dataset.parquet")
-    y = df["label"].to_numpy().astype(int)
-    _, te = next(GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=0)
-                 .split(np.arange(len(df)), y, df["article_id"].values))
-    if max_rows:
-        te = te[:max_rows]
-    # Scored as a single sentence, which is how this checkpoint was trained
-    # (colab_build_classifiers passes ev3.sentence, not a (target, sentence)
-    # pair). The registry declares input_kind="text-pair"; feeding a pair here
-    # measurably lowers F1, so the mismatch is recorded rather than reproduced.
-    logits = score_texts([df["sentence"].iloc[i] for i in te], _onnx_dir(root, spec),
-                         spec.max_length, batch_size)
+    rows = read_jsonl(root / "data/generic/processed/evidence_test.jsonl")[:max_rows]
+    # Same text pair as ml/training/train_evidence_selector.py build_pair().
+    conditions = [f"type: {r['target_type']} | target: {r['target']} | "
+                  f"need: {r['target_description']} | event: {r.get('event_type', '')}" for r in rows]
+    logits = score_texts([r["sentence"] for r in rows], _onnx_dir(root, spec),
+                         spec.max_length, batch_size, pair_first=conditions)
     e = np.exp(logits - logits.max(axis=1, keepdims=True))
     probs = (e / e.sum(axis=1, keepdims=True))[:, 1]
-    truth = y[te]
+    truth = np.array([r["label"] for r in rows])
     return {"threshold": 0.5, "at_threshold": _prf(probs, truth, 0.5),
-            "held_out_rows": int(len(te)),
-            "split": "GroupShuffleSplit(test_size=0.2, random_state=0, groups=article_id)",
-            "input_kind_scored": "text",
-            "note": ("Scored as a single sentence — how this checkpoint was trained. The "
-                     "registry declares input_kind='text-pair'; that mismatch is real and "
-                     "costs F1 at serving time. This model ranks candidate sentences, so "
-                     "binary F1 at 0.5 understates its usefulness as a top-k ranker.")}
+            "held_out_rows": len(rows), "split": "evidence_test.jsonl",
+            "input_kind_scored": "text-pair"}
 
 
 def forward_training_metrics(root: Path, spec) -> dict:
     """NER/RE were evaluated at training time; carry those numbers through."""
-    src = root / "models" / "generic" / spec.pytorch_dir / "metrics.json"
-    payload = json.loads(src.read_text())
-    payload["source"] = "training-time evaluation (metrics.json in the checkpoint)"
+    payload = json.loads((root / "reports" / "generic" / spec.metrics_file).read_text())
+    payload["source"] = "training-time evaluation"
     payload["note"] = ("Measured on the FP32 checkpoint during training, not on the INT8 "
                        "graph — carried through so the model card is not blank.")
     return payload
@@ -204,7 +185,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="report only, write nothing")
     args = ap.parse_args()
 
-    reports = root / "reports" / "generic"
+    reports = root / "reports" / "generic" / "int8"  # never over training metrics
     created = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     rc = 0
     for name in args.models:
@@ -225,16 +206,17 @@ def main() -> int:
 
         headline = (body.get("at_threshold") or {}).get("f1", body.get("macro_f1")
                                                         or body.get("test_macro_f1")
-                                                        or body.get("test_span_f1"))
+                                                        or body.get("test_span_f1") or body.get("overall_f1"))
         print(f"  f1: {headline}   rows: {body.get('held_out_rows', 'n/a')}")
         if args.dry_run:
             print(f"  DRY RUN — would write {reports / spec.metrics_file}")
         else:
             reports.mkdir(parents=True, exist_ok=True)
             (reports / spec.metrics_file).write_text(json.dumps(payload, indent=2) + "\n")
-            print(f"  wrote: reports/generic/{spec.metrics_file}")
+            print(f"  wrote: reports/generic/int8/{spec.metrics_file}")
     if not args.dry_run:
-        print("\nRe-run `python ml/publishing/publish.py` to embed these in the model cards.")
+        print("\nTo embed these in the model cards: python ml/publishing/publish.py "
+              f"--reports {reports}")
     return rc
 
 

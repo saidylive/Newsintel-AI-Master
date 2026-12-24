@@ -148,7 +148,12 @@ trainer = Trainer(model=model, args=args,
                   train_dataset=tokenized["train"], eval_dataset=tokenized["valid"],
                   data_collator=DataCollatorForTokenClassification(tokenizer),
                   compute_metrics=compute_metrics)
-trainer.train()
+from ml.common.runlog import Run, backup_files, guard_model_dir, language_of
+
+guard_model_dir(MODEL_DIR)
+backup_files(REPORTS, ("ner_*",))
+run = Run("ner", ROOT, CFG)
+run.train(trainer)
 
 # %% [markdown]
 # ## Evaluate — overall + per-label F1
@@ -184,6 +189,7 @@ per_df
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 trainer.save_model(str(MODEL_DIR))
 tokenizer.save_pretrained(str(MODEL_DIR))
+run.saved_model(MODEL_DIR)
 print("saved model →", MODEL_DIR)
 
 # %% [markdown]
@@ -208,35 +214,28 @@ for demo in ["সাভারে ট্রাক ও বাসের সংঘ�
     print(demo, "→", predict_entities(demo))
 
 # %% [markdown]
-# ## Export test-set predictions for inspection
+# ## Export test-set predictions and per-language / per-source scores
 
 # %%
 rows = []
 for tokens_true, tokens_pred, ex in zip(true_tags, pred_tags, ds["test"]):
-    rows.append({"tokens": ex["tokens"][:len(tokens_true)], "gold": tokens_true,
+    rows.append({"record_id": ex["record_id"], "article_id": ex["article_id"],
+                 "tokens": ex["tokens"][:len(tokens_true)], "gold": tokens_true,
                  "pred": tokens_pred, "lang": ex["lang"], "source": ex["source"]})
 with open(REPORTS / "ner_test_predictions.jsonl", "w") as f:
-    for r in rows[:1000]:
+    for r in rows:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
-print(f"wrote {min(len(rows),1000)} prediction rows → {REPORTS/'ner_test_predictions.jsonl'}")
+print(f"wrote {len(rows):,} prediction rows → {REPORTS/'ner_test_predictions.jsonl'}")
+run.predictions(rows)
 
-# %% [markdown]
-# ## Optional — ONNX export + INT8 quantization (CPU deployment)
+def scores(subset):
+    res = seqeval.compute(predictions=[r["pred"] for r in subset],
+                          references=[r["gold"] for r in subset], zero_division=0)
+    return {"sentences": len(subset), **{k: float(v) for k, v in res.items() if k.startswith("overall")},
+            "per_label": {k: {m: float(x) for m, x in v.items()}
+                          for k, v in res.items() if not k.startswith("overall")}}
 
-# %%
-if CFG["export_onnx"]:
-    try:
-        from optimum.onnxruntime import ORTModelForTokenClassification, ORTQuantizer
-        from optimum.onnxruntime.configuration import AutoQuantizationConfig
-
-        onnx_dir = MODEL_DIR.parent / "xlmr_generic_ner_onnx"
-        ort_model = ORTModelForTokenClassification.from_pretrained(str(MODEL_DIR), export=True)
-        ort_model.save_pretrained(str(onnx_dir))
-        tokenizer.save_pretrained(str(onnx_dir))
-
-        quantizer = ORTQuantizer.from_pretrained(str(onnx_dir))
-        qconfig = AutoQuantizationConfig.avx512_vnni(is_static=False, per_channel=False)
-        quantizer.quantize(save_dir=str(onnx_dir / "int8"), quantization_config=qconfig)
-        print("ONNX + INT8 saved →", onnx_dir)
-    except Exception as exc:
-        print(f"ONNX export skipped ({exc}) — notebook 09 retries this with more fallbacks")
+for field in ("lang", "source"):
+    run.metrics("per_language_metrics.json" if field == "lang" else "per_source_metrics.json",
+                {value: scores([r for r in rows if r[field] == value])
+                 for value in sorted({r[field] for r in rows})})

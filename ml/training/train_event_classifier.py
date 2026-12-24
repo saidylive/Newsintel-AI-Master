@@ -162,25 +162,23 @@ kept["text"] = kept["article_id"].map(text_map)
 print(f"with text: {len(kept):,}  (dropped no-body: {int((~has_text).sum()):,})")
 
 # %% [markdown]
-# ## Stratified split
+# ## Shared near-duplicate-safe split
 #
-# Stratify on the label-combo (accident/disaster/crime/none) so every split
-# keeps the class mix; rare multi-type combos (~0.3%) fall back to a shared
-# bucket so `train_test_split` doesn't choke.
+# The same article table every model uses, so a test article is never training
+# data anywhere else in the chain.
 
 # %%
-from sklearn.model_selection import train_test_split
+from ml.common.runlog import Run, backup_files, guard_model_dir, language_of
+from ml.common.splits import ArticleSplits, write_split_manifest
 
-combo = ["".join(map(str, row)) for row in y]
-counts = pd.Series(combo).value_counts()
-strat = [c if counts[c] >= 4 else "rare" for c in combo]   # merge singleton combos
-
-idx = np.arange(len(kept))
-tr, tmp = train_test_split(idx, test_size=0.2, random_state=CFG["seed"], stratify=strat)
-strat_tmp = [strat[i] for i in tmp]
-strat_tmp = [c if pd.Series(strat_tmp).value_counts()[c] >= 2 else "rare" for c in strat_tmp]
-va, te = train_test_split(tmp, test_size=0.5, random_state=CFG["seed"], stratify=strat_tmp)
-splits = {"train": tr, "valid": va, "test": te}
+guard_model_dir(MODEL_DIR)
+article_ids = kept["article_id"].astype(str).tolist()
+article_splits = ArticleSplits.load_or_build(ROOT)
+splits = article_splits.indices(article_ids)
+backup_files(REPORTS, ("event_type_*",))
+run = Run("event_type", ROOT, CFG)
+write_split_manifest(run.dir, "event_type",
+                     {n: [article_ids[i] for i in ix] for n, ix in splits.items()})
 for name, ix in splits.items():
     print(f"{name}: {len(ix):,}  " + str({l: int(y[ix, i].sum()) for i, l in enumerate(LABELS)}))
 
@@ -257,13 +255,17 @@ if _cuda:
     torch.backends.cudnn.allow_tf32 = True
 print(f"precision: {'bf16' if _bf16 else 'fp16' if _fp16 else 'fp32'} | tf32: {_cuda}")
 
+# Warmup as a step count: newer transformers releases dropped `warmup_ratio`.
+steps_per_epoch = -(-len(ds["train"]) // CFG["batch_size"])
+warmup_steps = int(CFG.get("warmup_ratio", 0.0) * CFG["epochs"] * steps_per_epoch)
+
 args = TrainingArguments(
     output_dir=str(MODEL_DIR / "checkpoints"),
     num_train_epochs=CFG["epochs"],
     per_device_train_batch_size=CFG["batch_size"],
     per_device_eval_batch_size=CFG["batch_size"] * 2,
     learning_rate=CFG["lr"],
-    warmup_ratio=CFG.get("warmup_ratio", 0.0),
+    warmup_steps=warmup_steps,
     bf16=_bf16, fp16=_fp16, tf32=_cuda,
     eval_strategy="epoch",
     save_strategy="epoch",
@@ -278,7 +280,7 @@ trainer = WeightedTrainer(
     train_dataset=ds["train"], eval_dataset=ds["valid"],
     data_collator=DataCollatorWithPadding(tokenizer),
     compute_metrics=compute_metrics)
-trainer.train()
+run.train(trainer)
 
 # %% [markdown]
 # ## Per-class threshold tuning (on validation)
@@ -340,12 +342,32 @@ metrics = {"labels": LABELS, "thresholds": thresholds,
            "config": CFG}
 json.dump(metrics, open(REPORTS / "event_type_metrics.json", "w"), indent=2)
 
+all_texts = kept["text"].tolist()
+
+def records(name, probs):
+    return [{"article_id": article_ids[i], "language": language_of(all_texts[i]),
+             "text": all_texts[i], "labels": LABELS, "gold": y[i].tolist(),
+             "probs": [float(x) for x in p], "pred": (p >= thr).astype(int).tolist()}
+            for i, p in zip(splits[name], probs)]
+
+run.predictions(records("valid", val_prob), "valid_predictions.jsonl")
+run.predictions(records("test", test_prob))
+run.metrics("per_class_metrics.json", classification_report(
+    test_y, test_pred, target_names=LABELS, zero_division=0, output_dict=True))
+langs = np.array([language_of(all_texts[i]) for i in splits["test"]])
+run.metrics("per_language_metrics.json", {
+    lang: {"support": int((langs == lang).sum()),
+           "macro_f1": float(f1_score(test_y[langs == lang], test_pred[langs == lang], average="macro", zero_division=0)),
+           "micro_f1": float(f1_score(test_y[langs == lang], test_pred[langs == lang], average="micro", zero_division=0))}
+    for lang in sorted(set(langs))})
+
 # %% [markdown]
 # ## Save model + inference helper
 
 # %%
 trainer.save_model(str(MODEL_DIR))
 tokenizer.save_pretrained(str(MODEL_DIR))
+run.saved_model(MODEL_DIR)
 print("saved →", MODEL_DIR)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"

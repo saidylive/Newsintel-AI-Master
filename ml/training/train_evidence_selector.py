@@ -243,6 +243,10 @@ if _cuda:
     torch.backends.cudnn.allow_tf32 = True
 print(f"precision: {'bf16' if _bf16 else 'fp16' if _fp16 else 'fp32'} | tf32: {_cuda}")
 
+# Warmup as a step count: newer transformers releases dropped `warmup_ratio`.
+steps_per_epoch = -(-len(tok["train"]) // CFG["batch_size"])
+warmup_steps = int(CFG.get("warmup_ratio", 0.0) * CFG["epochs"] * steps_per_epoch / CFG["grad_accum"])
+
 args = TrainingArguments(
     output_dir=str(MODEL_DIR / "checkpoints"),
     num_train_epochs=CFG["epochs"],
@@ -250,7 +254,7 @@ args = TrainingArguments(
     per_device_eval_batch_size=CFG["batch_size"] * 2,
     gradient_accumulation_steps=CFG["grad_accum"],
     learning_rate=CFG["lr"],
-    warmup_ratio=CFG.get("warmup_ratio", 0.0),
+    warmup_steps=warmup_steps,
     bf16=_bf16,
     fp16=_fp16,
     tf32=_cuda,
@@ -271,7 +275,12 @@ trainer = WeightedTrainer(
     compute_metrics=compute_metrics,
     sample_weights=SAMPLE_WEIGHTS,
     callbacks=[EarlyStoppingCallback(early_stopping_patience=CFG["early_stopping_patience"])])
-trainer.train()
+from ml.common.runlog import Run, backup_files, guard_model_dir
+
+guard_model_dir(MODEL_DIR)
+backup_files(REPORTS, ("evidence_*",))
+run = Run("evidence", ROOT, CFG)
+run.train(trainer)
 
 # %% [markdown]
 # ## Classification evaluation
@@ -367,11 +376,13 @@ for t, ks in sorted(by_tt.items()):
 import pandas as pd
 
 test = ds["test"]
-err = pd.DataFrame({"prob": probs, "gold": y_true, "pred": y_pred,
-                    "target_type": test["target_type"], "source": test["source"],
+err = pd.DataFrame({"document_id": test["document_id"], "target_type": test["target_type"],
+                    "sentence_index": test["sentence_index"], "prob": probs, "gold": y_true, "pred": y_pred,
+                    "source": test["source"],
                     "language": test["language"], "target": test["target"],
                     "sentence": test["sentence"]})
 err.to_parquet(REPORTS / "evidence_test_predictions.parquet", index=False)
+run.predictions(err.to_dict("records"))
 
 print("Top false positives (confident but wrong):")
 for _, r in err[(err.gold == 0) & (err.pred == 1)].nlargest(5, "prob").iterrows():
@@ -415,6 +426,8 @@ metrics = {"classification": {"roc_auc": float(roc), "pr_auc": float(pr),
            "ranking_by_target_type": ranking_by_target,
            "newsintel_slice": newsintel_slice, "config": CFG}
 json.dump(metrics, open(REPORTS / "evidence_metrics.json", "w"), indent=2, default=str)
+run.metrics("ranking_metrics.json", {"overall": ranking, "by_source": ranking_by_source,
+                                     "by_target_type": ranking_by_target})
 
 # %% [markdown]
 # ## Save + `select_evidence()` inference API
@@ -422,6 +435,7 @@ json.dump(metrics, open(REPORTS / "evidence_metrics.json", "w"), indent=2, defau
 # %%
 trainer.save_model(str(MODEL_DIR))
 tokenizer.save_pretrained(str(MODEL_DIR))
+run.saved_model(MODEL_DIR)
 print("saved →", MODEL_DIR)
 
 import re, unicodedata

@@ -31,6 +31,9 @@ if REPO_DIR.startswith("/content/drive") and not Path(DRIVE_ROOT).exists():
         print(f"Drive mount unavailable ({exc}); set NEWSINTEL_ROOT to a local path")
 
 ROOT = Path(REPO_DIR)
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PUBLIC = ROOT / "data" / "generic" / "public"
 EVENTS = ROOT / "data" / "events"          # optional extra LLM JSON drop-zone
 PROCESSED = ROOT / "data" / "generic" / "processed"
@@ -287,6 +290,7 @@ def silver_re_rows():
                         row = make_row(sent, trigger, surface, "EVENT", tail_type,
                                        relation, "newsintel_silver")
                         if row:
+                            row["article_id"] = str(event.get("article_id") or "")
                             rows.append(row)
     return rows
 
@@ -309,6 +313,7 @@ def sample_negatives(positives, ratio=2):
     for r in positives:
         by_text.setdefault(r["text"], []).append(r)
     pos_keys = {(r["text"], r["head_text"], r["tail_text"]) for r in positives}
+    article_of = {r["text"]: r["article_id"] for r in positives if r.get("article_id")}
     negatives = []
     for text, rows in by_text.items():
         # mentions seen in this text
@@ -325,6 +330,7 @@ def sample_negatives(positives, ratio=2):
                 continue
             row = make_row(text, h_txt, t_txt, h_ty, t_ty, "NO_RELATION", "negative")
             if row:
+                row["article_id"] = article_of.get(text, "")
                 negatives.append(row)
                 taken += 1
     random.shuffle(negatives)
@@ -339,16 +345,34 @@ print(f"positives {len(positives):,}, negatives {len(negatives):,}")
 # %%
 all_rows = positives + negatives
 random.shuffle(all_rows)
-n = len(all_rows)
-splits = {"train": all_rows[: int(n * 0.8)],
-          "valid": all_rows[int(n * 0.8): int(n * 0.9)],
-          "test": all_rows[int(n * 0.9):]}
+# NewsIntel pairs follow their article's shared split; public pairs are split by
+# sentence hash, so every pair from one sentence stays together.
+from ml.common.runlog import backup_files
+from ml.common.splits import (ArticleSplits, assign, normalize_text, purge_leaks,
+                              record_id, write_split_manifest)
+
+article_splits = ArticleSplits.load_or_build(ROOT)
+sentence_key = lambda r: normalize_text(r["text"])
+splits = {"train": [], "valid": [], "test": []}
+for row in all_rows:
+    row.setdefault("article_id", "")
+    row["record_id"] = record_id(row["source"], row["article_id"], row["marked_text"], row["relation"])
+    split = (article_splits.split_of(row["article_id"]) if row["article_id"]
+             else assign(sentence_key(row)))
+    splits[split].append(row)
+print("removed repeated sentences:", purge_leaks(splits, sentence_key))
+
+backup_files(PROCESSED, ("re_*.jsonl", "re_split_manifest.json"))
 for name, rows in splits.items():
     path = PROCESSED / f"re_{name}.jsonl"
     with open(path, "w") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"{name}: {len(rows):,} → {path}")
+write_split_manifest(PROCESSED, "re",
+                     {n: [r["record_id"] for r in rows] for n, rows in splits.items()},
+                     {n: PROCESSED / f"re_{n}.jsonl" for n in splits},
+                     article_table_sha256=article_splits.manifest["table_sha256"])
 
 # %% [markdown]
 # ## Inspection

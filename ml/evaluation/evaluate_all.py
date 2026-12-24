@@ -28,10 +28,18 @@ if REPO_DIR.startswith("/content/drive") and not Path(DRIVE_ROOT).exists():
         print(f"Drive mount unavailable ({exc}); set NEWSINTEL_ROOT to a local path")
 
 ROOT = Path(REPO_DIR)
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 EVENTS = ROOT / "data" / "events"          # optional extra LLM JSON drop-zone
 ARTIFACTS = ROOT / "artifacts" / "generic"
 REPORTS = ROOT / "reports" / "generic"
 REPORTS.mkdir(parents=True, exist_ok=True)
+
+from ml.common.runlog import backup_files, write_jsonl
+from ml.common.splits import ArticleSplits
+
+backup_files(REPORTS, ("e2e_*", "ner_errors.csv", "re_errors.csv", "json_field_errors.csv"))
 
 def norm(s):
     return unicodedata.normalize("NFC", str(s)).strip().lower()
@@ -120,6 +128,17 @@ def token_overlap(a, b):
     ta, tb = set(norm(a).split()), set(norm(b).split())
     return len(ta & tb) / max(1, len(ta | tb))
 
+# Score held-out articles only. The table must be the one the models were
+# trained with, so it is loaded, never built here.
+article_splits = ArticleSplits.load(ROOT)
+n_all = len(preds)
+preds = [p for p in preds
+         if p.get("article_id") and article_splits.split_of(p["article_id"]) == "test"]
+silver = [s for s in silver
+          if not s.get("article_id") or article_splits.split_of(s["article_id"]) == "test"]
+print(f"held-out test articles only: {len(preds):,} of {n_all:,} predictions kept")
+assert preds, "no predictions for test articles — run notebook 07 over the test split"
+
 # Primary alignment: by article_id (notebook 07 now stamps it on every prediction).
 # One article can hold several silver events (event_index 0,1,…), so merge them
 # into a single reference: majority event_type, and every known field unioned.
@@ -180,6 +199,9 @@ if not pairs:
             used.add(best)
             pairs.append((pred, silver[best], best_score))
 
+write_jsonl(REPORTS / "e2e_aligned_pairs.jsonl",
+            [{"article_id": p.get("article_id"), "alignment_score": score,
+              "prediction": p, "reference": ref} for p, ref, score in pairs])
 n_events = sum(1 for p in preds if p.get("event_type", "unknown") != "unknown")
 print(f"predictions: {len(preds):,}  ({n_events:,} typed as events)  |  aligned pairs: {len(pairs):,}")
 assert pairs, ("no prediction↔silver alignment — run notebook 07 with ARTICLE_SOURCE in "
@@ -382,6 +404,8 @@ show("crop amount extraction errors",
 
 # %%
 summary = {
+    "split": "test",
+    "article_table_sha256": article_splits.manifest["table_sha256"],
     "aligned_pairs": len(pairs),
     "event_type_accuracy": round(float(event_type_acc), 3),
     "entity_f1": {f"{f}_{m}": round(next(r["f1"] for r in ent_rows if r["field"] == f and r["mode"] == m), 3)

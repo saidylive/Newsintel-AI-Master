@@ -39,6 +39,9 @@ if REPO_DIR.startswith("/content/drive") and not Path(DRIVE_ROOT).exists():
         print(f"Drive mount unavailable ({exc}); set NEWSINTEL_ROOT to a local path")
 
 ROOT = Path(REPO_DIR)
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PUBLIC = ROOT / "data" / "generic" / "public"
 EVENTS = ROOT / "data" / "events"
 PROCESSED = ROOT / "data" / "generic" / "processed"
@@ -524,24 +527,39 @@ by_doc = defaultdict(list)
 for r in rows:
     by_doc[r["document_id"]].append(r)
 
+# NewsIntel documents follow the article's shared split; public documents are
+# split by document id. NewsIntel sentences repeated across splits are removed
+# from the earlier ones.
+from ml.common.runlog import backup_files
+from ml.common.splits import (ArticleSplits, assign, normalize_text, purge_leaks,
+                              record_id, write_split_manifest)
+
+article_splits = ArticleSplits.load_or_build(ROOT)
 docs = list(by_doc)
 random.shuffle(docs)
-n = len(docs)
-doc_split = {"train": set(docs[: int(n * 0.8)]),
-             "valid": set(docs[int(n * 0.8): int(n * 0.9)]),
-             "test": set(docs[int(n * 0.9):])}
+splits = {"train": [], "valid": [], "test": []}
+for d in docs:
+    split = (article_splits.split_of(d) if by_doc[d][0]["source"] == "newsintel" else assign(d))
+    for r in by_doc[d]:
+        r["record_id"] = record_id(d, r["target_type"], r["target"], r["sentence_index"], r["label"])
+        splits[split].append(r)
+print("removed repeated sentences:",
+      purge_leaks(splits, lambda r: normalize_text(r["sentence"]),
+                  removable=lambda r: r["source"] == "newsintel"))
 
-from tqdm.auto import tqdm
-
-for name, dset in doc_split.items():
+backup_files(PROCESSED, ("evidence_*.jsonl", "evidence_split_manifest.json"))
+for name, split_rows in splits.items():
     out = PROCESSED / f"evidence_{name}.jsonl"
     with open(out, "w") as f:
-        for d in tqdm(dset, desc=name):
-            for r in by_doc[d]:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    split_rows = [r for d in dset for r in by_doc[d]]
+        for r in split_rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
     pos = sum(r["label"] for r in split_rows)
-    print(f"{name}: {len(split_rows):,} rows ({pos:,} pos / {len(split_rows)-pos:,} neg)  {len(dset):,} docs")
+    n_docs = len({r["document_id"] for r in split_rows})
+    print(f"{name}: {len(split_rows):,} rows ({pos:,} pos / {len(split_rows)-pos:,} neg)  {n_docs:,} docs")
+write_split_manifest(PROCESSED, "evidence",
+                     {n: [r["record_id"] for r in rs] for n, rs in splits.items()},
+                     {n: PROCESSED / f"evidence_{n}.jsonl" for n in splits},
+                     article_table_sha256=article_splits.manifest["table_sha256"])
 
 # %% [markdown]
 # ## Inspection — distributions

@@ -154,15 +154,20 @@ texts = lab["article_id"].map(text_map).tolist()
 print(f"with text: {len(texts):,}  (dropped no-body: {int((~has_text).sum()):,})")
 
 # %% [markdown]
-# ## Stratified split
+# ## Shared near-duplicate-safe split
 
 # %%
-from sklearn.model_selection import train_test_split
+from ml.common.runlog import Run, backup_files, guard_model_dir, language_of
+from ml.common.splits import ArticleSplits, write_split_manifest
 
-idx = np.arange(len(texts))
-tr, tmp = train_test_split(idx, test_size=0.2, random_state=CFG["seed"], stratify=y)
-va, te = train_test_split(tmp, test_size=0.5, random_state=CFG["seed"], stratify=y[tmp])
-splits = {"train": tr, "valid": va, "test": te}
+guard_model_dir(MODEL_DIR)
+article_ids = lab["article_id"].astype(str).tolist()
+article_splits = ArticleSplits.load_or_build(ROOT)
+splits = article_splits.indices(article_ids)
+backup_files(REPORTS, ("relevance_*",))
+run = Run("relevance", ROOT, CFG)
+write_split_manifest(run.dir, "relevance",
+                     {n: [article_ids[i] for i in ix] for n, ix in splits.items()})
 for n, ix in splits.items():
     print(f"{n}: {len(ix):,}  (relevant {int(y[ix].sum()):,} / not {int((1-y[ix]).sum()):,})")
 
@@ -227,13 +232,17 @@ if _cuda:
     torch.backends.cudnn.allow_tf32 = True
 print(f"precision: {'bf16' if _bf16 else 'fp16' if _fp16 else 'fp32'} | tf32: {_cuda}")
 
+# Warmup as a step count: newer transformers releases dropped `warmup_ratio`.
+steps_per_epoch = -(-len(ds["train"]) // CFG["batch_size"])
+warmup_steps = int(CFG.get("warmup_ratio", 0.0) * CFG["epochs"] * steps_per_epoch)
+
 args = TrainingArguments(
     output_dir=str(MODEL_DIR / "checkpoints"),
     num_train_epochs=CFG["epochs"],
     per_device_train_batch_size=CFG["batch_size"],
     per_device_eval_batch_size=CFG["batch_size"] * 2,
     learning_rate=CFG["lr"],
-    warmup_ratio=CFG.get("warmup_ratio", 0.0),
+    warmup_steps=warmup_steps,
     bf16=_bf16, fp16=_fp16, tf32=_cuda,
     eval_strategy="epoch",
     save_strategy="epoch",
@@ -248,7 +257,7 @@ trainer = WeightedTrainer(
     train_dataset=ds["train"], eval_dataset=ds["valid"],
     data_collator=DataCollatorWithPadding(tokenizer),
     compute_metrics=compute_metrics)
-trainer.train()
+run.train(trainer)
 
 # %% [markdown]
 # ## Threshold for the recall floor (validation)
@@ -305,12 +314,28 @@ metrics = {"threshold": threshold, "roc_auc": float(roc), "pr_auc": float(pr),
            "f1": float(f1_score(test_y, test_pred, zero_division=0)), "config": CFG}
 json.dump(metrics, open(REPORTS / "relevance_metrics.json", "w"), indent=2, default=str)
 
+def records(name, probs):
+    return [{"article_id": article_ids[i], "language": language_of(texts[i]), "text": texts[i],
+             "gold": int(y[i]), "p_relevant": float(p), "pred": int(p >= threshold)}
+            for i, p in zip(splits[name], probs)]
+
+run.predictions(records("valid", val_p), "valid_predictions.jsonl")
+run.predictions(records("test", test_p))
+langs = np.array([language_of(texts[i]) for i in splits["test"]])
+run.metrics("per_language_metrics.json", {
+    lang: {"support": int((langs == lang).sum()),
+           "precision": float(precision_score(test_y[langs == lang], test_pred[langs == lang], zero_division=0)),
+           "recall": float(recall_score(test_y[langs == lang], test_pred[langs == lang], zero_division=0)),
+           "f1": float(f1_score(test_y[langs == lang], test_pred[langs == lang], zero_division=0))}
+    for lang in sorted(set(langs))})
+
 # %% [markdown]
 # ## Save + inference helper
 
 # %%
 trainer.save_model(str(MODEL_DIR))
 tokenizer.save_pretrained(str(MODEL_DIR))
+run.saved_model(MODEL_DIR)
 print("saved →", MODEL_DIR)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"

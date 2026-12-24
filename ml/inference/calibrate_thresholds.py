@@ -6,14 +6,11 @@ threshold that ships *inside the bundle* (``relevance_threshold.json``,
 ``event_type_thresholds.json``). Without them serving silently falls back to
 0.5, which is rarely the operating point you want on an imbalanced corpus.
 
-This scores the held-out split with the **INT8 graph the serving path actually
+This scores the validation split with the **INT8 graph the serving path actually
 loads** — not the PyTorch checkpoint — so the threshold is calibrated against
-the quantised probabilities it will be compared with at run time.
-
-The split is reproduced exactly as `notebooks/colab/colab_build_classifiers.ipynb`
-made it (``train_test_split(test_size=0.2, random_state=0)``, stratified for
-relevance, unstratified for the multi-label event types), so calibration only
-ever sees rows the model was not trained on.
+the quantised probabilities it will be compared with at run time. The rows are
+the ``valid_predictions.jsonl`` that training recorded, so the test split is
+never used to choose a threshold.
 
     python ml/inference/calibrate_thresholds.py            # calibrate + write
     python ml/inference/calibrate_thresholds.py --dry-run  # report only
@@ -40,12 +37,16 @@ def _root() -> Path:
     return here.parents[2]
 
 
-# task -> (dataset parquet, how to pull labels out of it)
-DATASETS = {
-    "relevance": "data/distill/task1_relevance_dataset.parquet",
-    "event_type": "data/distill/task2_eventtype_dataset.parquet",
-}
 EVENT_TYPES = ("accident", "disaster", "crime")
+
+
+def _valid_rows(root: Path, model: str) -> list[dict]:
+    from ml.common.runlog import read_jsonl
+
+    path = root / "reports" / "generic" / "runs" / model / "valid_predictions.jsonl"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} — retrain the model so its split is recorded")
+    return read_jsonl(path)
 
 
 def score_texts(texts: list[str], onnx_dir: Path, max_length: int, batch_size: int,
@@ -103,40 +104,29 @@ def _best_threshold(probs: np.ndarray, truth: np.ndarray) -> tuple[float, dict]:
 
 
 def calibrate_relevance(root: Path, spec, batch_size: int) -> tuple[dict, dict]:
-    import pandas as pd
-    from sklearn.model_selection import train_test_split
-
-    df = pd.read_parquet(root / DATASETS["relevance"])
-    y = df["label"].to_numpy().astype(int)
-    _, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=0, stratify=y)
-    texts = [df["text"].iloc[i] for i in te]
-    truth = y[te]
+    rows = _valid_rows(root, "relevance")
+    texts = [r["text"] for r in rows]
+    truth = np.array([r["gold"] for r in rows])
 
     logits = score_texts(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
     e = np.exp(logits - logits.max(axis=1, keepdims=True))
     probs = (e / e.sum(axis=1, keepdims=True))[:, 1]          # softmax(logits)[1] == P(relevant)
 
     thr, metrics = _best_threshold(probs, truth)
-    report = {"held_out_rows": len(te), "positives": int(truth.sum()), **metrics,
+    report = {"validation_rows": len(rows), "positives": int(truth.sum()), **metrics,
               "at_0.5": _fixed(probs, truth, 0.5)}
     return {"threshold": thr}, report
 
 
 def calibrate_event_type(root: Path, spec, batch_size: int) -> tuple[dict, dict]:
-    import pandas as pd
-    from sklearn.model_selection import train_test_split
-
-    df = pd.read_parquet(root / DATASETS["event_type"])
-    Y = df[[f"has_{t}" for t in EVENT_TYPES]].to_numpy().astype(int)
-    # multi_label=True in the notebook -> stratify=None
-    _, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=0)
-    texts = [df["text"].iloc[i] for i in te]
-    truth = Y[te]
+    rows = _valid_rows(root, "event_type")
+    texts = [r["text"] for r in rows]
+    truth = np.array([r["gold"] for r in rows])
 
     logits = score_texts(texts, root / "models" / "generic" / spec.onnx_dir, spec.max_length, batch_size)
     probs = 1.0 / (1.0 + np.exp(-logits))                     # per-label sigmoid
 
-    thresholds, report = {}, {"held_out_rows": len(te), "per_label": {}}
+    thresholds, report = {}, {"validation_rows": len(rows), "per_label": {}}
     for i, label in enumerate(EVENT_TYPES):
         thr, metrics = _best_threshold(probs[:, i], truth[:, i])
         thresholds[label] = thr
@@ -174,7 +164,7 @@ def main() -> int:
     rc = 0
     for name in args.models:
         spec = R.MODEL_SPECS[name]
-        print(f"\n[{name}] calibrating on the held-out 20% …")
+        print(f"\n[{name}] calibrating on the validation split …")
         try:
             thresholds, report = fns[name](root, spec, args.batch_size)
         except Exception as exc:
