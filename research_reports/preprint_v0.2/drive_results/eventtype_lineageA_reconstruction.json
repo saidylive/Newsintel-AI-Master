@@ -1,0 +1,17 @@
+{
+ "p1_rows": 11240,
+ "kept": 11187,
+ "dropped_crop_only": 53,
+ "train": 8949,
+ "valid": 1119,
+ "test": 1119,
+ "checkpoint_steps_per_epoch_x_bs16": 8960,
+ "test_label_counts": {
+  "accident": 239,
+  "disaster": 141,
+  "crime": 365
+ },
+ "test_no_event": 376,
+ "test_missing_scores": 73,
+ "valid_missing_scores": 79
+}

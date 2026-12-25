@@ -1,0 +1,21 @@
+{
+ "cleaned_rows_raw": 685214,
+ "unique_ids": 685181,
+ "published_min": "1947-08-23 00:00:00+00:00",
+ "published_max": "2025-08-12 05:17:03+00:00",
+ "published_null": 989,
+ "pass1_language_counts": {
+  "bn": 8655,
+  "en": 2585
+ },
+ "pass1_missing_in_cleaned": 0,
+ "cleaned_language_counts": {
+  "bn": 674574,
+  "en": 10607
+ },
+ "prefilter_kept_language_counts": {
+  "bn": 44262,
+  "en": 1845
+ },
+ "relevance_rows_with_text": 11240
+}

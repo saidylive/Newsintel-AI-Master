@@ -1,0 +1,38 @@
+{
+ "sample_all": {
+  "sentences": 1000,
+  "entities": 1382,
+  "precision": 0.814,
+  "recall": 0.8488,
+  "f1": 0.831
+ },
+ "sample_exact_duplicate_of_train": {
+  "sentences": 167,
+  "entities": 178,
+  "precision": 0.9448,
+  "recall": 0.9607,
+  "f1": 0.9526
+ },
+ "sample_not_duplicate": {
+  "sentences": 833,
+  "entities": 1204,
+  "precision": 0.7952,
+  "recall": 0.8322,
+  "f1": 0.8133
+ },
+ "wikiann_dup": {
+  "sentences": 162,
+  "entities": 171,
+  "precision": 0.9708,
+  "recall": 0.9708,
+  "f1": 0.9708
+ },
+ "wikiann_nodup": {
+  "sentences": 659,
+  "entities": 909,
+  "precision": 0.8026,
+  "recall": 0.8185,
+  "f1": 0.8105
+ },
+ "dup_share_in_sample": 0.167
+}

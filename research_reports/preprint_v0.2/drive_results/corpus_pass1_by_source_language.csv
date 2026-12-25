@@ -1,0 +1,7 @@
+language,source,pass1,event_rate
+bn,bdnews24,3495,0.8266
+bn,bdpratidin,5160,0.7531
+en,newagebd,18,0.3889
+en,thedailystar,1673,0.2068
+en,thefinancialexpress,608,0.3734
+en,unknown,286,0.451

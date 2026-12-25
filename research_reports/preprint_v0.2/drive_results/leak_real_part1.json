@@ -1,0 +1,154 @@
+{
+ "ner_valid_exact_dup_in_train": {
+  "n": 6266,
+  "dup": 1065,
+  "rate": 0.17
+ },
+ "ner_test_exact_dup_in_train": {
+  "n": 6267,
+  "dup": 1093,
+  "rate": 0.1744
+ },
+ "ner_test_by_source": {
+  "wikiann_train": {
+   "n": 2991,
+   "dup_in_train": 864
+  },
+  "wikiann_validation": {
+   "n": 1095,
+   "dup_in_train": 98
+  },
+  "wikiann_test": {
+   "n": 1122,
+   "dup_in_train": 114
+  },
+  "weak_dict": {
+   "n": 250,
+   "dup_in_train": 7
+  },
+  "newsintel_silver": {
+   "n": 809,
+   "dup_in_train": 10
+  }
+ },
+ "ner_test_lang": {
+  "en": 5019,
+  "bn": 1248
+ },
+ "ner_train_source": {
+  "wikiann_test": 8773,
+  "wikiann_train": 24079,
+  "wikiann_validation": 8739,
+  "newsintel_silver": 6513,
+  "weak_dict": 2026
+ },
+ "ner_test_source": {
+  "wikiann_train": 2991,
+  "wikiann_validation": 1095,
+  "wikiann_test": 1122,
+  "weak_dict": 250,
+  "newsintel_silver": 809
+ },
+ "ner_test_source_lang": {
+  "wikiann_train|en": 1967,
+  "wikiann_validation|en": 1001,
+  "wikiann_validation|bn": 94,
+  "wikiann_test|en": 1008,
+  "weak_dict|en": 250,
+  "newsintel_silver|en": 793,
+  "wikiann_train|bn": 1024,
+  "wikiann_test|bn": 114,
+  "newsintel_silver|bn": 16
+ },
+ "re_valid_sentence_in_train": {
+  "n": 12372,
+  "same_sentence": 12025,
+  "rate": 0.972,
+  "same_sentence_head_tail": 2078
+ },
+ "re_test_sentence_in_train": {
+  "n": 12373,
+  "same_sentence": 12017,
+  "rate": 0.9712,
+  "same_sentence_head_tail": 2150
+ },
+ "re_test_source": {
+  "docred": 4525,
+  "negative": 7148,
+  "newsintel_silver": 700
+ },
+ "re_train_source": {
+  "docred": 36479,
+  "negative": 56890,
+  "newsintel_silver": 5609
+ },
+ "re_test_unique_sentences": 7733,
+ "re_train_unique_sentences": 19279,
+ "evidence_sizes": {
+  "train": 108721,
+  "valid": 13619,
+  "test": 13469
+ },
+ "evidence_doc_overlap": {
+  "train-test": 0,
+  "train-valid": 0,
+  "valid-test": 0
+ },
+ "evidence_test_sentence_in_train": {
+  "rate": 0.1399,
+  "n": 1884
+ },
+ "evidence_newsintel_test_sentence_in_train": {
+  "n": 7555,
+  "dup": 69
+ },
+ "evidence_source_counts": {
+  "train": {
+   "newsintel": 59443,
+   "redocred": 22893,
+   "fever": 14776,
+   "hotpot": 11609
+  },
+  "valid": {
+   "newsintel": 7114,
+   "redocred": 3017,
+   "fever": 1924,
+   "hotpot": 1564
+  },
+  "test": {
+   "newsintel": 7555,
+   "redocred": 2713,
+   "fever": 1840,
+   "hotpot": 1361
+  }
+ },
+ "evidence_lang_counts": {
+  "train": {
+   "en": 59631,
+   "bn": 49090
+  },
+  "valid": {
+   "en": 7595,
+   "bn": 6024
+  },
+  "test": {
+   "en": 7230,
+   "bn": 6239
+  }
+ },
+ "evidence_pos_rate": {
+  "train": 0.2648,
+  "valid": 0.2651,
+  "test": 0.2656
+ },
+ "pass1_rows": 11240,
+ "pass1_event_rate": 0.6658,
+ "pass1_unique_ids": 11240,
+ "relevance_lineageA_reconstructed": {
+  "train": 8992,
+  "valid": 1124,
+  "test": 1124,
+  "test_pos": 748,
+  "test_neg": 376
+ }
+}

@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "kind": "leakage_audit_static_phase",
+  "git_commit": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3",
+  "audit_date_utc": "2026-12-25",
+  "data_available_in_checkout": false,
+  "leakage_free_claim": false,
+  "statement": "NO leakage-free claim. Real-data checks: relevance and evidence(news) are close to clean; NER has 17% duplicate test sentences; RE has 97% sentence overlap between train and test; source/incident leakage remains uncontrolled.",
+  "status_legend": {
+    "PASS": "check ran on data and found nothing",
+    "FAIL": "check ran and found leakage",
+    "STRUCTURAL_RISK": "the code path guarantees leakage is possible/likely; magnitude needs data",
+    "NOT_RUN": "needs data not present in the checkout",
+    "NOT_APPLICABLE": "by construction"
+  },
+  "tool": {
+    "module": "ml/evaluation/audit_leakage.py",
+    "tests": "tests/test_audit_leakage.py (synthetic fixtures only)",
+    "run_commands": [
+      "python -m ml.evaluation.audit_leakage --task relevance --out reports/leak_relevance.json",
+      "python -m ml.evaluation.audit_leakage --task event_type --cluster-col incident_id --source-col source --out reports/leak_event_type.json",
+      "python -m ml.evaluation.audit_leakage --task evidence --target-col target --out reports/leak_evidence.json"
+    ]
+  },
+  "checks": {
+    "train_val_test_exact_duplicates": {
+      "status": "PASS (relevance); FAIL (NER); N/A evidence-doc-level",
+      "summary": "relevance: 0 normalized-text hashes cross splits (11,240 rows). NER: 1,093 of 6,267 test sentences (17.4%) are token-identical to a training sentence (WikiANN-train-origin 28.9%, newsintel_silver 1.2%). evidence: 1,884 of 13,469 test sentences (14.0%) also occur in train (news-domain 69 of 7,555 = 0.9%).",
+      "basis": "RECOMPUTED",
+      "tool": "audit_leakage + inline analysis",
+      "artifact": "drive_results/leak_real_relevance_lineageA.json, leak_real_part1.json"
+    },
+    "near_duplicate_syndicated": {
+      "status": "FAIL (small) for relevance; NOT_RUN for others",
+      "summary": "relevance lineage A: 9 cross-split near-duplicate pairs (5-word shingles, Jaccard >= 0.8) among 11,240 docs.",
+      "basis": "RECOMPUTED",
+      "tool": "audit_leakage.near_duplicates"
+    },
+    "article_id_overlap": {
+      "status": "PASS",
+      "summary": "relevance 0 ids cross splits; evidence document_id overlap 0 across train/valid/test.",
+      "basis": "RECOMPUTED"
+    },
+    "event_incident_cluster_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "several articles of one incident in train and test",
+      "evidence": "cluster key (event_type, subtype, geo_id, date) at cluster.py:151 is never used by any split; incidents have 467 multi-member clusters among 8,351 (13_promotion/11_clustering output)",
+      "basis": "at least 467 incidents have >=2 member articles that can be split across partitions",
+      "evidence_status": "confirmed_by_code; needs_data",
+      "tool": "audit_leakage.cluster_overlap",
+      "data_needed": "incident_id->article_id map from stage 11/13"
+    },
+    "source_outlet_leakage": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "outlet/style cues shared across splits; no held-out-source test",
+      "evidence": "no split stratifies or holds out by source; 6 distinct publishers in the promotion payload",
+      "basis": "in-distribution only; no cross-source generalisation can be claimed",
+      "evidence_status": "confirmed_by_code; needs_data",
+      "tool": "audit_leakage (source-col)",
+      "data_needed": "canonical source column",
+      "evidence_from_data": "Silver set is source-ordered: bdnews24 3,495 / bdpratidin 5,160 / thedailystar 1,673 / thefinancialexpress 608 / prothomalo 0; era, language and outlet are confounded; no cross-source hold-out exists."
+    },
+    "annotation_prompt_example_overlap": {
+      "status": "PASS_BY_CONSTRUCTION",
+      "summary": "few-shot examples in the teacher prompts that also appear in evaluation data",
+      "evidence": "all six prompt modules were read: zero-shot (instructions + JSON schema + short 'e.g.' fragments); no embedded example articles",
+      "basis": "prompts: pass1.py, accident.py, disaster.py, crop_report.py, crime.py, _pass2_common.py",
+      "evidence_status": "confirmed_by_code",
+      "tool": "audit_leakage prompt scan (>=30-char lines)"
+    },
+    "checkpoint_to_split_manifest_association": {
+      "status": "RESOLVED for relevance and event-type; OPEN for evidence/NER/RE",
+      "summary": "Seed-13 splits reconstructed from 03_pass1_results.parquet reproduce the published relevance test exactly (748 pos / 376 neg = published confusion matrix) and match event-type checkpoint step counts. NER/RE/evidence splits are the Drive jsonl files whose sizes match checkpoint step counts (NER 3,134x16, RE 6,187x16).",
+      "basis": "RECOMPUTED"
+    },
+    "threshold_optimised_on_test": {
+      "status": "NOT_APPLICABLE for the published lineage-A bundles; STRUCTURAL_RISK for the Aug-11 INT8 rescoring",
+      "summary": "train_event_detector.py:254-275 selects the relevance threshold on the validation split (the shipped 0.098166); the F1-on-test selection (0.81 etc.) exists only in calibrate_thresholds/eval_bundles and was not published.",
+      "basis": "code + Drive threshold files"
+    },
+    "evidence_sentence_duplication_and_conflicts": {
+      "status": "NOT_RUN",
+      "summary": "identical sentences in different splits / with conflicting labels",
+      "evidence": "evidence builder creates positives and negatives per (target_type, target) from the same sentences so the same sentence can legitimately carry different labels under different targets (prepare_evidence_dataset.py)",
+      "basis": "needs the audit's text+target key to separate legitimate multi-target reuse from true conflicts",
+      "tool": "audit_leakage.evidence_conflicts",
+      "data_needed": "task3 parquet"
+    },
+    "ner_split_granularity": {
+      "status": "FAIL",
+      "summary": "sentence rows from the same article/event in train and test",
+      "evidence": "prepare_ner_dataset.py:416-430: random.shuffle over public+silver+weak rows, then 80/10/10; no article/sentence-source grouping; WikiANN rows are re-shuffled across its own splits",
+      "basis": "NER test F1 0.841 (HISTORICAL_UNVERIFIED) is not a held-out-article estimate",
+      "evidence_status": "confirmed_by_code(mechanism); needs_data(prevalence)",
+      "tool": "adapt audit_leakage to ner_{train,test}.jsonl",
+      "data_needed": "data/generic/processed/ner_*.jsonl",
+      "evidence_from_data": "17.4% of test sentences are exact duplicates of training sentences; WikiANN's own train/validation/test partitions were pooled (training contains 8,773 wikiann_test rows; test contains 2,991 wikiann_train rows). On the 1,000-row prediction sample, duplicate sentences score F1 0.953 vs 0.813 for non-duplicates."
+    },
+    "re_split_granularity": {
+      "status": "FAIL (severe)",
+      "summary": "several entity-pair rows from one sentence in train and test",
+      "evidence": "prepare_re_dataset.py:341-345: row-level shuffle of (sentence, head, tail) rows then 80/10/10; negatives sampled 2:1 from the same sentences",
+      "basis": "RE macro-F1 0.782 / accuracy 0.939 are likely optimistic; same sentence (and [E1]/[E2]-marked variants) can appear on both sides",
+      "evidence_status": "confirmed_by_code(mechanism); needs_data(prevalence)",
+      "tool": "adapt audit_leakage to re_{train,test}.jsonl",
+      "data_needed": "data/generic/processed/re_*.jsonl",
+      "evidence_from_data": "97.1% (12,017/12,373) of test pairs share their sentence with a training pair; 2,150 (17.4%) share sentence+head+tail; 7,733 unique test sentences vs 19,279 train."
+    },
+    "relevance_label_validity": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "unverified easy negatives treated as ground truth",
+      "evidence": "colab_build_classifiers cell 10: random corpus articles never sent to the LLM are labelled 0; notebook source N_RANDOM_NEG=20,000 vs logged output 6,000",
+      "basis": "reported relevance F1 mixes teacher agreement with an assumption; a true event among the easy negatives is a label error",
+      "evidence_status": "confirmed_by_code",
+      "evidence_from_data": "Published relevance uses Pass-1 rows only (no random negatives); teacher event rate differs by teacher (Qwen-7B 58.6% vs Qwen-14B 91.1% vs unlogged 78.6%) and by language (bn 78.3% vs en 27.4%)."
+    },
+    "evaluation_set_composition_blend": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "blended evidence metric dominated by easy public rows",
+      "evidence": "evaluation-status.md s3: domain R@1 0.811 vs public 0.96-0.98 vs blended 0.892",
+      "basis": "use the domain slice only",
+      "evidence_status": "documented"
+    }
+  },
+  "overall": {
+    "fail": [
+      "ner_split_granularity (17.4% duplicate test sentences)",
+      "re_split_granularity (97.1% shared sentences)",
+      "near_duplicate_syndicated (relevance: 9 cross-split pairs)"
+    ],
+    "structural_risk": [
+      "event_incident_cluster_overlap",
+      "source_outlet_leakage",
+      "relevance_label_validity",
+      "evaluation_set_composition_blend"
+    ],
+    "not_run": [
+      "event-type near-duplicate audit on the reconstructed split",
+      "cluster overlap (needs incident ids)"
+    ],
+    "pass": [
+      "relevance exact duplicates",
+      "article-id overlap",
+      "evidence document overlap",
+      "relevance label conflicts",
+      "prompt-example overlap"
+    ]
+  },
+  "recommended_actions": [
+    "Run audit_leakage on the three distill parquets and on ner/re jsonl; keep the JSON output as the final 11_LEAKAGE_AUDIT.json (this file is the static phase).",
+    "Re-split relevance/event-type by incident or near-duplicate cluster; select thresholds on a validation slice disjoint from the reported test slice; re-score INT8 bundles.",
+    "Re-split NER and RE by article, not by row; regenerate their test metrics.",
+    "Write a split manifest (article_id lists + sha256) at training time for every released bundle.",
+    "Treat Gold-300 (separate incident groups, chosen after the freeze) as the only leakage-controlled evaluation."
+  ],
+  "drive_intake_update": {
+    "date_utc": "2026-12-25",
+    "facts": [
+      "NER test sample (1,000 sentences) contains rows labelled wikiann_train (472), wikiann_validation (179) and wikiann_test (170): WikiANN's own splits were pooled and reshuffled; train/test near-duplicate overlap is therefore possible (size NEEDS_DATA).",
+      "Relevance lineage-A test set is n=1,124 (Pass-1 rows only); the Aug-11 INT8 rescoring used 4,038 rows from a different dataset: the HEAD rescoring is NOT the evaluation of the published relevance bundle's held-out split.",
+      "Evidence test file has no article_id column: the news-domain ranking cannot be audited or recomputed; same-article leakage within the test cannot be checked from this file.",
+      "No train-side files were supplied, so no cross-split duplicate check could be run (NOT_RUN remains)."
+    ]
+  },
+  "real_data_phase": {
+    "date_utc": "2026-12-25",
+    "source": "Drive root folder (22_ROOT_FOLDER_INTAKE.md)",
+    "note": "Checks below were run on real splits where files were available. Aggregates only; no text."
+  }
+}

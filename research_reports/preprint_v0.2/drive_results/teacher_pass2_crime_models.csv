@@ -1,0 +1,4 @@
+pm,successful_calls,pass_
+ollama/qwen2.5:7b-instruct,825,pass2_crime
+openrouter/meta-llama/llama-3.3-70b-instruct,226,pass2_crime
+vllm/Qwen/Qwen2.5-14B-Instruct-AWQ,643,pass2_crime

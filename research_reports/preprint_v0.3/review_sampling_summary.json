@@ -1,0 +1,132 @@
+{
+  "status": "RECOMPUTED (real run; sampling frame only -- NO human judgments exist)",
+  "seed": 13,
+  "protocol_for_decisions": "P3_relaxed (corrected rules) + e2e_v2 shadow",
+  "n_cases": 100,
+  "strata": [
+    {
+      "stratum": "SR",
+      "description": "spurious relation: predicted comparable relation with no reference counterpart",
+      "population_N_h": 22164,
+      "planned_n": 8,
+      "sampled_n_h": 8,
+      "inclusion_probability": 0.00036094567767550983
+    },
+    {
+      "stratum": "MP",
+      "description": "missing prediction: reference value with no predicted value for the field in the aligned pair",
+      "population_N_h": 3782,
+      "planned_n": 8,
+      "sampled_n_h": 8,
+      "inclusion_probability": 0.0021152829190904283
+    },
+    {
+      "stratum": "RO:R_GEO_DISTRICT",
+      "description": "relaxed-only match (corrected rule R_GEO_DISTRICT)",
+      "population_N_h": 565,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.007079646017699115
+    },
+    {
+      "stratum": "RO:R_GEO_SKEL",
+      "description": "relaxed-only match (corrected rule R_GEO_SKEL)",
+      "population_N_h": 137,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.029197080291970802
+    },
+    {
+      "stratum": "RO:R_CAT_SUBSET",
+      "description": "relaxed-only match (corrected rule R_CAT_SUBSET)",
+      "population_N_h": 143,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.027972027972027972
+    },
+    {
+      "stratum": "RO:R_NUM_REL10",
+      "description": "relaxed-only match (corrected rule R_NUM_REL10)",
+      "population_N_h": 6,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.6666666666666666
+    },
+    {
+      "stratum": "V2R:num",
+      "description": "rejected by corrected P3 but accepted by e2e_v2 relaxed: numeric",
+      "population_N_h": 86,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.046511627906976744
+    },
+    {
+      "stratum": "V2R:cat",
+      "description": "rejected by corrected P3 but accepted by e2e_v2 relaxed: categorical",
+      "population_N_h": 5,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.8
+    },
+    {
+      "stratum": "V2R:loc",
+      "description": "rejected by corrected P3 but accepted by e2e_v2 relaxed: location",
+      "population_N_h": 2757,
+      "planned_n": 4,
+      "sampled_n_h": 4,
+      "inclusion_probability": 0.0014508523757707653
+    },
+    {
+      "stratum": "NM",
+      "description": "numerical mismatch: both sides numeric, unequal, rejected by P3 and by e2e_v2",
+      "population_N_h": 492,
+      "planned_n": 10,
+      "sampled_n_h": 10,
+      "inclusion_probability": 0.02032520325203252
+    },
+    {
+      "stratum": "BL",
+      "description": "Bangla-English location pair (cross-script), any decision except relaxed/v2-only already stratified",
+      "population_N_h": 8652,
+      "planned_n": 10,
+      "sampled_n_h": 10,
+      "inclusion_probability": 0.001155802126675913
+    },
+    {
+      "stratum": "RJ",
+      "description": "rejected pair (other fields/locations): both values present, evaluator rejected",
+      "population_N_h": 1753,
+      "planned_n": 8,
+      "sampled_n_h": 8,
+      "inclusion_probability": 0.004563605248146035
+    },
+    {
+      "stratum": "EX",
+      "description": "exact (strict) match",
+      "population_N_h": 9931,
+      "planned_n": 12,
+      "sampled_n_h": 12,
+      "inclusion_probability": 0.0012083375289497532
+    },
+    {
+      "stratum": "EV9",
+      "description": "ambiguous event alignment: blind alignment and e2e_v2 similarity pick different reference events",
+      "population_N_h": 486,
+      "planned_n": 8,
+      "sampled_n_h": 8,
+      "inclusion_probability": 0.01646090534979424
+    },
+    {
+      "stratum": "EV6",
+      "description": "different events within the same article (>=2 reference events), blind alignment agrees with v2",
+      "population_N_h": 964,
+      "planned_n": 8,
+      "sampled_n_h": 8,
+      "inclusion_probability": 0.008298755186721992
+    }
+  ],
+  "disjointness": "first matching stratum in the listed order is assigned",
+  "n_articles_in_sample": 100,
+  "articles_missing_context": 0,
+  "population_total_items": 51923
+}

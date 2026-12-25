@@ -1,0 +1,181 @@
+{
+ "evidence": {
+  "definition": "test rows whose normalised sentence occurs in the training split are removed (leaked)",
+  "original_all": {
+   "n": 13469,
+   "pos": 3578,
+   "precision": 0.5927,
+   "recall": 0.8155,
+   "f1": 0.6865,
+   "roc_auc": 0.8942,
+   "f1_ci95_grouped_by_source_target": [
+    0.6463,
+    0.8073
+   ]
+  },
+  "removed_rows": 1898,
+  "removed_rate": 0.1409,
+  "filtered_all": {
+   "n": 11571,
+   "pos": 3123,
+   "precision": 0.5624,
+   "recall": 0.7989,
+   "f1": 0.6601,
+   "roc_auc": 0.8707,
+   "f1_ci95_grouped_by_source_target": [
+    0.6271,
+    0.7694
+   ]
+  },
+  "removed_only": {
+   "n": 1898,
+   "pos": 455,
+   "precision": 0.8686,
+   "recall": 0.9297,
+   "f1": 0.8981,
+   "roc_auc": 0.986
+  },
+  "source=fever": {
+   "original": {
+    "n": 1840,
+    "pos": 460,
+    "precision": 0.913,
+    "recall": 0.9348,
+    "f1": 0.9237,
+    "roc_auc": 0.989
+   },
+   "filtered": {
+    "n": 40,
+    "pos": 31,
+    "precision": 1.0,
+    "recall": 0.9032,
+    "f1": 0.9492,
+    "roc_auc": 0.9964
+   },
+   "removed": 1800
+  },
+  "source=hotpot": {
+   "original": {
+    "n": 1361,
+    "pos": 341,
+    "precision": 0.724,
+    "recall": 0.8152,
+    "f1": 0.7669,
+    "roc_auc": 0.937
+   },
+   "filtered": {
+    "n": 1344,
+    "pos": 331,
+    "precision": 0.7181,
+    "recall": 0.8157,
+    "f1": 0.7638,
+    "roc_auc": 0.9363
+   },
+   "removed": 17
+  },
+  "source=newsintel": {
+   "original": {
+    "n": 7555,
+    "pos": 2046,
+    "precision": 0.4899,
+    "recall": 0.761,
+    "f1": 0.5961,
+    "roc_auc": 0.8121
+   },
+   "filtered": {
+    "n": 7479,
+    "pos": 2032,
+    "precision": 0.4917,
+    "recall": 0.7608,
+    "f1": 0.5974,
+    "roc_auc": 0.8128
+   },
+   "removed": 76
+  },
+  "source=redocred": {
+   "original": {
+    "n": 2713,
+    "pos": 731,
+    "precision": 0.7337,
+    "recall": 0.8933,
+    "f1": 0.8057,
+    "roc_auc": 0.957
+   },
+   "filtered": {
+    "n": 2708,
+    "pos": 729,
+    "precision": 0.7331,
+    "recall": 0.893,
+    "f1": 0.8052,
+    "roc_auc": 0.9569
+   },
+   "removed": 5
+  },
+  "newsintel_bn": {
+   "original": {
+    "n": 6237,
+    "pos": 1711,
+    "precision": 0.479,
+    "recall": 0.761,
+    "f1": 0.5879,
+    "roc_auc": 0.7997
+   },
+   "filtered": {
+    "n": 6167,
+    "pos": 1698,
+    "precision": 0.4808,
+    "recall": 0.7609,
+    "f1": 0.5893,
+    "roc_auc": 0.8005
+   }
+  },
+  "newsintel_en": {
+   "original": {
+    "n": 1318,
+    "pos": 335,
+    "precision": 0.5543,
+    "recall": 0.7612,
+    "f1": 0.6415,
+    "roc_auc": 0.8675
+   },
+   "filtered": {
+    "n": 1312,
+    "pos": 334,
+    "precision": 0.5558,
+    "recall": 0.7605,
+    "f1": 0.6422,
+    "roc_auc": 0.8675
+   }
+  }
+ },
+ "relevance": {
+  "published_confusion": {
+   "tp": 720,
+   "fp": 103,
+   "fn": 28,
+   "tn": 273
+  },
+  "test_rows_with_near_dup_in_train": 6,
+  "test_rows_in_any_cross_partition_near_dup": 7,
+  "bounds_removing_6_rows": {
+   "baseline_f1": 0.9166,
+   "min_f1_after_removal": 0.916,
+   "max_f1_after_removal": 0.9201,
+   "max_abs_change": 0.0035
+  },
+  "bounds_removing_7_rows": {
+   "baseline_f1": 0.9166,
+   "min_f1_after_removal": 0.9159,
+   "max_f1_after_removal": 0.9207,
+   "max_abs_change": 0.0041
+  },
+  "incident_overlap_test_articles": 25,
+  "bounds_removing_25_rows": {
+   "baseline_f1": 0.9166,
+   "min_f1_after_removal": 0.9139,
+   "max_f1_after_removal": 0.9314,
+   "max_abs_change": 0.0148
+  },
+  "note": "exact rows not recoverable from the audit counts: worst/best case over which rows are removed"
+ }
+}

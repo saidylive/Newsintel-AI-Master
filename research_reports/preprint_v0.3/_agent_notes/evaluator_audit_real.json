@@ -1,0 +1,103 @@
+{
+  "status": "RECOMPUTED (real data); counts describe rule categories, NOT verified errors",
+  "relaxed_only_by_class": {
+    "TOTAL": 3516,
+    "cat:overlap_stop_tokens_only": 1,
+    "cat:partial_overlap_not_subset": 6,
+    "cat:subset_hypernym": 125,
+    "loc:ambiguous_multi_candidate": 517,
+    "loc:resolved_same_district_or_entity_names_differ": 1550,
+    "loc:single_word_fallback": 1018,
+    "loc:skeleton": 227,
+    "num:abs1_only_ref_lt10": 64,
+    "num:rel10": 6,
+    "num:rel10_ref_lt20": 2
+  },
+  "relaxed_only_relations_by_class": {
+    "TOTAL": 2266,
+    "cat:overlap_stop_tokens_only": 1,
+    "cat:partial_overlap_not_subset": 6,
+    "cat:subset_hypernym": 128,
+    "loc:ambiguous_multi_candidate": 346,
+    "loc:resolved_same_district_or_entity_names_differ": 952,
+    "loc:single_word_fallback": 661,
+    "loc:skeleton": 166,
+    "num:abs1_only_ref_lt10": 3,
+    "num:rel10": 1,
+    "num:rel10_ref_lt20": 2
+  },
+  "relaxed_only_by_field_class": {
+    "field|crime_subtype|cat:subset_hypernym": 26,
+    "field|crop_name|cat:subset_hypernym": 6,
+    "field|death_count|num:abs1_only_ref_lt10": 58,
+    "field|death_count|num:rel10": 3,
+    "field|death_count|num:rel10_ref_lt20": 1,
+    "field|disaster_subtype|cat:overlap_stop_tokens_only": 1,
+    "field|disaster_subtype|cat:subset_hypernym": 10,
+    "field|injury_count|num:abs1_only_ref_lt10": 6,
+    "field|injury_count|num:rel10": 3,
+    "field|injury_count|num:rel10_ref_lt20": 1,
+    "field|location|loc:ambiguous_multi_candidate": 517,
+    "field|location|loc:resolved_same_district_or_entity_names_differ": 1550,
+    "field|location|loc:single_word_fallback": 1018,
+    "field|location|loc:skeleton": 227,
+    "field|vehicles_involved|cat:partial_overlap_not_subset": 6,
+    "field|vehicles_involved|cat:subset_hypernym": 83
+  },
+  "tp_exact_vs_relaxed": {
+    "field:affected_count:exact_tp": 0,
+    "field:affected_count:relaxed_tp": 0,
+    "field:crime_subtype:exact_tp": 1705,
+    "field:crime_subtype:relaxed_tp": 1712,
+    "field:crop_name:exact_tp": 3,
+    "field:crop_name:relaxed_tp": 9,
+    "field:death_count:exact_tp": 628,
+    "field:death_count:relaxed_tp": 690,
+    "field:disaster_subtype:exact_tp": 780,
+    "field:disaster_subtype:relaxed_tp": 784,
+    "field:injury_count:exact_tp": 318,
+    "field:injury_count:relaxed_tp": 328,
+    "field:location:exact_tp": 1100,
+    "field:location:relaxed_tp": 4412,
+    "field:vehicles_involved:exact_tp": 1397,
+    "field:vehicles_involved:relaxed_tp": 1453,
+    "field:yield_value:exact_tp": 0,
+    "field:yield_value:relaxed_tp": 0
+  },
+  "normalization_probes": {
+    "numeric_parse": {
+      "pred_str_count_values": 545,
+      "v2_parses_strict_rejects": 3,
+      "rejected_age_or_measure_suffix": 3
+    },
+    "number_word_a_an": 0,
+    "reference_zero_vs_null": {
+      "injury_count_null": 8207,
+      "affected_count_null": 9537,
+      "death_count_null": 5834,
+      "death_count_zero": 6
+    },
+    "prediction_zero": {
+      "affected_pred_zero": 1,
+      "deaths_pred_zero": 4
+    },
+    "unicode": {
+      "pred_locations": 34060,
+      "nfkc_differs_from_nfc": 28,
+      "contains_zwj_zwnj": 1,
+      "ref_locations": 8826
+    },
+    "vocab_to_other": {
+      "pred_crime_type_mapped_to_other": 17,
+      "pred_disaster_type_mapped_to_other": 16
+    },
+    "gazetteer_prediction_locations": {
+      "pred_location_segments_distinct": 15032,
+      "resolved_unique": 2340,
+      "unresolved": 12475,
+      "ambiguous_name_multi_district": 217,
+      "v2_resolved_via_single_word_fallback": 602,
+      "v2_resolved_via_skeleton": 48
+    }
+  }
+}

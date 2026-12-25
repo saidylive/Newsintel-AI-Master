@@ -1,0 +1,4 @@
+pm,successful_calls,pass_
+ollama/qwen2.5:7b-instruct,20,pass2_crop_report
+openrouter/meta-llama/llama-3.3-70b-instruct,15,pass2_crop_report
+vllm/Qwen/Qwen2.5-14B-Instruct-AWQ,23,pass2_crop_report

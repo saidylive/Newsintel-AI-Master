@@ -1,0 +1,51 @@
+{
+ "CRIME_TYPE": {
+  "tp": 41,
+  "fp": 7,
+  "fn": 0,
+  "f1": 0.9213,
+  "support": 41
+ },
+ "CROP": {
+  "tp": 2,
+  "fp": 0,
+  "fn": 1,
+  "f1": 0.8,
+  "support": 3
+ },
+ "DATE": {
+  "tp": 11,
+  "fp": 15,
+  "fn": 4,
+  "f1": 0.5366,
+  "support": 15
+ },
+ "DISASTER_TYPE": {
+  "tp": 29,
+  "fp": 2,
+  "fn": 0,
+  "f1": 0.9667,
+  "support": 29
+ },
+ "LOCATION": {
+  "tp": 51,
+  "fp": 35,
+  "fn": 24,
+  "f1": 0.6335,
+  "support": 75
+ },
+ "NUMBER": {
+  "tp": 25,
+  "fp": 5,
+  "fn": 3,
+  "f1": 0.8621,
+  "support": 28
+ },
+ "VEHICLE": {
+  "tp": 49,
+  "fp": 8,
+  "fn": 6,
+  "f1": 0.875,
+  "support": 55
+ }
+}

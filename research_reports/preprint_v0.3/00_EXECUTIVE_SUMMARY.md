@@ -1,0 +1,20 @@
+# 00 — Executive summary: scientific validation and leakage remediation (v0.3)
+
+**Scope.** Resolve the training–test leakage found in v0.2, validate the revised end-to-end evaluator, run the inexpensive baselines, and prepare Gold-300. Executed on a CPU-only container with the private Drive data; **nothing was trained on a GPU, no human labels exist, and no paid API was used.** Nothing was committed or published.
+
+## What was done and verified
+* **Leakage audit + remediation (all five datasets).** Deterministic grouped splits (v3) with manifests that rebuild identically from the original files: NER 17.44% duplicate test sentences → 0 (and WikiANN's pooled partitions restored); RE 97.12% shared-sentence test pairs → 0; evidence 14.09% → 0 (FEVER nearly disappears from valid/test); relevance/event-type 0.5%/0.2% near-duplicate test rows → 0 and 60 incident keys no longer span partitions. `leakage_free_claim` remains **false**: no document ids for RE/NER, weak-dictionary provenance unverifiable, cross-task contamination (564 evidence-test documents are relevance-train articles), no temporal/source hold-out.
+* **Costs of the fix:** Bengali NER evaluation drops to 278 test sentences (16 news); evidence must be reported on news only; RE still has 5 of 19 relations without test support.
+* **Before/after, without retraining XLM-R:** published relevance and event-type results are robust (leak ≤ 0.5% of rows; relevance F1 changes ≤ 0.004–0.015 in the worst case); evidence pooled F1 0.687 → 0.660 once leaked rows are removed while the news-domain F1 stays 0.596 → 0.597; on the NER prediction sample duplicates score 0.953 vs 0.813. A CPU proxy classifier trained on both versions: NER F1 0.602 → 0.508 [0.498, 0.517] (Bengali 0.818 → 0.552), RE macro-F1 0.872 → 0.806 (CIs overlap) — **evaluation-design sensitivity, not XLM-R performance, and test composition also changed.**
+* **Evaluator audit.** 14 defects in `e2e_v2` (3 High): ±1 count tolerance, ambiguous-district acceptance, and a headline "field_exact_match" that is actually the relaxed value. Four named protocols now exist (original / strict normalised / event-aligned strict / relaxed). On the 7,012-article run: **P2 (recommended primary, provisional): field match 0.311, relation F1 0.218, location F1 0.136, event recall 0.729**; the v2 relaxed headline (0.320 / 0.282 / 0.247) overstated relation and location. Cross-language normalisation alone explains +0.33 field match; the old 0.13 was mostly a cross-language artefact, but even under the strictest protocol casualty counts and locations agree poorly with the teacher.
+* **Baselines on both partitions:** relevance TF-IDF+LR F1 0.907 → 0.911, event-type 0.849 → 0.830; evidence news-domain conditioned-vs-unconditioned difference 0.013 [−0.003, 0.029] — no demonstrated benefit of target conditioning in the news domain.
+* **Gold-300:** 45 pilot + 225 test articles selected with training-overlap exclusions (270 of 300 slots; English 17.8%); blinded files built (private); **no annotation exists**.
+* **Tests:** 385 + 75 + 86 passed; 8 environment-only failures (sentence-transformers, fastapi); all new tests are synthetic.
+
+## What is NOT done (PENDING / AWAITING)
+1. **XLM-R retraining of NER and RE on v3** — PENDING (GPU). Notebook + `retrain_v3.py` (frozen config, validation-only selection, locked single test evaluation) are ready and smoke-tested with a random miniature model.
+2. **Human validation of the evaluator** — AWAITING_HUMAN_VALIDATION: 100 blinded cases built (private); two bilingual reviewers needed; validator script ready.
+3. **Gold-300 annotation** — owner decisions and the academic annotation guidelines are needed.
+
+## Recommended manuscript position
+Report v3 as the primary evaluation design, the historical numbers as historical, XLM-R v3 NER/RE as pending until run, and end-to-end figures as provisional silver-agreement under P2. Detailed guidance, allowed/forbidden claims and source artifacts: `19_MANUSCRIPT_CONTEXT_TRANSFER.md`. Blockers: `17_REMAINING_BLOCKERS.md`.

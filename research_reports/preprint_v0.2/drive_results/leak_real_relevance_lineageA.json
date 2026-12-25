@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "tool": "ml.evaluation.audit_leakage",
+  "created_utc": "2026-12-25T13:46:58Z",
+  "task": "relevance",
+  "scheme": "training_lineage",
+  "synthetic": false,
+  "input": {
+    "rows": 11240,
+    "columns": [
+      "text",
+      "label",
+      "article_id"
+    ],
+    "path": "relevance_lineageA.parquet",
+    "sha256": "ccaf71460178296b3300db89c63a8140bd2321f7439a6dcc2e331f522abb18e5"
+  },
+  "params": {
+    "near_threshold": 0.8,
+    "shingle_words": 5,
+    "max_block": 2000,
+    "normalization": "NFKC+casefold+strip ZW+punct->space (Bengali block kept)",
+    "hash": "sha1(normalized)[:12]",
+    "cluster_col": null,
+    "source_col": null,
+    "target_col": null
+  },
+  "splits": {
+    "train": {
+      "rows": 8992,
+      "groups": 8992
+    },
+    "valid": {
+      "rows": 1124,
+      "groups": 1124
+    },
+    "test": {
+      "rows": 1124,
+      "groups": 1124
+    }
+  },
+  "checks": {
+    "split_granularity": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "split is ROW-level (train_test_split over row indices), not group-level: same-article, same-event and syndicated rows can straddle train/test",
+      "counts": {
+        "unit": "row"
+      },
+      "examples": [],
+      "reason": null,
+      "refs": [
+        "ml/evaluation/eval_bundles.py:92"
+      ]
+    },
+    "exact_duplicates": {
+      "status": "PASS",
+      "summary": "0 normalized-text hash(es) occur in more than one split",
+      "counts": {
+        "hash_groups_across_splits": 0,
+        "rows_involved": 0,
+        "rows_checked": 11240
+      },
+      "examples": [],
+      "reason": null,
+      "refs": []
+    },
+    "near_duplicates": {
+      "status": "FAIL",
+      "summary": "9 cross-split near-duplicate pair(s) at Jaccard>=0.8",
+      "counts": {
+        "pairs_cross_split": 9,
+        "docs_checked": 11240,
+        "docs": 11240,
+        "blocks": 444242,
+        "blocks_skipped": 0,
+        "pairs_verified": 15,
+        "threshold": 0.8,
+        "shingle_words": 5,
+        "unit": "row text",
+        "docs_in_any_pair": 18
+      },
+      "examples": [
+        {
+          "a": {
+            "row": 96,
+            "id": "kaggle__56ccad6ecfa92a19",
+            "split": "test"
+          },
+          "b": {
+            "row": 284,
+            "id": "kaggle__6ddbbf8451e790bf",
+            "split": "train"
+          },
+          "jaccard": 0.9533
+        },
+        {
+          "a": {
+            "row": 560,
+            "id": "kaggle__87c91f942212ded4",
+            "split": "test"
+          },
+          "b": {
+            "row": 2443,
+            "id": "bdaily_en__87c91f942212ded4",
+            "split": "train"
+          },
+          "jaccard": 0.9237
+        },
+        {
+          "a": {
+            "row": 561,
+            "id": "kaggle__267fcacbcdf151c9",
+            "split": "valid"
+          },
+          "b": {
+            "row": 2444,
+            "id": "bdaily_en__267fcacbcdf151c9",
+            "split": "train"
+          },
+          "jaccard": 0.8801
+        },
+        {
+          "a": {
+            "row": 1406,
+            "id": "kaggle__02ad056732c6475e",
+            "split": "train"
+          },
+          "b": {
+            "row": 1408,
+            "id": "kaggle__45d60003a17c05d1",
+            "split": "test"
+          },
+          "jaccard": 0.929
+        },
+        {
+          "a": {
+            "row": 2429,
+            "id": "bdaily_en__7d09b5a6baca9cf3",
+            "split": "valid"
+          },
+          "b": {
+            "row": 2474,
+            "id": "bdaily_en__1750047c95627eaa",
+            "split": "train"
+          },
+          "jaccard": 0.8384
+        },
+        {
+          "a": {
+            "row": 4563,
+            "id": "bdpratidin__484215fb2e8d9d63",
+            "split": "test"
+          },
+          "b": {
+            "row": 4564,
+            "id": "bdpratidin__7a2a27a45a3733b4",
+            "split": "train"
+          },
+          "jaccard": 0.9853
+        },
+        {
+          "a": {
+            "row": 5634,
+            "id": "bdpratidin__7f04b17a03d9d337",
+            "split": "train"
+          },
+          "b": {
+            "row": 5637,
+            "id": "bdpratidin__488a3dd6acb637be",
+            "split": "test"
+          },
+          "jaccard": 0.9212
+        },
+        {
+          "a": {
+            "row": 5805,
+            "id": "bdpratidin__47a0970dae432e0b",
+            "split": "train"
+          },
+          "b": {
+            "row": 5808,
+            "id": "bdpratidin__97c1be8ab107908d",
+            "split": "test"
+          },
+          "jaccard": 0.8205
+        },
+        {
+          "a": {
+            "row": 8523,
+            "id": "bdnews24__973c1df5a4fed3db",
+            "split": "valid"
+          },
+          "b": {
+            "row": 8531,
+            "id": "bdnews24__0b412d888bbee5c7",
+            "split": "train"
+          },
+          "jaccard": 0.951
+        }
+      ],
+      "reason": null,
+      "refs": [],
+      "other_split_names": [
+        "test",
+        "valid"
+      ]
+    },
+    "id_overlap": {
+      "status": "PASS",
+      "summary": "0 id(s) appear in >1 split",
+      "counts": {
+        "ids_checked": 11240,
+        "ids_across_splits": 0
+      },
+      "examples": [],
+      "reason": null,
+      "refs": []
+    },
+    "cluster_overlap": {
+      "status": "NOT_RUN",
+      "summary": "event/incident-cluster overlap",
+      "counts": {},
+      "examples": [],
+      "reason": "no --cluster-col supplied (e.g. incident_id from newsintel_staging/pipeline/cluster.py:240)",
+      "refs": []
+    },
+    "source_overlap": {
+      "status": "NOT_RUN",
+      "summary": "source/outlet leakage",
+      "counts": {},
+      "examples": [],
+      "reason": "no --source-col supplied",
+      "refs": []
+    },
+    "prompt_example_overlap": {
+      "status": "PASS",
+      "summary": "no prompt literal appears in eval texts",
+      "counts": {
+        "snippets_scanned": 138,
+        "eval_rows_checked": 2248,
+        "eval_rows_containing_prompt_text": 0
+      },
+      "examples": [],
+      "reason": null,
+      "refs": [],
+      "note": "Pass-1/Pass-2 prompts in newsintel_staging/llm/prompts contain schema/instruction text and 'e.g.' fragments but no embedded few-shot article examples (zero-shot); this check scans every >=30-char prompt literal line for containment in evaluation texts."
+    },
+    "threshold_tuning_on_reported_rows": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "relevance threshold is selected on the same held-out 20% that eval_bundles later reports at that threshold (calibrate_thresholds._best_threshold on the test rows); reported F1 is therefore optimistically biased (selection on test)",
+      "counts": {
+        "selected_on": "test_20pct",
+        "reported_on": "test_20pct",
+        "same_rows": true
+      },
+      "examples": [],
+      "reason": null,
+      "refs": [
+        "ml/inference/calibrate_thresholds.py:111",
+        "ml/inference/calibrate_thresholds.py:119",
+        "ml/evaluation/eval_bundles.py:92",
+        "ml/evaluation/eval_bundles.py:99"
+      ]
+    },
+    "duplicate_text_label_conflicts": {
+      "status": "PASS",
+      "summary": "0 normalized text group(s) carry >1 label (0 across splits)",
+      "counts": {
+        "text_only": {
+          "groups": 11239,
+          "conflicting_label_groups": 0,
+          "conflicting_across_splits": 0,
+          "duplicate_groups_across_splits": 0
+        },
+        "text_and_target": null,
+        "primary_variant": "text_only"
+      },
+      "examples": [],
+      "reason": null,
+      "refs": [],
+      "note": "no target column: for target-conditioned evidence data the same sentence can legitimately carry different labels under different targets; supply --target-col to separate those."
+    }
+  },
+  "overall": {
+    "leakage_free_claim": false,
+    "failing": [
+      "near_duplicates"
+    ],
+    "structural_risks": [
+      "split_granularity",
+      "threshold_tuning_on_reported_rows"
+    ],
+    "not_run": [
+      "cluster_overlap",
+      "source_overlap"
+    ],
+    "statement": "No leakage-free claim is supported: see failing / structural_risks / not_run."
+  }
+}

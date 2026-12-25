@@ -1,0 +1,11 @@
+slice,sentences,gold_entities,precision,recall,f1,token_acc
+ALL(sample),1000,1382,0.814,0.8488,0.831,0.9401
+lang=bn,197,218,0.9,0.9083,0.9041,0.9346
+lang=en,803,1164,0.7985,0.8376,0.8176,0.9406
+source=newsintel_silver,132,246,0.7429,0.8455,0.7909,0.9458
+source=weak_dict,47,56,0.873,0.9821,0.9244,0.9923
+source=wikiann_test,170,238,0.8163,0.8403,0.8282,0.926
+source=wikiann_train,472,616,0.8228,0.8442,0.8333,0.9203
+source=wikiann_validation,179,226,0.8597,0.8407,0.8501,0.9314
+news-domain(newsintel_silver+weak_dict)|lang=en,177,300,0.7706,0.8733,0.8187,0.9605
+news-domain(newsintel_silver+weak_dict)|lang=bn,2,2,0.3333,0.5,0.4,0.9268

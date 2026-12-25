@@ -1,0 +1,15 @@
+{
+ "lines_parsed": 26854,
+ "bad_lines": 1,
+ "first_ts": "2026-05-24T10:36:43.054+00:00",
+ "last_ts": "2026-07-09T14:05:45.118+00:00",
+ "errors": 2369,
+ "error_rate": 0.0882,
+ "unique_request_hashes": 19037,
+ "tokens_in": 25036346,
+ "tokens_out": 4511286,
+ "cost_usd": 0.364073,
+ "pass1_rows": 11240,
+ "pass1_rows_with_logged_successful_call": 7286,
+ "pass1_articles_labelled_by_>1_model": 29
+}

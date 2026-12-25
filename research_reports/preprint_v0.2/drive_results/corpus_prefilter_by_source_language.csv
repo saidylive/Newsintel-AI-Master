@@ -1,0 +1,8 @@
+language,source,cleaned,prefilter_kept,keep_rate
+bn,bdnews24,393771,29019,0.0737
+bn,bdpratidin,96350,5160,0.0536
+bn,prothomalo,184453,10083,0.0547
+en,newagebd,115,18,0.1565
+en,thedailystar,6616,939,0.1419
+en,thefinancialexpress,2716,604,0.2224
+en,unknown,1160,284,0.2448

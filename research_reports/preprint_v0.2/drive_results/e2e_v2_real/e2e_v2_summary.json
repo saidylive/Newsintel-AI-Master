@@ -1,0 +1,559 @@
+{
+  "legacy": {
+    "aligned_pairs": 7012,
+    "event_type_accuracy": 0.772,
+    "entity_f1": {
+      "locations_exact": 0.016,
+      "locations_partial": 0.054
+    },
+    "entity_precision_recall": {
+      "exact": {
+        "precision": 0.014,
+        "recall": 0.097
+      },
+      "partial": {
+        "precision": 0.045,
+        "recall": 0.153
+      }
+    },
+    "relation_f1": 0.032,
+    "relation_precision_recall": [
+      0.033,
+      0.039
+    ],
+    "field_exact_match": 0.132,
+    "field_denominator": 8348
+  },
+  "v2": {
+    "event_alignment": {
+      "matched": 6958,
+      "pred": 7012,
+      "ref": 9617,
+      "unmatched_pred": 54,
+      "unmatched_ref": 2659,
+      "event_precision": 0.9922989161437535,
+      "event_recall": 0.7235104502443589
+    },
+    "event_type": {
+      "accuracy_supported_classes": 0.7796585648148148,
+      "n_supported_aligned": 6912,
+      "accuracy_all_aligned_incl_unsupported": 0.7788157516527738,
+      "n_aligned": 6958,
+      "per_class": {
+        "accident": {
+          "support": 2234,
+          "recall": 0.8585496866606983,
+          "precision_excl_crop_refs": 0.7743237787646347,
+          "precision_incl_crop_refs": 0.7743237787646347,
+          "f1_excl_crop_refs": 0.8142644873699851
+        },
+        "disaster": {
+          "support": 1287,
+          "recall": 0.6853146853146853,
+          "precision_excl_crop_refs": 0.8432122370936902,
+          "precision_incl_crop_refs": 0.8392007611798288,
+          "f1_excl_crop_refs": 0.7561080154307758
+        },
+        "crime": {
+          "support": 3391,
+          "recall": 0.7634915953995871,
+          "precision_excl_crop_refs": 0.9911944869831547,
+          "precision_incl_crop_refs": 0.9911944869831547,
+          "f1_excl_crop_refs": 0.862568715642179
+        }
+      },
+      "unsupported_types": {
+        "crop_report": {
+          "aligned": 46,
+          "predicted_as": {
+            "crop_report": 30,
+            "disaster": 5,
+            "unknown": 11
+          },
+          "unmatched": 15,
+          "total_refs": 61
+        }
+      },
+      "confusion": {
+        "accident->accident": 1918,
+        "accident->crime": 15,
+        "accident->crop_report": 7,
+        "accident->disaster": 119,
+        "accident->unknown": 175,
+        "crime->accident": 399,
+        "crime->crime": 2589,
+        "crime->crop_report": 4,
+        "crime->disaster": 45,
+        "crime->unknown": 354,
+        "crop_report->crop_report": 30,
+        "crop_report->disaster": 5,
+        "crop_report->unknown": 11,
+        "disaster->accident": 160,
+        "disaster->crime": 8,
+        "disaster->crop_report": 27,
+        "disaster->disaster": 882,
+        "disaster->unknown": 210
+      }
+    },
+    "fields": {
+      "exact": {
+        "per_field": {
+          "affected_count": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "n_ref": 80,
+            "n_pred": 4,
+            "coverage_refs_with_field": 80
+          },
+          "crime_subtype": {
+            "precision": 0.4282843506656619,
+            "recall": 0.39222452265930524,
+            "f1": 0.409462055715658,
+            "tp": 1705,
+            "n_ref": 4347,
+            "n_pred": 3981,
+            "coverage_refs_with_field": 4347
+          },
+          "crop_name": {
+            "precision": 0.13043478260869565,
+            "recall": 0.05,
+            "f1": 0.07228915662650602,
+            "tp": 3,
+            "n_ref": 60,
+            "n_pred": 23,
+            "coverage_refs_with_field": 60
+          },
+          "death_count": {
+            "precision": 0.39373040752351096,
+            "recall": 0.16600581549035157,
+            "f1": 0.23354406842692452,
+            "tp": 628,
+            "n_ref": 3783,
+            "n_pred": 1595,
+            "coverage_refs_with_field": 3783
+          },
+          "disaster_subtype": {
+            "precision": 0.36619718309859156,
+            "recall": 0.5627705627705628,
+            "f1": 0.4436860068259386,
+            "tp": 780,
+            "n_ref": 1386,
+            "n_pred": 2130,
+            "coverage_refs_with_field": 1386
+          },
+          "injury_count": {
+            "precision": 0.5282392026578073,
+            "recall": 0.225531914893617,
+            "f1": 0.31610337972166996,
+            "tp": 318,
+            "n_ref": 1410,
+            "n_pred": 602,
+            "coverage_refs_with_field": 1410
+          },
+          "location": {
+            "precision": 0.04079513425307818,
+            "recall": 0.12463176977113075,
+            "f1": 0.061469684269348984,
+            "tp": 1100,
+            "n_ref": 8826,
+            "n_pred": 26964,
+            "coverage_refs_with_field": 8826
+          },
+          "vehicles_involved": {
+            "precision": 0.29244295583001884,
+            "recall": 0.31078976640711903,
+            "f1": 0.3013373597929249,
+            "tp": 1397,
+            "n_ref": 4495,
+            "n_pred": 4777,
+            "coverage_refs_with_field": 3100
+          },
+          "yield_value": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "n_ref": 6,
+            "n_pred": 68,
+            "coverage_refs_with_field": 6
+          }
+        },
+        "micro_accuracy_on_refs": 0.310335967109912,
+        "micro_n_ref": 15567,
+        "macro_recall": 0.21341532277761946,
+        "location": {
+          "precision": 0.04079513425307818,
+          "recall": 0.12463176977113075,
+          "f1": 0.061469684269348984,
+          "tp": 1100,
+          "n_ref": 8826,
+          "n_pred": 26964,
+          "coverage_refs_with_field": 8826
+        }
+      },
+      "relaxed": {
+        "per_field": {
+          "affected_count": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "n_ref": 80,
+            "n_pred": 4,
+            "coverage_refs_with_field": 80
+          },
+          "crime_subtype": {
+            "precision": 0.4300427028384828,
+            "recall": 0.3938348286174373,
+            "f1": 0.41114313160422666,
+            "tp": 1712,
+            "n_ref": 4347,
+            "n_pred": 3981,
+            "coverage_refs_with_field": 4347
+          },
+          "crop_name": {
+            "precision": 0.391304347826087,
+            "recall": 0.15,
+            "f1": 0.21686746987951808,
+            "tp": 9,
+            "n_ref": 60,
+            "n_pred": 23,
+            "coverage_refs_with_field": 60
+          },
+          "death_count": {
+            "precision": 0.43260188087774293,
+            "recall": 0.1823949246629659,
+            "f1": 0.25660096690219414,
+            "tp": 690,
+            "n_ref": 3783,
+            "n_pred": 1595,
+            "coverage_refs_with_field": 3783
+          },
+          "disaster_subtype": {
+            "precision": 0.36807511737089205,
+            "recall": 0.5656565656565656,
+            "f1": 0.4459613196814562,
+            "tp": 784,
+            "n_ref": 1386,
+            "n_pred": 2130,
+            "coverage_refs_with_field": 1386
+          },
+          "injury_count": {
+            "precision": 0.5448504983388704,
+            "recall": 0.2326241134751773,
+            "f1": 0.3260437375745527,
+            "tp": 328,
+            "n_ref": 1410,
+            "n_pred": 602,
+            "coverage_refs_with_field": 1410
+          },
+          "location": {
+            "precision": 0.16362557484052812,
+            "recall": 0.49988669839111716,
+            "f1": 0.24654931545124337,
+            "tp": 4412,
+            "n_ref": 8826,
+            "n_pred": 26964,
+            "coverage_refs_with_field": 8826
+          },
+          "vehicles_involved": {
+            "precision": 0.30416579443165165,
+            "recall": 0.3232480533926585,
+            "f1": 0.31341673856773083,
+            "tp": 1453,
+            "n_ref": 4495,
+            "n_pred": 4777,
+            "coverage_refs_with_field": 3100
+          },
+          "yield_value": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "n_ref": 6,
+            "n_pred": 68,
+            "coverage_refs_with_field": 6
+          }
+        },
+        "micro_accuracy_on_refs": 0.319650542814929,
+        "micro_n_ref": 15567,
+        "macro_recall": 0.23096981072560058,
+        "location": {
+          "precision": 0.16362557484052812,
+          "recall": 0.49988669839111716,
+          "f1": 0.24654931545124337,
+          "tp": 4412,
+          "n_ref": 8826,
+          "n_pred": 26964,
+          "coverage_refs_with_field": 8826
+        }
+      }
+    },
+    "relations": {
+      "exact": {
+        "per_relation": {
+          "OCCURRED_IN": {
+            "precision": 0.06153384361398769,
+            "recall": 0.09290731928393384,
+            "f1": 0.07403394727338389,
+            "tp": 820,
+            "n_ref": 8826,
+            "n_pred": 13326
+          },
+          "INVOLVES_VEHICLE": {
+            "precision": 0.26329588014981276,
+            "recall": 0.3127919911012236,
+            "f1": 0.2859176410777834,
+            "tp": 1406,
+            "n_ref": 4495,
+            "n_pred": 5340
+          },
+          "HAS_CRIME_TYPE": {
+            "precision": 0.4084474885844749,
+            "recall": 0.4115481941568898,
+            "f1": 0.4099919789160078,
+            "tp": 1789,
+            "n_ref": 4347,
+            "n_pred": 4380
+          },
+          "HAS_DISASTER_TYPE": {
+            "precision": 0.2384728340675477,
+            "recall": 0.5858585858585859,
+            "f1": 0.33896890002087243,
+            "tp": 812,
+            "n_ref": 1386,
+            "n_pred": 3405
+          },
+          "HAS_CROP": {
+            "precision": 0.009259259259259259,
+            "recall": 0.05,
+            "f1": 0.015625,
+            "tp": 3,
+            "n_ref": 60,
+            "n_pred": 324
+          },
+          "HAS_DEATH_COUNT": {
+            "precision": 0.27262931034482757,
+            "recall": 0.0668781390430875,
+            "f1": 0.10740819358947144,
+            "tp": 253,
+            "n_ref": 3783,
+            "n_pred": 928
+          },
+          "HAS_INJURY_COUNT": {
+            "precision": 0.46296296296296297,
+            "recall": 0.05319148936170213,
+            "f1": 0.09541984732824428,
+            "tp": 75,
+            "n_ref": 1410,
+            "n_pred": 162
+          },
+          "HAS_AFFECTED_COUNT": {
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "tp": 0,
+            "n_ref": 80,
+            "n_pred": 0
+          }
+        },
+        "micro": {
+          "precision": 0.1851067647586578,
+          "recall": 0.21150613031533194,
+          "f1": 0.19742784965168794,
+          "tp": 5158,
+          "n_ref": 24387,
+          "n_pred": 27865
+        },
+        "macro_f1": 0.18962364402939474
+      },
+      "relaxed": {
+        "per_relation": {
+          "OCCURRED_IN": {
+            "precision": 0.2209965481014558,
+            "recall": 0.33367323815998184,
+            "f1": 0.2658902130733117,
+            "tp": 2945,
+            "n_ref": 8826,
+            "n_pred": 13326
+          },
+          "INVOLVES_VEHICLE": {
+            "precision": 0.2737827715355805,
+            "recall": 0.32525027808676304,
+            "f1": 0.2973055414336553,
+            "tp": 1462,
+            "n_ref": 4495,
+            "n_pred": 5340
+          },
+          "HAS_CRIME_TYPE": {
+            "precision": 0.41027397260273973,
+            "recall": 0.41338854382332646,
+            "f1": 0.4118253695427982,
+            "tp": 1797,
+            "n_ref": 4347,
+            "n_pred": 4380
+          },
+          "HAS_DISASTER_TYPE": {
+            "precision": 0.239647577092511,
+            "recall": 0.5887445887445888,
+            "f1": 0.3406386975579211,
+            "tp": 816,
+            "n_ref": 1386,
+            "n_pred": 3405
+          },
+          "HAS_CROP": {
+            "precision": 0.030864197530864196,
+            "recall": 0.16666666666666666,
+            "f1": 0.05208333333333333,
+            "tp": 10,
+            "n_ref": 60,
+            "n_pred": 324
+          },
+          "HAS_DEATH_COUNT": {
+            "precision": 0.27801724137931033,
+            "recall": 0.06819984139571768,
+            "f1": 0.1095308851623859,
+            "tp": 258,
+            "n_ref": 3783,
+            "n_pred": 928
+          },
+          "HAS_INJURY_COUNT": {
+            "precision": 0.4691358024691358,
+            "recall": 0.05390070921985816,
+            "f1": 0.09669211195928755,
+            "tp": 76,
+            "n_ref": 1410,
+            "n_pred": 162
+          },
+          "HAS_AFFECTED_COUNT": {
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "tp": 0,
+            "n_ref": 80,
+            "n_pred": 0
+          }
+        },
+        "micro": {
+          "precision": 0.264274179077696,
+          "recall": 0.30196416123344405,
+          "f1": 0.28186480900252625,
+          "tp": 7364,
+          "n_ref": 24387,
+          "n_pred": 27865
+        },
+        "macro_f1": 0.22485230743752757
+      }
+    },
+    "headline": {
+      "variant": "relaxed",
+      "event_type_accuracy": 0.7796585648148148,
+      "field_exact_match": 0.319650542814929,
+      "relation_f1": 0.28186480900252625,
+      "location_f1": 0.24654931545124337
+    },
+    "relation_scope": {
+      "scored": [
+        "HAS_AFFECTED_COUNT",
+        "HAS_CRIME_TYPE",
+        "HAS_CROP",
+        "HAS_DEATH_COUNT",
+        "HAS_DISASTER_TYPE",
+        "HAS_INJURY_COUNT",
+        "INVOLVES_VEHICLE",
+        "OCCURRED_IN"
+      ],
+      "excluded": {
+        "OCCURRED_ON": "silver event_date_text is verbatim, un-normalised (no comparable date)",
+        "HAS_PRODUCTION_AMOUNT": "unit-bearing quantity; tails lack units",
+        "INVOLVES_PERSON": "silver has no person names (only victim/suspect COUNTS)",
+        "INVOLVES_ORG": "silver has no organisation names",
+        "HAS_DAMAGE_COUNT": "no silver counterpart (damage_amount_text is a currency string)",
+        "ARRESTED_BY": "no silver counterpart"
+      },
+      "excluded_pred_relations": {
+        "OCCURRED_ON": 9777,
+        "PART_OF": 4,
+        "INVOLVES_PERSON": 941,
+        "INVOLVES_ORG": 64,
+        "LOCATED_IN": 20,
+        "REPORTED_BY": 1
+      }
+    },
+    "fields_not_scored": [
+      "accident_subtype",
+      "area_hectares",
+      "arrested_count",
+      "displaced_count",
+      "event_date_text",
+      "missing_count",
+      "suspect_count",
+      "victim_count",
+      "weapons"
+    ],
+    "config": {
+      "normalize": true,
+      "align": "event",
+      "relaxed": true,
+      "min_sim": 0.2,
+      "force_singleton": true
+    },
+    "coverage": {
+      "cov.accident_subtype": 3823,
+      "cov.affected_count": 80,
+      "cov.area_hectares": 24,
+      "cov.arrested_count": 1448,
+      "cov.crime_subtype": 4347,
+      "cov.crop_name": 60,
+      "cov.death_count": 3783,
+      "cov.disaster_subtype": 1386,
+      "cov.displaced_count": 66,
+      "cov.event_date_text": 8007,
+      "cov.events": 9617,
+      "cov.injury_count": 1410,
+      "cov.location": 8826,
+      "cov.missing_count": 98,
+      "cov.suspect_count": 1855,
+      "cov.type.accident": 3823,
+      "cov.type.crime": 4347,
+      "cov.type.crop_report": 61,
+      "cov.type.disaster": 1386,
+      "cov.vehicles_involved": 3100,
+      "cov.victim_count": 2180,
+      "cov.weapons": 1131,
+      "cov.yield_value": 6
+    },
+    "input": {
+      "n_pred_articles": 7012,
+      "n_ref_articles": 7020,
+      "n_pred_articles_without_silver": 0,
+      "n_silver_articles_without_pred": 8
+    },
+    "bootstrap_95ci": {
+      "event_type_accuracy": {
+        "lo": 0.7710315586015324,
+        "hi": 0.7884825617748464,
+        "n_boot": 200
+      },
+      "field_exact_match": {
+        "lo": 0.30710883890300034,
+        "hi": 0.33022816400813215,
+        "n_boot": 200
+      },
+      "relation_f1": {
+        "lo": 0.2751888818593843,
+        "hi": 0.2873547114287428,
+        "n_boot": 200
+      },
+      "location_f1": {
+        "lo": 0.23971911788924416,
+        "hi": 0.25210669723002976,
+        "n_boot": 200
+      }
+    },
+    "gazetteer_available": true
+  },
+  "note": "Silver = LLM-teacher Pass-2 labels, not human gold. Scores are agreement with the teacher."
+}

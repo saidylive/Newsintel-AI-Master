@@ -1,0 +1,5 @@
+pm,successful_calls,pass_
+ollama/gpt-oss:20b,1,pass2_disaster
+ollama/qwen2.5:7b-instruct,1468,pass2_disaster
+openrouter/meta-llama/llama-3.3-70b-instruct,356,pass2_disaster
+vllm/Qwen/Qwen2.5-14B-Instruct-AWQ,176,pass2_disaster

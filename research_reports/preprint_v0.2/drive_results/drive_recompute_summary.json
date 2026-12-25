@@ -1,0 +1,23 @@
+{
+ "evidence_pred_equals_prob_ge_0.5": true,
+ "ner_source_counts": {
+  "wikiann_train": 472,
+  "wikiann_validation": 179,
+  "wikiann_test": 170,
+  "weak_dict": 47,
+  "newsintel_silver": 132
+ },
+ "ner_lang_counts": {
+  "en": 803,
+  "bn": 197
+ },
+ "e2e_counts": {
+  "json_field_errors": 7247,
+  "location_errors": 39016,
+  "relation_errors": 70527,
+  "events_in_field_errors": 6298,
+  "events_in_location_errors": 6400,
+  "events_in_relation_errors": 6991,
+  "pred_event_type_unknown_share_in_field_errors": 0.111
+ }
+}

@@ -1,0 +1,9 @@
+field,kind,gold_script,pred_script,n
+locations,miss,bn,bn,38
+locations,miss,bn,none,2
+locations,miss,latin,bn,7947
+locations,miss,latin,latin,113
+locations,miss,latin,none,95
+locations,spurious,bn,bn,462
+locations,spurious,latin,bn,28758
+locations,spurious,latin,latin,1601

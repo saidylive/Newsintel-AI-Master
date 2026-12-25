@@ -1,0 +1,2384 @@
+{
+ "schema_version": 1,
+ "tool": "ml.evaluation.audit_leakage_v3",
+ "datasets": {
+  "ner": {
+   "original": {
+    "splits": {
+     "train": 50130,
+     "valid": 6266,
+     "test": 6267
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 3,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "FAIL",
+      "summary": "rows whose normalised token sequence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 50130,
+         "rows_key_in_other_partition": 5861,
+         "rate_in_other_partition": 0.116916
+        },
+        "valid": {
+         "rows": 6266,
+         "rows_key_in_other_partition": 1114,
+         "rate_in_other_partition": 0.177785,
+         "rows_key_in_train": 1093,
+         "rate_in_train": 0.174433,
+         "rows_key_in_earlier_partitions": 1093,
+         "rate_in_earlier_partitions": 0.174433
+        },
+        "test": {
+         "rows": 6267,
+         "rows_key_in_other_partition": 1135,
+         "rate_in_other_partition": 0.181107,
+         "rows_key_in_train": 1113,
+         "rate_in_train": 0.177597,
+         "rows_key_in_earlier_partitions": 1135,
+         "rate_in_earlier_partitions": 0.181107
+        }
+       },
+       "unique_keys": 53791,
+       "unique_keys_in_multiple_partitions": 1298
+      },
+      "examples": [
+       4,
+       20,
+       21,
+       30,
+       31,
+       33,
+       36,
+       41,
+       48,
+       50
+      ],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "FAIL",
+      "summary": "rows whose exact token sequence (raw tokens) occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 50130,
+         "rows_key_in_other_partition": 5783,
+         "rate_in_other_partition": 0.11536
+        },
+        "valid": {
+         "rows": 6266,
+         "rows_key_in_other_partition": 1081,
+         "rate_in_other_partition": 0.172518,
+         "rows_key_in_train": 1065,
+         "rate_in_train": 0.169965,
+         "rows_key_in_earlier_partitions": 1065,
+         "rate_in_earlier_partitions": 0.169965
+        },
+        "test": {
+         "rows": 6267,
+         "rows_key_in_other_partition": 1110,
+         "rate_in_other_partition": 0.177118,
+         "rows_key_in_train": 1093,
+         "rate_in_train": 0.174406,
+         "rows_key_in_earlier_partitions": 1110,
+         "rate_in_earlier_partitions": 0.177118
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "near_duplicates": {
+      "status": "FAIL",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 3-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 21,
+       "pairs_by_partitions": {
+        "train+test": 9,
+        "train+valid": 11,
+        "valid+test": 1
+       },
+       "per_partition": {
+        "train": {
+         "rows": 50130,
+         "rows_with_near_dup_in_other_partition": 33,
+         "rate": 0.000658
+        },
+        "valid": {
+         "rows": 6266,
+         "rows_with_near_dup_in_other_partition": 9,
+         "rate": 0.001436,
+         "rows_with_near_dup_in_train": 9,
+         "rate_in_train": 0.001436
+        },
+        "test": {
+         "rows": 6267,
+         "rows_with_near_dup_in_other_partition": 9,
+         "rate": 0.001436,
+         "rows_with_near_dup_in_train": 8,
+         "rate_in_train": 0.001277
+        }
+       },
+       "search": {
+        "docs": 55378,
+        "blocks": 111789,
+        "blocks_skipped": 0,
+        "pairs_verified": 2048
+       },
+       "shingle_k": 3,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "no document/article ids in this dataset: same-source-document leakage cannot be controlled or measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no id column"
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "FAIL",
+      "summary": "WikiANN rows whose source partition tag differs from the partition they sit in",
+      "counts": {
+       "violations": {
+        "wikiann_test_in_train": 8773,
+        "wikiann_validation_in_train": 8739,
+        "wikiann_train_in_valid": 2930,
+        "wikiann_test_in_valid": 1105,
+        "wikiann_train_in_test": 2991,
+        "wikiann_validation_in_test": 1095
+       },
+       "wikiann_rows_per_partition": {
+        "train": 41591,
+        "valid": 5201,
+        "test": 5208
+       },
+       "violating_rows": 25633
+      },
+      "examples": [
+       0,
+       6,
+       8,
+       10,
+       15,
+       16,
+       23,
+       25,
+       28,
+       40
+      ],
+      "reason": null
+     },
+     "conflicting_annotations": {
+      "status": "FAIL",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 40,
+       "keys_spanning_partitions": 15,
+       "keys_touching_valid_or_test": 17,
+       "keys_train_only": 23
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "FAIL",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 69
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "weak_dict gazetteer is a static hand-written constant (ml/preprocessing/prepare_ner_dataset.py WEAK_DICTS), so it cannot be derived from test sentences (CODE INSPECTION, not data-verified); silver rows come from LLM events but carry no article id, so overlap with article-level splits (relevance/event) and with the Pass-2 events that produced them cannot be measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no linkage between NER rows and source articles/events"
+     }
+    },
+    "overall": {
+     "failing": [
+      "conflicting_annotations",
+      "exact_text_duplicates",
+      "external_partition_violations",
+      "near_duplicates",
+      "normalization_collisions",
+      "token_sequence_duplicates"
+     ],
+     "structural_risks": [
+      "id_overlap"
+     ],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "FAIL": 6,
+      "STRUCTURAL_RISK": 1,
+      "NOT_APPLICABLE": 5,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   },
+   "v3": {
+    "splits": {
+     "train": 38530,
+     "valid": 10965,
+     "test": 10918
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 3,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose normalised token sequence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 38530,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 10965,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 10918,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 53774,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose exact token sequence (raw tokens) occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 38530,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 10965,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 10918,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 3-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 38530,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 10965,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 10918,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 53774,
+        "blocks": 111749,
+        "blocks_skipped": 0,
+        "pairs_verified": 209
+       },
+       "shingle_k": 3,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "no document/article ids in this dataset: same-source-document leakage cannot be controlled or measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no id column"
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "PASS",
+      "summary": "WikiANN rows whose source partition tag differs from the partition they sit in",
+      "counts": {
+       "violations": {},
+       "wikiann_rows_per_partition": {
+        "train": 30000,
+        "valid": 9910,
+        "test": 9855
+       },
+       "violating_rows": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 29,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 29
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "weak_dict gazetteer is a static hand-written constant (ml/preprocessing/prepare_ner_dataset.py WEAK_DICTS), so it cannot be derived from test sentences (CODE INSPECTION, not data-verified); silver rows come from LLM events but carry no article id, so overlap with article-level splits (relevance/event) and with the Pass-2 events that produced them cannot be measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no linkage between NER rows and source articles/events"
+     }
+    },
+    "overall": {
+     "failing": [],
+     "structural_risks": [
+      "id_overlap"
+     ],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "PASS": 6,
+      "STRUCTURAL_RISK": 1,
+      "NOT_APPLICABLE": 5,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   }
+  },
+  "re": {
+   "original": {
+    "splits": {
+     "train": 98978,
+     "valid": 12372,
+     "test": 12373
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "sentence_overlap": {
+      "status": "FAIL",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 73934,
+         "rate_in_other_partition": 0.746974
+        },
+        "valid": {
+         "rows": 12372,
+         "rows_key_in_other_partition": 12207,
+         "rate_in_other_partition": 0.986663,
+         "rows_key_in_train": 12025,
+         "rate_in_train": 0.971953,
+         "rows_key_in_earlier_partitions": 12025,
+         "rate_in_earlier_partitions": 0.971953
+        },
+        "test": {
+         "rows": 12373,
+         "rows_key_in_other_partition": 12199,
+         "rate_in_other_partition": 0.985937,
+         "rows_key_in_train": 12017,
+         "rate_in_train": 0.971228,
+         "rows_key_in_earlier_partitions": 12199,
+         "rate_in_earlier_partitions": 0.985937
+        }
+       },
+       "unique_keys": 19617,
+       "unique_keys_in_multiple_partitions": 11468
+      },
+      "examples": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "FAIL",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 477,
+       "pairs_by_partitions": {
+        "train+test": 193,
+        "train+valid": 187,
+        "valid+test": 97
+       },
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_with_near_dup_in_other_partition": 2036,
+         "rate": 0.02057
+        },
+        "valid": {
+         "rows": 12372,
+         "rows_with_near_dup_in_other_partition": 348,
+         "rate": 0.028128,
+         "rows_with_near_dup_in_train": 347,
+         "rate_in_train": 0.028047
+        },
+        "test": {
+         "rows": 12373,
+         "rows_with_near_dup_in_other_partition": 349,
+         "rate": 0.028207,
+         "rows_with_near_dup_in_train": 348,
+         "rate_in_train": 0.028126
+        }
+       },
+       "search": {
+        "docs": 34740,
+        "blocks": 121795,
+        "blocks_skipped": 0,
+        "pairs_verified": 20760
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "no document/article ids in this dataset: same-source-document leakage cannot be controlled or measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no id column"
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "FAIL",
+      "summary": "identical (sentence, head, tail) in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 4281,
+         "rate_in_other_partition": 0.043252
+        },
+        "valid": {
+         "rows": 12372,
+         "rows_key_in_other_partition": 2321,
+         "rate_in_other_partition": 0.187601,
+         "rows_key_in_train": 2082,
+         "rate_in_train": 0.168283,
+         "rows_key_in_earlier_partitions": 2082,
+         "rate_in_earlier_partitions": 0.168283
+        },
+        "test": {
+         "rows": 12373,
+         "rows_key_in_other_partition": 2392,
+         "rate_in_other_partition": 0.193324,
+         "rows_key_in_train": 2153,
+         "rate_in_train": 0.174008,
+         "rows_key_in_earlier_partitions": 2392,
+         "rate_in_earlier_partitions": 0.193324
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "entity_pair_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "(head, tail) surface pair also present in another partition (not removable by sentence grouping; reported as memorisation risk)",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 19876,
+         "rate_in_other_partition": 0.200812
+        },
+        "valid": {
+         "rows": 12372,
+         "rows_key_in_other_partition": 5410,
+         "rate_in_other_partition": 0.437278,
+         "rows_key_in_train": 5086,
+         "rate_in_train": 0.41109,
+         "rows_key_in_earlier_partitions": 5086,
+         "rate_in_earlier_partitions": 0.41109
+        },
+        "test": {
+         "rows": 12373,
+         "rows_key_in_other_partition": 5560,
+         "rate_in_other_partition": 0.449366,
+         "rows_key_in_train": 5242,
+         "rate_in_train": 0.423664,
+         "rows_key_in_earlier_partitions": 5560,
+         "rate_in_earlier_partitions": 0.449366
+        }
+       },
+       "label_agreement": {
+        "valid": {
+         "rows_pair_seen_in_train": 5086,
+         "rows_label_among_train_labels_of_pair": 4687
+        },
+        "test": {
+         "rows_pair_seen_in_train": 5242,
+         "rows_label_among_train_labels_of_pair": 4828
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "external_partition_violations": {
+      "status": "NOT_RUN",
+      "summary": "public-source rows (DocRED / Re-DocRED / FEVER / HotpotQA) carry no original-partition tag",
+      "counts": {},
+      "examples": [],
+      "reason": "original external partition not recorded in the data"
+     },
+     "conflicting_annotations": {
+      "status": "FAIL",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 191,
+       "keys_spanning_partitions": 70,
+       "keys_touching_valid_or_test": 75,
+       "keys_train_only": 116
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "FAIL",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 1
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "silver RE pairs derive from LLM events without article ids; DocRED negatives are sampled from the same passages as positives; no document id to verify the vocabulary/entity inventory is train-only",
+      "counts": {},
+      "examples": [],
+      "reason": "no document ids"
+     }
+    },
+    "overall": {
+     "failing": [
+      "conflicting_annotations",
+      "near_duplicates",
+      "normalization_collisions",
+      "re_triple_overlap",
+      "sentence_overlap"
+     ],
+     "structural_risks": [
+      "entity_pair_overlap",
+      "id_overlap"
+     ],
+     "not_run": [
+      "derived_from_test",
+      "external_partition_violations"
+     ],
+     "status_counts": {
+      "FAIL": 5,
+      "NOT_APPLICABLE": 4,
+      "STRUCTURAL_RISK": 2,
+      "NOT_RUN": 2
+     },
+     "leakage_free_claim": false
+    }
+   },
+   "v3": {
+    "splits": {
+     "train": 98978,
+     "valid": 12374,
+     "test": 12371
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "sentence_overlap": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 12374,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 12371,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 19617,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 12374,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 12371,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 19617,
+        "blocks": 120656,
+        "blocks_skipped": 0,
+        "pairs_verified": 401
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "no document/article ids in this dataset: same-source-document leakage cannot be controlled or measured",
+      "counts": {},
+      "examples": [],
+      "reason": "no id column"
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "PASS",
+      "summary": "identical (sentence, head, tail) in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 12374,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 12371,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "entity_pair_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "(head, tail) surface pair also present in another partition (not removable by sentence grouping; reported as memorisation risk)",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 98978,
+         "rows_key_in_other_partition": 15616,
+         "rate_in_other_partition": 0.157772
+        },
+        "valid": {
+         "rows": 12374,
+         "rows_key_in_other_partition": 3749,
+         "rate_in_other_partition": 0.302974,
+         "rows_key_in_train": 3594,
+         "rate_in_train": 0.290448,
+         "rows_key_in_earlier_partitions": 3594,
+         "rate_in_earlier_partitions": 0.290448
+        },
+        "test": {
+         "rows": 12371,
+         "rows_key_in_other_partition": 3706,
+         "rate_in_other_partition": 0.299572,
+         "rows_key_in_train": 3554,
+         "rate_in_train": 0.287285,
+         "rows_key_in_earlier_partitions": 3706,
+         "rate_in_earlier_partitions": 0.299572
+        }
+       },
+       "label_agreement": {
+        "valid": {
+         "rows_pair_seen_in_train": 3594,
+         "rows_label_among_train_labels_of_pair": 3048
+        },
+        "test": {
+         "rows_pair_seen_in_train": 3554,
+         "rows_label_among_train_labels_of_pair": 3061
+        }
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "external_partition_violations": {
+      "status": "NOT_RUN",
+      "summary": "public-source rows (DocRED / Re-DocRED / FEVER / HotpotQA) carry no original-partition tag",
+      "counts": {},
+      "examples": [],
+      "reason": "original external partition not recorded in the data"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 191,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 40,
+       "keys_train_only": 151
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "silver RE pairs derive from LLM events without article ids; DocRED negatives are sampled from the same passages as positives; no document id to verify the vocabulary/entity inventory is train-only",
+      "counts": {},
+      "examples": [],
+      "reason": "no document ids"
+     }
+    },
+    "overall": {
+     "failing": [],
+     "structural_risks": [
+      "entity_pair_overlap",
+      "id_overlap"
+     ],
+     "not_run": [
+      "derived_from_test",
+      "external_partition_violations"
+     ],
+     "status_counts": {
+      "PASS": 5,
+      "NOT_APPLICABLE": 4,
+      "STRUCTURAL_RISK": 2,
+      "NOT_RUN": 2
+     },
+     "leakage_free_claim": false
+    }
+   }
+  },
+  "evidence": {
+   "original": {
+    "splits": {
+     "train": 108721,
+     "valid": 13619,
+     "test": 13469
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "sentence_overlap": {
+      "status": "FAIL",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 108721,
+         "rows_key_in_other_partition": 9213,
+         "rate_in_other_partition": 0.08474
+        },
+        "valid": {
+         "rows": 13619,
+         "rows_key_in_other_partition": 2091,
+         "rate_in_other_partition": 0.153536,
+         "rows_key_in_train": 2059,
+         "rate_in_train": 0.151186,
+         "rows_key_in_earlier_partitions": 2059,
+         "rate_in_earlier_partitions": 0.151186
+        },
+        "test": {
+         "rows": 13469,
+         "rows_key_in_other_partition": 1933,
+         "rate_in_other_partition": 0.143515,
+         "rows_key_in_train": 1898,
+         "rate_in_train": 0.140916,
+         "rows_key_in_earlier_partitions": 1933,
+         "rate_in_earlier_partitions": 0.143515
+        }
+       },
+       "evidence_len_split": {
+        "train": {
+         "rows_key_in_other_partition_len_ge_min_chars": 9110
+        },
+        "valid": {
+         "rows_key_in_other_partition_len_ge_min_chars": 2054
+        },
+        "test": {
+         "rows_key_in_other_partition_len_ge_min_chars": 1910
+        }
+       },
+       "unique_keys": 77147,
+       "unique_keys_in_multiple_partitions": 2567
+      },
+      "examples": [
+       0,
+       1,
+       2,
+       3,
+       25,
+       49,
+       50,
+       51,
+       52,
+       69
+      ],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "FAIL",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 15,
+       "pairs_by_partitions": {
+        "train+valid": 10,
+        "train+test": 4,
+        "valid+test": 1
+       },
+       "per_partition": {
+        "train": {
+         "rows": 108721,
+         "rows_with_near_dup_in_other_partition": 25,
+         "rate": 0.00023
+        },
+        "valid": {
+         "rows": 13619,
+         "rows_with_near_dup_in_other_partition": 13,
+         "rate": 0.000955,
+         "rows_with_near_dup_in_train": 11,
+         "rate_in_train": 0.000808
+        },
+        "test": {
+         "rows": 13469,
+         "rows_with_near_dup_in_other_partition": 13,
+         "rate": 0.000965,
+         "rows_with_near_dup_in_train": 10,
+         "rate_in_train": 0.000742
+        }
+       },
+       "search": {
+        "docs": 80262,
+        "blocks": 310226,
+        "blocks_skipped": 0,
+        "pairs_verified": 3707
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "document_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 10782,
+        "valid": 1348,
+        "test": 1348
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_RUN",
+      "summary": "public-source rows (DocRED / Re-DocRED / FEVER / HotpotQA) carry no original-partition tag",
+      "counts": {},
+      "examples": [],
+      "reason": "original external partition not recorded in the data"
+     },
+     "conflicting_annotations": {
+      "status": "FAIL",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 3342,
+       "keys_spanning_partitions": 45,
+       "keys_touching_valid_or_test": 682,
+       "keys_train_only": 2660
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "FAIL",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 33
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "articles that are TEST for this task but TRAIN (or valid) for another task's split: contaminates end-to-end evaluation, not the single-task score",
+      "counts": {
+       "overlaps": {
+        "evidence_valid_docs_in_relevance_train": 544,
+        "evidence_test_docs_in_relevance_train": 578,
+        "evidence_test_docs_in_relevance_valid": 69
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "target descriptions are static per-target strings; silver labels come from the teacher pipeline run on the whole corpus (teacher saw test articles by construction; unavoidable for silver labels)",
+      "counts": {},
+      "examples": [],
+      "reason": "teacher labelling is not split-aware"
+     }
+    },
+    "overall": {
+     "failing": [
+      "conflicting_annotations",
+      "near_duplicates",
+      "normalization_collisions",
+      "sentence_overlap"
+     ],
+     "structural_risks": [
+      "cross_task_article_overlap"
+     ],
+     "not_run": [
+      "derived_from_test",
+      "external_partition_violations"
+     ],
+     "status_counts": {
+      "FAIL": 4,
+      "NOT_APPLICABLE": 5,
+      "PASS": 1,
+      "NOT_RUN": 2,
+      "STRUCTURAL_RISK": 1
+     },
+     "leakage_free_claim": false
+    }
+   },
+   "v3": {
+    "splits": {
+     "train": 108721,
+     "valid": 11552,
+     "test": 11524
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "sentence_overlap": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 108721,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 11552,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 11524,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "evidence_len_split": {
+        "train": {
+         "rows_key_in_other_partition_len_ge_min_chars": 0
+        },
+        "valid": {
+         "rows_key_in_other_partition_len_ge_min_chars": 0
+        },
+        "test": {
+         "rows_key_in_other_partition_len_ge_min_chars": 0
+        }
+       },
+       "unique_keys": 77137,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 108721,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 11552,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 11524,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 77137,
+        "blocks": 310215,
+        "blocks_skipped": 0,
+        "pairs_verified": 23
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "document_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 10782,
+        "valid": 981,
+        "test": 969
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_RUN",
+      "summary": "public-source rows (DocRED / Re-DocRED / FEVER / HotpotQA) carry no original-partition tag",
+      "counts": {},
+      "examples": [],
+      "reason": "original external partition not recorded in the data"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 3313,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 639,
+       "keys_train_only": 2674
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "articles only",
+      "counts": {},
+      "examples": [],
+      "reason": "articles only"
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "articles that are TEST for this task but TRAIN (or valid) for another task's split: contaminates end-to-end evaluation, not the single-task score",
+      "counts": {
+       "overlaps": {
+        "evidence_valid_docs_in_relevance_train": 547,
+        "evidence_test_docs_in_relevance_train": 564,
+        "evidence_test_docs_in_relevance_valid": 71
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "target descriptions are static per-target strings; silver labels come from the teacher pipeline run on the whole corpus (teacher saw test articles by construction; unavoidable for silver labels)",
+      "counts": {},
+      "examples": [],
+      "reason": "teacher labelling is not split-aware"
+     }
+    },
+    "overall": {
+     "failing": [],
+     "structural_risks": [
+      "cross_task_article_overlap"
+     ],
+     "not_run": [
+      "derived_from_test",
+      "external_partition_violations"
+     ],
+     "status_counts": {
+      "PASS": 5,
+      "NOT_APPLICABLE": 5,
+      "NOT_RUN": 2,
+      "STRUCTURAL_RISK": 1
+     },
+     "leakage_free_claim": false
+    }
+   }
+  },
+  "relevance": {
+   "original": {
+    "splits": {
+     "train": 8992,
+     "valid": 1124,
+     "test": 1124
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 8992,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 1124,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 1124,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11239,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "FAIL",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 10,
+       "pairs_by_partitions": {
+        "train+test": 6,
+        "train+valid": 3,
+        "valid+test": 1
+       },
+       "per_partition": {
+        "train": {
+         "rows": 8992,
+         "rows_with_near_dup_in_other_partition": 9,
+         "rate": 0.001001
+        },
+        "valid": {
+         "rows": 1124,
+         "rows_with_near_dup_in_other_partition": 4,
+         "rate": 0.003559,
+         "rows_with_near_dup_in_train": 3,
+         "rate_in_train": 0.002669
+        },
+        "test": {
+         "rows": 1124,
+         "rows_with_near_dup_in_other_partition": 7,
+         "rate": 0.006228,
+         "rows_with_near_dup_in_train": 6,
+         "rate_in_train": 0.005338
+        }
+       },
+       "search": {
+        "docs": 11239,
+        "blocks": 596245,
+        "blocks_skipped": 0,
+        "pairs_verified": 16
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "article_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 8992,
+        "valid": 1124,
+        "test": 1124
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "FAIL",
+      "summary": "stage-11 incident keys (type|subtype|geonames|date; resolved location + date only) present in >1 partition",
+      "counts": {
+       "incident_keys_total": 6752,
+       "incident_keys_in_multiple_partitions": 60,
+       "articles_in_shared_incidents": {
+        "train": 66,
+        "valid": 42,
+        "test": 25
+       },
+       "articles_with_incident_key": {
+        "train": 4175,
+        "valid": 537,
+        "test": 525
+       }
+      },
+      "examples": [],
+      "reason": "only events with resolved location and known date are linkable (stage-11 catch-all buckets excluded)"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_APPLICABLE",
+      "summary": "no external dataset",
+      "counts": {},
+      "examples": [],
+      "reason": "no external dataset"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "FAIL",
+      "summary": "same id suffix under different source prefixes, in different partitions",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 2
+      },
+      "examples": [
+       "267fcacbcdf151c9",
+       "87c91f942212ded4"
+      ],
+      "reason": null
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "articles that are TEST for this task but TRAIN (or valid) for another task's split: contaminates end-to-end evaluation, not the single-task score",
+      "counts": {
+       "overlaps": {
+        "relevance_valid_articles_in_evidence_train_docs": 566,
+        "relevance_test_articles_in_evidence_train_docs": 571
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "no v3 model has been trained: threshold selection on valid-only cannot be verified for v3 (original lineage A selected on the validation split by code inspection, ml/training/train_event_detector.py:254-275); silver labels were produced by teacher LLMs without split awareness; 35% of Pass-1 labels have no logged provenance (v0.2 intake)",
+      "counts": {},
+      "examples": [],
+      "reason": "no v3 retraining yet"
+     }
+    },
+    "overall": {
+     "failing": [
+      "cross_source_prefix_duplicates",
+      "incident_cluster_overlap",
+      "near_duplicates"
+     ],
+     "structural_risks": [
+      "cross_task_article_overlap"
+     ],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "PASS": 4,
+      "NOT_APPLICABLE": 4,
+      "FAIL": 3,
+      "STRUCTURAL_RISK": 1,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   },
+   "v3": {
+    "splits": {
+     "train": 8993,
+     "valid": 1123,
+     "test": 1124
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 8993,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 1123,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 1124,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11239,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 8993,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 1123,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 1124,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 11239,
+        "blocks": 596245,
+        "blocks_skipped": 0,
+        "pairs_verified": 4
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "article_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 8993,
+        "valid": 1123,
+        "test": 1124
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "PASS",
+      "summary": "stage-11 incident keys (type|subtype|geonames|date; resolved location + date only) present in >1 partition",
+      "counts": {
+       "incident_keys_total": 6752,
+       "incident_keys_in_multiple_partitions": 0,
+       "articles_in_shared_incidents": {},
+       "articles_with_incident_key": {
+        "train": 4184,
+        "valid": 519,
+        "test": 534
+       }
+      },
+      "examples": [],
+      "reason": "only events with resolved location and known date are linkable (stage-11 catch-all buckets excluded)"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_APPLICABLE",
+      "summary": "no external dataset",
+      "counts": {},
+      "examples": [],
+      "reason": "no external dataset"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "PASS",
+      "summary": "same id suffix under different source prefixes, in different partitions",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "STRUCTURAL_RISK",
+      "summary": "articles that are TEST for this task but TRAIN (or valid) for another task's split: contaminates end-to-end evaluation, not the single-task score",
+      "counts": {
+       "overlaps": {
+        "relevance_valid_articles_in_evidence_train_docs": 554,
+        "relevance_test_articles_in_evidence_train_docs": 574
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "no v3 model has been trained: threshold selection on valid-only cannot be verified for v3 (original lineage A selected on the validation split by code inspection, ml/training/train_event_detector.py:254-275); silver labels were produced by teacher LLMs without split awareness; 35% of Pass-1 labels have no logged provenance (v0.2 intake)",
+      "counts": {},
+      "examples": [],
+      "reason": "no v3 retraining yet"
+     }
+    },
+    "overall": {
+     "failing": [],
+     "structural_risks": [
+      "cross_task_article_overlap"
+     ],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "PASS": 7,
+      "NOT_APPLICABLE": 4,
+      "STRUCTURAL_RISK": 1,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   }
+  },
+  "event_type": {
+   "original": {
+    "splits": {
+     "train": 8949,
+     "valid": 1119,
+     "test": 1119
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 8949,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 1119,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 1119,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11186,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "FAIL",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 7,
+       "pairs_by_partitions": {
+        "train+valid": 5,
+        "train+test": 2
+       },
+       "per_partition": {
+        "train": {
+         "rows": 8949,
+         "rows_with_near_dup_in_other_partition": 7,
+         "rate": 0.000782
+        },
+        "valid": {
+         "rows": 1119,
+         "rows_with_near_dup_in_other_partition": 5,
+         "rate": 0.004468,
+         "rows_with_near_dup_in_train": 5,
+         "rate_in_train": 0.004468
+        },
+        "test": {
+         "rows": 1119,
+         "rows_with_near_dup_in_other_partition": 2,
+         "rate": 0.001787,
+         "rows_with_near_dup_in_train": 2,
+         "rate_in_train": 0.001787
+        }
+       },
+       "search": {
+        "docs": 11186,
+        "blocks": 593263,
+        "blocks_skipped": 0,
+        "pairs_verified": 14
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "article_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 8949,
+        "valid": 1119,
+        "test": 1119
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "FAIL",
+      "summary": "stage-11 incident keys (type|subtype|geonames|date; resolved location + date only) present in >1 partition",
+      "counts": {
+       "incident_keys_total": 6707,
+       "incident_keys_in_multiple_partitions": 76,
+       "articles_in_shared_incidents": {
+        "train": 88,
+        "valid": 32,
+        "test": 44
+       },
+       "articles_with_incident_key": {
+        "train": 4155,
+        "valid": 517,
+        "test": 526
+       }
+      },
+      "examples": [],
+      "reason": "only events with resolved location and known date are linkable (stage-11 catch-all buckets excluded)"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_APPLICABLE",
+      "summary": "no external dataset",
+      "counts": {},
+      "examples": [],
+      "reason": "no external dataset"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "FAIL",
+      "summary": "same id suffix under different source prefixes, in different partitions",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 2
+      },
+      "examples": [
+       "267fcacbcdf151c9",
+       "87c91f942212ded4"
+      ],
+      "reason": null
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "no v3 model has been trained: threshold selection on valid-only cannot be verified for v3 (original lineage A selected on the validation split by code inspection, ml/training/train_event_detector.py:254-275); silver labels were produced by teacher LLMs without split awareness; 35% of Pass-1 labels have no logged provenance (v0.2 intake)",
+      "counts": {},
+      "examples": [],
+      "reason": "no v3 retraining yet"
+     }
+    },
+    "overall": {
+     "failing": [
+      "cross_source_prefix_duplicates",
+      "incident_cluster_overlap",
+      "near_duplicates"
+     ],
+     "structural_risks": [],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "PASS": 4,
+      "NOT_APPLICABLE": 5,
+      "FAIL": 3,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   },
+   "v3": {
+    "splits": {
+     "train": 8950,
+     "valid": 1118,
+     "test": 1119
+    },
+    "params": {
+     "near_threshold": 0.8,
+     "shingle_k": 5,
+     "max_block": 2000,
+     "min_chars": 30
+    },
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "summary": "rows whose normalised sentence occurs in another partition",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 8950,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 1118,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 1119,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11186,
+       "unique_keys_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "token_sequence_duplicates": {
+      "status": "NOT_APPLICABLE",
+      "summary": "NER only",
+      "counts": {},
+      "examples": [],
+      "reason": "NER only"
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "summary": "cross-partition near-duplicate (non-identical) pairs, 5-shingle Jaccard >= 0.8",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 8950,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 1118,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 1119,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 11186,
+        "blocks": 593263,
+        "blocks_skipped": 0,
+        "pairs_verified": 4
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      },
+      "examples": [],
+      "reason": null
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "summary": "article_id shared between partitions",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 8950,
+        "valid": 1118,
+        "test": 1119
+       }
+      },
+      "examples": [],
+      "reason": null
+     },
+     "incident_cluster_overlap": {
+      "status": "PASS",
+      "summary": "stage-11 incident keys (type|subtype|geonames|date; resolved location + date only) present in >1 partition",
+      "counts": {
+       "incident_keys_total": 6707,
+       "incident_keys_in_multiple_partitions": 0,
+       "articles_in_shared_incidents": {},
+       "articles_with_incident_key": {
+        "train": 4152,
+        "valid": 515,
+        "test": 531
+       }
+      },
+      "examples": [],
+      "reason": "only events with resolved location and known date are linkable (stage-11 catch-all buckets excluded)"
+     },
+     "re_triple_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "entity_pair_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "RE only",
+      "counts": {},
+      "examples": [],
+      "reason": "RE only"
+     },
+     "external_partition_violations": {
+      "status": "NOT_APPLICABLE",
+      "summary": "no external dataset",
+      "counts": {},
+      "examples": [],
+      "reason": "no external dataset"
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "summary": "identical key (tokens / sentence+pair / sentence+target / article text) with different labels; FAIL if such a key spans partitions (keys with conflicts only inside one partition are reported as label ambiguity)",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "PASS",
+      "summary": "same id suffix under different source prefixes, in different partitions",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "normalization_collisions": {
+      "status": "PASS",
+      "summary": "distinct raw strings that collapse to one normalised key and occur in >1 partition (missed by raw-string dedup)",
+      "counts": {
+       "keys": 0
+      },
+      "examples": [],
+      "reason": null
+     },
+     "cross_task_article_overlap": {
+      "status": "NOT_APPLICABLE",
+      "summary": "only computed for article-keyed tasks",
+      "counts": {},
+      "examples": [],
+      "reason": "only computed for article-keyed tasks"
+     },
+     "derived_from_test": {
+      "status": "NOT_RUN",
+      "summary": "no v3 model has been trained: threshold selection on valid-only cannot be verified for v3 (original lineage A selected on the validation split by code inspection, ml/training/train_event_detector.py:254-275); silver labels were produced by teacher LLMs without split awareness; 35% of Pass-1 labels have no logged provenance (v0.2 intake)",
+      "counts": {},
+      "examples": [],
+      "reason": "no v3 retraining yet"
+     }
+    },
+    "overall": {
+     "failing": [],
+     "structural_risks": [],
+     "not_run": [
+      "derived_from_test"
+     ],
+     "status_counts": {
+      "PASS": 7,
+      "NOT_APPLICABLE": 5,
+      "NOT_RUN": 1
+     },
+     "leakage_free_claim": false
+    }
+   }
+  }
+ },
+ "manifests_used": [
+  "articles",
+  "evidence",
+  "ner",
+  "re"
+ ],
+ "residual_risks": [
+  "RE: no document id; different sentences of the same DocRED passage / silver article may sit in different partitions; entity-pair and surface-form overlap remain (measured, not removed).",
+  "NER: silver/weak rows carry no article id; overlap with article-level splits and teacher events is unmeasurable.",
+  "NER: near-duplicate search on short token sequences (trigram Jaccard 0.8) is effectively exact-match; paraphrases and same-entity-different-context sentences are not detected.",
+  "Evidence: sentences of different documents that are paraphrases below Jaccard 0.8 remain; FEVER/HotpotQA/Re-DocRED reuse is removed from valid/test by dropping, leaving very few FEVER rows in valid/test.",
+  "Articles: incident grouping only links events with a resolved GeoNames id and a known date (1,783 + 48 events unlinked); stage-11 keys are a heuristic for 'same incident'; syndicated rewrites below Jaccard 0.8 are not grouped; temporal/source/language confounding is NOT removed (random grouped split, not a temporal split).",
+  "Silver labels come from teacher LLMs that were not split-aware; test labels are teacher outputs, not human gold.",
+  "Cross-task article overlap (evidence documents vs relevance/event splits) affects end-to-end evaluation."
+ ]
+}

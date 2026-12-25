@@ -1,0 +1,7 @@
+model,split_version,model_family,status,metric,value,ci95,test_n,source,note
+ner,v3,XLM-R base (published architecture),PENDING,entity-F1,,,10918,-,GPU required; notebook prepared; no result exists
+re,v3,XLM-R base (published architecture),PENDING,macro-F1 (supported classes),,,12371,-,GPU required; notebook prepared; no result exists
+relevance,v3,XLM-R base,NOT_RETRAINED,-,,,1124,05_RETRAINING_CONFIGS.json,effect bounded on the original test; retraining optional/PLANNED
+event_type,v3,XLM-R base,NOT_RETRAINED,-,,,1119,05_RETRAINING_CONFIGS.json,effect bounded; retraining optional/PLANNED
+evidence,v3,XLM-R base,NOT_RETRAINED,-,,,11524,05_RETRAINING_CONFIGS.json,re-scored on filtered original test instead (07_COMPONENT_METRICS_BEFORE_AFTER.csv)
+ner/re code path,synthetic + 200/300-row subsets,tiny random XLM-R,SMOKE_ONLY,-,,,,tests/test_proxy_and_retrain_v3.py,"proves retrain_v3.py runs, writes frozen config/TEST_LOCK, refuses overwrite; numbers meaningless and not reported"

@@ -1,0 +1,3518 @@
+{
+  "inclusion": {
+    "rule_accepted|accident|bn": {
+      "n_pilot": 5,
+      "n_test": 25,
+      "pi_pilot_approx": 0.0006855889208830385,
+      "pi_test_approx": 0.0034302963776070253,
+      "population_eligible": 7293,
+      "weight_pilot": 1458.6,
+      "weight_test": 291.52
+    },
+    "rule_accepted|accident|en": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_accepted|crime|bn": {
+      "n_pilot": 5,
+      "n_test": 25,
+      "pi_pilot_approx": 0.00029608574643216675,
+      "pi_test_approx": 0.001480867195829878,
+      "population_eligible": 16887,
+      "weight_pilot": 3377.4,
+      "weight_test": 675.28
+    },
+    "rule_accepted|crime|en": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_accepted|crop_report|bn": {
+      "n_pilot": 5,
+      "n_test": 25,
+      "pi_pilot_approx": 0.0034059945504087193,
+      "pi_test_approx": 0.017088174982911826,
+      "population_eligible": 1468,
+      "weight_pilot": 293.6,
+      "weight_test": 58.52
+    },
+    "rule_accepted|crop_report|en": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_accepted|disaster|bn": {
+      "n_pilot": 5,
+      "n_test": 25,
+      "pi_pilot_approx": 0.0005449591280653951,
+      "pi_test_approx": 0.0027262813522355507,
+      "population_eligible": 9175,
+      "weight_pilot": 1835.0,
+      "weight_test": 366.8
+    },
+    "rule_accepted|disaster|en": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_accepted|non_target|bn": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_accepted|non_target|en": {
+      "n_pilot": 0,
+      "n_test": 0,
+      "pi_pilot_approx": null,
+      "pi_test_approx": null,
+      "population_eligible": 0,
+      "weight_pilot": null,
+      "weight_test": null
+    },
+    "rule_rejected|accident|bn": {
+      "n_pilot": 3,
+      "n_test": 19,
+      "pi_pilot_approx": 0.0015495867768595042,
+      "pi_test_approx": 0.00982928091050181,
+      "population_eligible": 1936,
+      "weight_pilot": 645.3333333333334,
+      "weight_test": 101.73684210526316
+    },
+    "rule_rejected|accident|en": {
+      "n_pilot": 2,
+      "n_test": 6,
+      "pi_pilot_approx": 0.2,
+      "pi_test_approx": 0.75,
+      "population_eligible": 10,
+      "weight_pilot": 5.0,
+      "weight_test": 1.3333333333333333
+    },
+    "rule_rejected|crime|bn": {
+      "n_pilot": 3,
+      "n_test": 17,
+      "pi_pilot_approx": 0.0009502692429521698,
+      "pi_test_approx": 0.00538998097653773,
+      "population_eligible": 3157,
+      "weight_pilot": 1052.3333333333333,
+      "weight_test": 185.52941176470588
+    },
+    "rule_rejected|crime|en": {
+      "n_pilot": 2,
+      "n_test": 8,
+      "pi_pilot_approx": 0.07692307692307693,
+      "pi_test_approx": 0.3333333333333333,
+      "population_eligible": 26,
+      "weight_pilot": 13.0,
+      "weight_test": 3.0
+    },
+    "rule_rejected|crop_report|bn": {
+      "n_pilot": 3,
+      "n_test": 17,
+      "pi_pilot_approx": 0.0007647208768799389,
+      "pi_test_approx": 0.004336734693877551,
+      "population_eligible": 3923,
+      "weight_pilot": 1307.6666666666667,
+      "weight_test": 230.58823529411765
+    },
+    "rule_rejected|crop_report|en": {
+      "n_pilot": 2,
+      "n_test": 8,
+      "pi_pilot_approx": 0.15384615384615385,
+      "pi_test_approx": 0.7272727272727273,
+      "population_eligible": 13,
+      "weight_pilot": 6.5,
+      "weight_test": 1.375
+    },
+    "rule_rejected|disaster|bn": {
+      "n_pilot": 3,
+      "n_test": 17,
+      "pi_pilot_approx": 0.00017279115309296164,
+      "pi_test_approx": 0.0009793190852007605,
+      "population_eligible": 17362,
+      "weight_pilot": 5787.333333333333,
+      "weight_test": 1021.1176470588235
+    },
+    "rule_rejected|disaster|en": {
+      "n_pilot": 2,
+      "n_test": 8,
+      "pi_pilot_approx": 0.09090909090909091,
+      "pi_test_approx": 0.4,
+      "population_eligible": 22,
+      "weight_pilot": 11.0,
+      "weight_test": 2.5
+    },
+    "rule_rejected|non_target|bn": {
+      "n_pilot": 3,
+      "n_test": 17,
+      "pi_pilot_approx": 5.106600280863015e-06,
+      "pi_test_approx": 2.8937549364054797e-05,
+      "population_eligible": 587475,
+      "weight_pilot": 195825.0,
+      "weight_test": 34557.17647058824
+    },
+    "rule_rejected|non_target|en": {
+      "n_pilot": 2,
+      "n_test": 8,
+      "pi_pilot_approx": 0.0002824858757062147,
+      "pi_test_approx": 0.0011302627860977678,
+      "population_eligible": 7080,
+      "weight_pilot": 3540.0,
+      "weight_test": 884.75
+    }
+  },
+  "inclusion_note": "pi = n_selected / eligible population of the (pool, stratum, language) cell after exclusions; APPROXIMATE (ignores the over-sample->dedup->group filters, treats them as random). test pi uses population minus pilot picks. Strata are rule-derived sampling aids, not labels; per-article gold labels do not exist yet.",
+  "inputs": [
+    {
+      "path": "pool_rule_accepted.parquet",
+      "pool": "rule_accepted",
+      "sha256": "497ed614962742b733b972c0f383209cf703096e9d6bf962f57caea4985c1c71"
+    },
+    {
+      "path": "pool_rule_rejected.parquet",
+      "pool": "rule_rejected",
+      "sha256": "dc665556e050b65b05a78624538d0d36f0d3c3080da08ebd50905614412ec09c"
+    }
+  ],
+  "language_policy": {
+    "min_en_share_per_cell": 0.3,
+    "rule": "per (split, stratum, pool) cell: >= ceil(min_en_share*quota) English articles where available; shortfall filled with Bengali and reported in language_shortfalls (PROPOSED; corpus is 98.4% Bengali so English is deliberately over-sampled; use weight_* for population estimates)"
+  },
+  "language_shares": {
+    "all": {
+      "bn": 222,
+      "en": 48,
+      "en_share": 0.17777777777777778,
+      "n": 270,
+      "rule_accepted": {
+        "en": 0,
+        "n": 120
+      },
+      "rule_rejected": {
+        "en": 48,
+        "n": 150
+      }
+    },
+    "pilot": {
+      "bn": 35,
+      "en": 10,
+      "en_share": 0.2222222222222222,
+      "n": 45,
+      "rule_accepted": {
+        "en": 0,
+        "n": 20
+      },
+      "rule_rejected": {
+        "en": 10,
+        "n": 25
+      }
+    },
+    "test": {
+      "bn": 187,
+      "en": 38,
+      "en_share": 0.1688888888888889,
+      "n": 225,
+      "rule_accepted": {
+        "en": 0,
+        "n": 100
+      },
+      "rule_rejected": {
+        "en": 38,
+        "n": 125
+      }
+    }
+  },
+  "language_shortfalls": [
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 2,
+      "en_selected": 0,
+      "en_shortfall": 2,
+      "filled_with_bn": 5,
+      "pool": "rule_accepted",
+      "split": "pilot",
+      "stratum": "accident"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 2,
+      "en_selected": 0,
+      "en_shortfall": 2,
+      "filled_with_bn": 5,
+      "pool": "rule_accepted",
+      "split": "pilot",
+      "stratum": "disaster"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 2,
+      "en_selected": 0,
+      "en_shortfall": 2,
+      "filled_with_bn": 5,
+      "pool": "rule_accepted",
+      "split": "pilot",
+      "stratum": "crime"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 2,
+      "en_selected": 0,
+      "en_shortfall": 2,
+      "filled_with_bn": 5,
+      "pool": "rule_accepted",
+      "split": "pilot",
+      "stratum": "crop_report"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 2,
+      "en_selected": 0,
+      "en_shortfall": 2,
+      "filled_with_bn": 0,
+      "pool": "rule_accepted",
+      "split": "pilot",
+      "stratum": "non_target"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 8,
+      "en_selected": 0,
+      "en_shortfall": 8,
+      "filled_with_bn": 25,
+      "pool": "rule_accepted",
+      "split": "test",
+      "stratum": "accident"
+    },
+    {
+      "en_candidates_available": 6,
+      "en_requested_min": 8,
+      "en_selected": 6,
+      "en_shortfall": 2,
+      "filled_with_bn": 19,
+      "pool": "rule_rejected",
+      "split": "test",
+      "stratum": "accident"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 8,
+      "en_selected": 0,
+      "en_shortfall": 8,
+      "filled_with_bn": 25,
+      "pool": "rule_accepted",
+      "split": "test",
+      "stratum": "disaster"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 8,
+      "en_selected": 0,
+      "en_shortfall": 8,
+      "filled_with_bn": 25,
+      "pool": "rule_accepted",
+      "split": "test",
+      "stratum": "crime"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 8,
+      "en_selected": 0,
+      "en_shortfall": 8,
+      "filled_with_bn": 25,
+      "pool": "rule_accepted",
+      "split": "test",
+      "stratum": "crop_report"
+    },
+    {
+      "en_candidates_available": 0,
+      "en_requested_min": 8,
+      "en_selected": 0,
+      "en_shortfall": 8,
+      "filled_with_bn": 0,
+      "pool": "rule_accepted",
+      "split": "test",
+      "stratum": "non_target"
+    }
+  ],
+  "n_selected": {
+    "pilot": 45,
+    "test": 225
+  },
+  "notes": "No article text and no gold labels in this file. Strata/pools are private from annotators.",
+  "params": {
+    "cap_multiplier": 20,
+    "group_threshold": 0.4,
+    "max_df": 50,
+    "near_dup_threshold": 0.8,
+    "seed": 20260101,
+    "shingle_k": 3,
+    "silver_cols": [
+      "silver_label",
+      "silver_event_types",
+      "pass1_event_type",
+      "event_type",
+      "confidence",
+      "prefilter_signals",
+      "prefilter_keep",
+      "cosine",
+      "label"
+    ],
+    "stratum_col": "candidate_stratum"
+  },
+  "per_cell": {
+    "pilot|accident|rule_accepted": {
+      "bn": 5,
+      "en": 0,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|accident|rule_rejected": {
+      "bn": 3,
+      "en": 2,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|crime|rule_accepted": {
+      "bn": 5,
+      "en": 0,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|crime|rule_rejected": {
+      "bn": 3,
+      "en": 2,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|crop_report|rule_accepted": {
+      "bn": 5,
+      "en": 0,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|crop_report|rule_rejected": {
+      "bn": 3,
+      "en": 2,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|disaster|rule_accepted": {
+      "bn": 5,
+      "en": 0,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|disaster|rule_rejected": {
+      "bn": 3,
+      "en": 2,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "pilot|non_target|rule_accepted": {
+      "bn": 0,
+      "en": 0,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 0
+    },
+    "pilot|non_target|rule_rejected": {
+      "bn": 3,
+      "en": 2,
+      "other_language": 0,
+      "requested": 5,
+      "selected": 5
+    },
+    "test|accident|rule_accepted": {
+      "bn": 25,
+      "en": 0,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|accident|rule_rejected": {
+      "bn": 19,
+      "en": 6,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|crime|rule_accepted": {
+      "bn": 25,
+      "en": 0,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|crime|rule_rejected": {
+      "bn": 17,
+      "en": 8,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|crop_report|rule_accepted": {
+      "bn": 25,
+      "en": 0,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|crop_report|rule_rejected": {
+      "bn": 17,
+      "en": 8,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|disaster|rule_accepted": {
+      "bn": 25,
+      "en": 0,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|disaster|rule_rejected": {
+      "bn": 17,
+      "en": 8,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    },
+    "test|non_target|rule_accepted": {
+      "bn": 0,
+      "en": 0,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 0
+    },
+    "test|non_target|rule_rejected": {
+      "bn": 17,
+      "en": 8,
+      "other_language": 0,
+      "requested": 25,
+      "selected": 25
+    }
+  },
+  "pool_build_manifest_summary": {
+    "candidate_removals": {
+      "incident_sibling_proxy_3w_jaccard_ge_0.4_of_training_article": 7,
+      "near_duplicate_5w_jaccard_ge_0.8_of_training_article": 1,
+      "sentence_overlap_with_id_less_silver_training_rows": 75
+    },
+    "candidates_after_overlap_checks": {
+      "rule_accepted|accident|bn": 589,
+      "rule_accepted|crime|bn": 594,
+      "rule_accepted|crop_report|bn": 599,
+      "rule_accepted|disaster|bn": 593,
+      "rule_rejected|accident|bn": 575,
+      "rule_rejected|accident|en": 8,
+      "rule_rejected|crime|bn": 592,
+      "rule_rejected|crime|en": 25,
+      "rule_rejected|crop_report|bn": 600,
+      "rule_rejected|crop_report|en": 12,
+      "rule_rejected|disaster|bn": 588,
+      "rule_rejected|disaster|en": 22,
+      "rule_rejected|non_target|bn": 598,
+      "rule_rejected|non_target|en": 193
+    },
+    "drawn": {
+      "rule_accepted|accident|bn": 600,
+      "rule_accepted|crime|bn": 600,
+      "rule_accepted|crop_report|bn": 600,
+      "rule_accepted|disaster|bn": 600,
+      "rule_rejected|accident|bn": 600,
+      "rule_rejected|accident|en": 10,
+      "rule_rejected|crime|bn": 600,
+      "rule_rejected|crime|en": 26,
+      "rule_rejected|crop_report|bn": 600,
+      "rule_rejected|crop_report|en": 13,
+      "rule_rejected|disaster|bn": 600,
+      "rule_rejected|disaster|en": 22,
+      "rule_rejected|non_target|bn": 600,
+      "rule_rejected|non_target|en": 200
+    },
+    "excluded_body_hashes": 21227,
+    "excluded_id_sources": {
+      "03_pass1_results": 11240,
+      "04_pass1_filtered": 7210,
+      "05_pass2_accident": 2251,
+      "06_pass2_disaster": 1302,
+      "07_pass2_crop_report": 50,
+      "07_pass2_crop_report_dryrun": 1,
+      "07b_pass2_crime": 3440,
+      "07b_pass2_crime_dryrun": 3,
+      "08_verified_events": 6636,
+      "09_located_events": 6636,
+      "evidence_test.jsonl": 1348,
+      "evidence_train.jsonl": 10782,
+      "evidence_valid.jsonl": 1348,
+      "llm_calls.jsonl": 12432,
+      "task1_relevance_dataset": 20188,
+      "task2_eventtype_dataset": 6532,
+      "task3_evidence_dataset": 9441,
+      "task4_metric_dataset": 6105
+    },
+    "excluded_ids_found_in_corpus": 21227,
+    "excluded_ids_union": 32728,
+    "excluded_suffixes": 32725,
+    "excluded_urls": 21224,
+    "independent_rule_counts": {
+      "article_id_in_training_tables": 21227,
+      "body_hash_equal_to_training": 21227,
+      "id_suffix_shared_with_training": 21232,
+      "language_not_bn_en": 0,
+      "url_equal_to_training": 21232,
+      "word_count_outside_range": 8503
+    },
+    "inputs": {
+      "corpus_sha256": "8f3b9b0f76d974d30263ac2fb9fc8c8ef43f78643f2e57c6b7327209e2cebcc9",
+      "prefilter_sha256": "dd68da18e5f0ea95700fefc36e365155f9f6e5bdb11cf7ad4be236c7157b26f3"
+    },
+    "params": {
+      "lang_threshold": {
+        "bn": 0.72,
+        "en": 0.6
+      },
+      "max_words": 1000,
+      "min_words": 50,
+      "near_miss_margin": 0.1,
+      "oversample_bn": 600,
+      "oversample_en": 200
+    },
+    "pool_files_sha256": {
+      "rule_accepted": "497ed614962742b733b972c0f383209cf703096e9d6bf962f57caea4985c1c71",
+      "rule_rejected": "dc665556e050b65b05a78624538d0d36f0d3c3080da08ebd50905614412ec09c"
+    },
+    "population_eligible": {
+      "rule_accepted|accident|bn": 7293,
+      "rule_accepted|crime|bn": 16887,
+      "rule_accepted|crop_report|bn": 1468,
+      "rule_accepted|disaster|bn": 9175,
+      "rule_rejected|accident|bn": 1936,
+      "rule_rejected|accident|en": 10,
+      "rule_rejected|crime|bn": 3157,
+      "rule_rejected|crime|en": 26,
+      "rule_rejected|crop_report|bn": 3923,
+      "rule_rejected|crop_report|en": 13,
+      "rule_rejected|disaster|bn": 17362,
+      "rule_rejected|disaster|en": 22,
+      "rule_rejected|non_target|bn": 587475,
+      "rule_rejected|non_target|en": 7080
+    },
+    "seed": 20260101,
+    "silver_sentence_set_size": 60465,
+    "stratum_rules": "a RULE-DERIVED SAMPLING AID, never a label:\n  accepted pool  (prefilter kept=True):\n      keyword_hits has exactly one target type            -> that type\n      several types                                       -> embedding_top_type if it is one of them,\n                                                             else a seeded hash tie-break\n      no keyword type but embedding_hits                  -> same rule on embedding_hits\n      no type signal at all                               -> non_target\n  rejected pool (kept=False): embedding_top_type if embedding_top_score >= language threshold -\n      NEAR_MISS_MARGIN (threshold 0.60 en / 0.72 bn, 0.10 margin = PROPOSED), else non_target.",
+    "waterfall": {
+      "article_id_duplicated_in_corpus_removed": 66,
+      "article_id_in_training_tables": 20815,
+      "body_hash_equal_to_training": 0,
+      "corpus_rows": 685214,
+      "eligible_after_corpus_wide_exclusions": 655827,
+      "eligible_with_prefilter_decision": 655827,
+      "id_suffix_shared_with_training": 3,
+      "language_not_bn_en": 0,
+      "url_equal_to_training": 0,
+      "word_count_outside_range": 8503
+    }
+  },
+  "quotas": {
+    "pilot": {
+      "accident": {
+        "rule_accepted": 5,
+        "rule_rejected": 5
+      },
+      "crime": {
+        "rule_accepted": 5,
+        "rule_rejected": 5
+      },
+      "crop_report": {
+        "rule_accepted": 5,
+        "rule_rejected": 5
+      },
+      "disaster": {
+        "rule_accepted": 5,
+        "rule_rejected": 5
+      },
+      "non_target": {
+        "rule_accepted": 5,
+        "rule_rejected": 5
+      }
+    },
+    "test": {
+      "accident": {
+        "rule_accepted": 25,
+        "rule_rejected": 25
+      },
+      "crime": {
+        "rule_accepted": 25,
+        "rule_rejected": 25
+      },
+      "crop_report": {
+        "rule_accepted": 25,
+        "rule_rejected": 25
+      },
+      "disaster": {
+        "rule_accepted": 25,
+        "rule_rejected": 25
+      },
+      "non_target": {
+        "rule_accepted": 25,
+        "rule_rejected": 25
+      }
+    }
+  },
+  "release": "gold300-v0.3-pilot-test",
+  "sampler_report": {
+    "candidates_after_dedup_by_cell_language": {
+      "rule_accepted|accident|bn": 589,
+      "rule_accepted|crime|bn": 594,
+      "rule_accepted|crop_report|bn": 598,
+      "rule_accepted|disaster|bn": 592,
+      "rule_rejected|accident|bn": 575,
+      "rule_rejected|accident|en": 8,
+      "rule_rejected|crime|bn": 592,
+      "rule_rejected|crime|en": 25,
+      "rule_rejected|crop_report|bn": 600,
+      "rule_rejected|crop_report|en": 12,
+      "rule_rejected|disaster|bn": 588,
+      "rule_rejected|disaster|en": 22,
+      "rule_rejected|non_target|bn": 598,
+      "rule_rejected|non_target|en": 193
+    },
+    "duplicate_article_id": 0,
+    "exact_dup_dropped": 0,
+    "in_both_pools": 0,
+    "n_after_dedup": 5586,
+    "n_groups": 5580,
+    "near_dup_dropped": 2,
+    "rows_loaded": {
+      "rule_accepted": 2375,
+      "rule_rejected": 3213
+    },
+    "rows_missing_required": 0,
+    "unknown_stratum": {}
+  },
+  "schema_version": "gold300-0.1",
+  "seed": 20260101,
+  "selected_articles": [
+    {
+      "hid": "8d6a3f72ad534bbd",
+      "language": "bn",
+      "pi_approx": 0.00017279115309296164,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2013"
+    },
+    {
+      "hid": "5cc855f97896f55e",
+      "language": "bn",
+      "pi_approx": 0.0009502692429521698,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2014"
+    },
+    {
+      "hid": "34dbc40fc9e29ac8",
+      "language": "bn",
+      "pi_approx": 0.0034059945504087193,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2019"
+    },
+    {
+      "hid": "bc971cb345185f8c",
+      "language": "bn",
+      "pi_approx": 0.0005449591280653951,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2017"
+    },
+    {
+      "hid": "165cc6ad342a5b22",
+      "language": "bn",
+      "pi_approx": 0.00029608574643216675,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2011"
+    },
+    {
+      "hid": "b3449f7c9508bc30",
+      "language": "bn",
+      "pi_approx": 0.0006855889208830385,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2013"
+    },
+    {
+      "hid": "3417569a81ff4cce",
+      "language": "bn",
+      "pi_approx": 0.0005449591280653951,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2011"
+    },
+    {
+      "hid": "93b830c17e43a101",
+      "language": "bn",
+      "pi_approx": 0.0007647208768799389,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "6f508d92e0f0a7da",
+      "language": "bn",
+      "pi_approx": 0.0006855889208830385,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2011"
+    },
+    {
+      "hid": "8f0079435ac486b3",
+      "language": "bn",
+      "pi_approx": 0.00029608574643216675,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2014"
+    },
+    {
+      "hid": "eedc165e6556b538",
+      "language": "bn",
+      "pi_approx": 0.00017279115309296164,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2009"
+    },
+    {
+      "hid": "5e19795f5ecdfd4a",
+      "language": "bn",
+      "pi_approx": 0.0006855889208830385,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2018"
+    },
+    {
+      "hid": "38b1baf72ff053a0",
+      "language": "bn",
+      "pi_approx": 0.0006855889208830385,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2011"
+    },
+    {
+      "hid": "248bde38e99c4a2c",
+      "language": "bn",
+      "pi_approx": 5.106600280863015e-06,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "non_target",
+      "year": "2017"
+    },
+    {
+      "hid": "795eeb858ba34359",
+      "language": "bn",
+      "pi_approx": 0.0005449591280653951,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2011"
+    },
+    {
+      "hid": "ae4c332340b81657",
+      "language": "bn",
+      "pi_approx": 0.0015495867768595042,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2008"
+    },
+    {
+      "hid": "1631a9e9087b37dd",
+      "language": "bn",
+      "pi_approx": 0.0034059945504087193,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "fb9ea1f499a3597d",
+      "language": "bn",
+      "pi_approx": 0.0034059945504087193,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2017"
+    },
+    {
+      "hid": "4719eed1db638e9d",
+      "language": "bn",
+      "pi_approx": 0.0006855889208830385,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2015"
+    },
+    {
+      "hid": "1791db1677d2e44f",
+      "language": "bn",
+      "pi_approx": 0.0007647208768799389,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "3dd0414f9a9485e4",
+      "language": "bn",
+      "pi_approx": 5.106600280863015e-06,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "pilot",
+      "stratum": "non_target",
+      "year": "2020"
+    },
+    {
+      "hid": "271533869a674373",
+      "language": "en",
+      "pi_approx": 0.2,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2022"
+    },
+    {
+      "hid": "fb1bf94681915021",
+      "language": "en",
+      "pi_approx": 0.07692307692307693,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "d2ec7b4281d13c84",
+      "language": "en",
+      "pi_approx": 0.09090909090909091,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2021"
+    },
+    {
+      "hid": "0ab732cebf0aa23b",
+      "language": "en",
+      "pi_approx": 0.2,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "4c41c0015034ac9f",
+      "language": "en",
+      "pi_approx": 0.0002824858757062147,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "pilot",
+      "stratum": "non_target",
+      "year": "2024"
+    },
+    {
+      "hid": "b58a95c8c9ee5bac",
+      "language": "en",
+      "pi_approx": 0.15384615384615385,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "a5fbf7534b567989",
+      "language": "en",
+      "pi_approx": 0.07692307692307693,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2024"
+    },
+    {
+      "hid": "4601bcd57fa0fe37",
+      "language": "en",
+      "pi_approx": 0.09090909090909091,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "16025899848e8b74",
+      "language": "en",
+      "pi_approx": 0.15384615384615385,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2022"
+    },
+    {
+      "hid": "670d6ca480a41163",
+      "language": "en",
+      "pi_approx": 0.0002824858757062147,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "pilot",
+      "stratum": "non_target",
+      "year": "2022"
+    },
+    {
+      "hid": "315965a6275db66c",
+      "language": "bn",
+      "pi_approx": 0.00029608574643216675,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "a803f6d19c2dc3f2",
+      "language": "bn",
+      "pi_approx": 0.0015495867768595042,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2025"
+    },
+    {
+      "hid": "4786f2edf28554b2",
+      "language": "bn",
+      "pi_approx": 0.0034059945504087193,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "1feacebb092100e2",
+      "language": "bn",
+      "pi_approx": 0.00017279115309296164,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "1f915fe855ea3c23",
+      "language": "bn",
+      "pi_approx": 0.0009502692429521698,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2022"
+    },
+    {
+      "hid": "341e13cdfe781b04",
+      "language": "bn",
+      "pi_approx": 0.0034059945504087193,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "bed84a05e08e3664",
+      "language": "bn",
+      "pi_approx": 0.0009502692429521698,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "66cc3a269b4ad731",
+      "language": "bn",
+      "pi_approx": 0.0007647208768799389,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "b03983984659f5aa",
+      "language": "bn",
+      "pi_approx": 0.0015495867768595042,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "bc978d9a6366616c",
+      "language": "bn",
+      "pi_approx": 5.106600280863015e-06,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "f8694bb90cfcbbad",
+      "language": "bn",
+      "pi_approx": 0.00029608574643216675,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "84f75c96a5ba971a",
+      "language": "bn",
+      "pi_approx": 0.0005449591280653951,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2025"
+    },
+    {
+      "hid": "bacb594430f3aeeb",
+      "language": "bn",
+      "pi_approx": 0.00029608574643216675,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "crime",
+      "year": "2024"
+    },
+    {
+      "hid": "6ae9e3ef3d63efed",
+      "language": "bn",
+      "pi_approx": 0.0005449591280653951,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "pilot",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "edb56e9c8d7204ba",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "crime",
+      "year": "unknown"
+    },
+    {
+      "hid": "47bdabd487054b05",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "accident",
+      "year": "unknown"
+    },
+    {
+      "hid": "4eb5f02e66b4f945",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "unknown"
+    },
+    {
+      "hid": "437dff94d28c8598",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2016"
+    },
+    {
+      "hid": "0edfcb0787af9ea7",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "7fcc27782f5405bd",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2009"
+    },
+    {
+      "hid": "6d43ecf3794be57b",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2018"
+    },
+    {
+      "hid": "9b801f452aec033b",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2016"
+    },
+    {
+      "hid": "be9bf69aa095ed2e",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2009"
+    },
+    {
+      "hid": "d2e2c51acda2f0bd",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2013"
+    },
+    {
+      "hid": "7d85af4f3d46ecf7",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2014"
+    },
+    {
+      "hid": "6e9771daa53d656f",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2013"
+    },
+    {
+      "hid": "bd8002e0f8b3bbc6",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2017"
+    },
+    {
+      "hid": "e5f09b39e41db7a7",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2019"
+    },
+    {
+      "hid": "69037af4fdf40461",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2016"
+    },
+    {
+      "hid": "2f9620f98df581be",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2017"
+    },
+    {
+      "hid": "510c890d0414e83c",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2016"
+    },
+    {
+      "hid": "443814d127010fd3",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2012"
+    },
+    {
+      "hid": "64bdb22947e1c4b8",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2012"
+    },
+    {
+      "hid": "d6c3be4282b508fa",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2017"
+    },
+    {
+      "hid": "a713a1764590091f",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2018"
+    },
+    {
+      "hid": "60f62c27c62dc826",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2016"
+    },
+    {
+      "hid": "4cbb9d6e900c3f61",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2011"
+    },
+    {
+      "hid": "90d0b08031bd52b7",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "615395edd020493a",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2019"
+    },
+    {
+      "hid": "8dda699c3038381e",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2015"
+    },
+    {
+      "hid": "6fa4ed237a0a0d07",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2012"
+    },
+    {
+      "hid": "a1041dab937651d8",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2010"
+    },
+    {
+      "hid": "56c94b8967cbbca3",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2015"
+    },
+    {
+      "hid": "a43220c65cd28b5e",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2009"
+    },
+    {
+      "hid": "fc97a1f096473d32",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2015"
+    },
+    {
+      "hid": "0a7d057ad110411f",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2013"
+    },
+    {
+      "hid": "3389f7c509da77a1",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2013"
+    },
+    {
+      "hid": "2781a4d29d8962af",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2010"
+    },
+    {
+      "hid": "cbeb37f306ba9325",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2011"
+    },
+    {
+      "hid": "e2038925c71fdbae",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "7869f2a2f0b8f8cf",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2010"
+    },
+    {
+      "hid": "52579dc918178a15",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2011"
+    },
+    {
+      "hid": "6485d3637a75de4c",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2014"
+    },
+    {
+      "hid": "9bf2fece4cd53bee",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "9de70e7b0a7dc529",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2010"
+    },
+    {
+      "hid": "671644602a805382",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2012"
+    },
+    {
+      "hid": "a5c59581dad937b6",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2013"
+    },
+    {
+      "hid": "b475ec458b7da448",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2013"
+    },
+    {
+      "hid": "215107901622f14a",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2012"
+    },
+    {
+      "hid": "55e37810418afefd",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2010"
+    },
+    {
+      "hid": "1361caa506adea82",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2018"
+    },
+    {
+      "hid": "377e69fb28d1f3e0",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2012"
+    },
+    {
+      "hid": "0f648cc32a42c1c4",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2018"
+    },
+    {
+      "hid": "4da8f1469fda6114",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2019"
+    },
+    {
+      "hid": "d68cd90dcab18c6d",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2017"
+    },
+    {
+      "hid": "da7baba33979fc15",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2018"
+    },
+    {
+      "hid": "16ec99e86d0839ab",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2017"
+    },
+    {
+      "hid": "97118aa6cbddd53d",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "45c53b21d33795a1",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "d669496e4ef8a455",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2012"
+    },
+    {
+      "hid": "87386f9c67d5301a",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2014"
+    },
+    {
+      "hid": "67fb42b6ddbfc330",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "1c9076728281019e",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2013"
+    },
+    {
+      "hid": "1faafed8274483bf",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2017"
+    },
+    {
+      "hid": "fb1af95c6c6c7bf5",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2017"
+    },
+    {
+      "hid": "feac88f2bb608bd2",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "62c2a569c20d2ff5",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2012"
+    },
+    {
+      "hid": "af31fa6c72ba2f18",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2014"
+    },
+    {
+      "hid": "6903d2969e967e01",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2010"
+    },
+    {
+      "hid": "75f92cbe855866c2",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "c60d4926f7bb2736",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "e222c79e20f99c66",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2016"
+    },
+    {
+      "hid": "13ee818e6a34b184",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2017"
+    },
+    {
+      "hid": "129d02c838fb4e99",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "3d0f9d1c0f1f8001",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2009"
+    },
+    {
+      "hid": "3c912f6993b9a555",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2014"
+    },
+    {
+      "hid": "907f8d1de31d7c75",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2010"
+    },
+    {
+      "hid": "d79cfc2bba29adb7",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2015"
+    },
+    {
+      "hid": "3309c48828f5dc35",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "450a361fc67bf29d",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "0050972553615726",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2011"
+    },
+    {
+      "hid": "e5d15df6523d62c8",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2017"
+    },
+    {
+      "hid": "af14cc990a9c5dd8",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "788f3f1f599cd894",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2011"
+    },
+    {
+      "hid": "4bb87e83e5525017",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2011"
+    },
+    {
+      "hid": "248e46c3922f158a",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2018"
+    },
+    {
+      "hid": "198b26a970877838",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "ada9e0d5a5185275",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2016"
+    },
+    {
+      "hid": "f737f97ff30f5c85",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2015"
+    },
+    {
+      "hid": "97643a4a10bddb0e",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2016"
+    },
+    {
+      "hid": "ab34bc744c7243f8",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2019"
+    },
+    {
+      "hid": "46451d0883d31d5f",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2016"
+    },
+    {
+      "hid": "4fe7972d0efcd182",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2015"
+    },
+    {
+      "hid": "160d4045308bd845",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2009"
+    },
+    {
+      "hid": "c2ab1cecb785c605",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2013"
+    },
+    {
+      "hid": "4164da66deb1e499",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2009"
+    },
+    {
+      "hid": "178c088e51cb071a",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2016"
+    },
+    {
+      "hid": "7439528e0fa665e6",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2015"
+    },
+    {
+      "hid": "4cd3974af3f1608c",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2015"
+    },
+    {
+      "hid": "7da67d3c5497b045",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2019"
+    },
+    {
+      "hid": "edab28c4454a3ff4",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2017"
+    },
+    {
+      "hid": "95616b07745f5592",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2019"
+    },
+    {
+      "hid": "7c9dfb6fbb6691ba",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2012"
+    },
+    {
+      "hid": "8ae6f3cf4d715746",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2014"
+    },
+    {
+      "hid": "e9203466daf14fe2",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2016"
+    },
+    {
+      "hid": "1e2d0a4beeca7045",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2012"
+    },
+    {
+      "hid": "600055f21fb49119",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "6acc9583315f6b1a",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2014"
+    },
+    {
+      "hid": "f2fc6f2bf59b65f1",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2017"
+    },
+    {
+      "hid": "6ca1aa921c360f98",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2017"
+    },
+    {
+      "hid": "fba8f1324eb9c720",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2015"
+    },
+    {
+      "hid": "f5910211c389ae37",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2011"
+    },
+    {
+      "hid": "c2ca53a0ce260535",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdnews24",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2016"
+    },
+    {
+      "hid": "883813432a9c6e02",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2020"
+    },
+    {
+      "hid": "272179bc769ec378",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2020"
+    },
+    {
+      "hid": "34f00d2e59fc70dd",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2019"
+    },
+    {
+      "hid": "189e412e77a14b65",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2018"
+    },
+    {
+      "hid": "4355e2a6aecd562a",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2018"
+    },
+    {
+      "hid": "5c62323ee299b5bc",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2020"
+    },
+    {
+      "hid": "2b938f29d0cf2ef7",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2018"
+    },
+    {
+      "hid": "1670ba53ed617a32",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2018"
+    },
+    {
+      "hid": "46ef5cb5b122362e",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2020"
+    },
+    {
+      "hid": "0f27cd9a4a2a8483",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2019"
+    },
+    {
+      "hid": "5d82c96dd5aeff66",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2019"
+    },
+    {
+      "hid": "6b205655c78c475c",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2018"
+    },
+    {
+      "hid": "efc0beab53c9852f",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2019"
+    },
+    {
+      "hid": "604d252b0517c08a",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "4ce1ac2c777567a5",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2019"
+    },
+    {
+      "hid": "86589994c0036032",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "bdpratidin",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2020"
+    },
+    {
+      "hid": "2defe178ebd2938a",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2021"
+    },
+    {
+      "hid": "608c156ddffd31b5",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2022"
+    },
+    {
+      "hid": "11fd09255eab85d9",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "366bd5b553102fc7",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "30fbeb734a0c8942",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "6c49ad730106dac0",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "bcee63d88a0c954e",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2025"
+    },
+    {
+      "hid": "ff54e346281a1874",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2025"
+    },
+    {
+      "hid": "3c7f5ea21e13a987",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2020"
+    },
+    {
+      "hid": "1b901cbe22be1164",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2022"
+    },
+    {
+      "hid": "65d65193e46c723e",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2022"
+    },
+    {
+      "hid": "9a97fad2e4a53b8c",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2019"
+    },
+    {
+      "hid": "8876dfa531ca2b3a",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2022"
+    },
+    {
+      "hid": "7026424478e1e2e4",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2021"
+    },
+    {
+      "hid": "e93461233bf254c8",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "47a420e01389d70e",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "f1d36470b3ae72c6",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "6f6dcebf3a9dbfb5",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "64510a2dcb0b7061",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2022"
+    },
+    {
+      "hid": "cabac5ef50269f69",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "3fc2d168220ade29",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "56a8f5fe67c296b7",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2025"
+    },
+    {
+      "hid": "0784545d35adf0fd",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2022"
+    },
+    {
+      "hid": "281750538a153622",
+      "language": "en",
+      "pi_approx": 0.75,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2025"
+    },
+    {
+      "hid": "1864d6e501877bc2",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "964eb1703a50cde0",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2021"
+    },
+    {
+      "hid": "60a4265d58f60e08",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "f12d4e214cb9313a",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2020"
+    },
+    {
+      "hid": "cbcffa8f5b3b17f1",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "efed29882944b9a9",
+      "language": "en",
+      "pi_approx": 0.4,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2021"
+    },
+    {
+      "hid": "79ca5f295250530b",
+      "language": "en",
+      "pi_approx": 0.3333333333333333,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2018"
+    },
+    {
+      "hid": "461e8d7210760af9",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2025"
+    },
+    {
+      "hid": "631a462fa6546a02",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "thefinancialexpress",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "b3c4a5c36eecdeec",
+      "language": "en",
+      "pi_approx": 0.0011302627860977678,
+      "pool": "rule_rejected",
+      "source": "unknown",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2018"
+    },
+    {
+      "hid": "87e16a93997a5c29",
+      "language": "en",
+      "pi_approx": 0.7272727272727273,
+      "pool": "rule_rejected",
+      "source": "thedailystar",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2025"
+    },
+    {
+      "hid": "12471c01d2df1bc8",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2024"
+    },
+    {
+      "hid": "a2cea0563dd244b1",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "46f1c254122e4094",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "55fe7187c9798b0a",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2025"
+    },
+    {
+      "hid": "e721ba1e7aa754b7",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "de45c7ef44db248d",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "72472d58ea9d52bf",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2025"
+    },
+    {
+      "hid": "993417c8a72b958f",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "5c7c541fa405b34f",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "23d05648c2c4ea80",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "d5339787bd76eef5",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "08fa731c365be86e",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "d9471a1737c7998e",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2022"
+    },
+    {
+      "hid": "ad5e6cdd62f91475",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "ea707dc11439af79",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "7115081b6f16bd83",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "0f2bcc71ecbdc0e1",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "9d5273d15ef1a20f",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2024"
+    },
+    {
+      "hid": "fb796c2d73d94bc9",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "f6fae1f8843f92d9",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "e51c9c6eaf1b3d3e",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2022"
+    },
+    {
+      "hid": "1757ea65e69bfd2b",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2022"
+    },
+    {
+      "hid": "d3b214e7fb50412d",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "45846ca33d669997",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "79a717e69e908cb4",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2023"
+    },
+    {
+      "hid": "806d0dcdcd0c7d53",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "6fcb0587e6d10765",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "6c5e198a860cdeb0",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2025"
+    },
+    {
+      "hid": "023e69f6320ce66f",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "42af21e5b9763180",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "3139b0f49a60a45f",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "7fa008ad30def2c9",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "3d3e6e0f1b5083e9",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2025"
+    },
+    {
+      "hid": "47d9362e0a4ba5e1",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2025"
+    },
+    {
+      "hid": "3e3d91252c1b28c9",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "e9dbee5ede21fa51",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "a01859e9a512a607",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "b61ad3611f0ee6bc",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2022"
+    },
+    {
+      "hid": "1b1a9c129625cbb7",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "fbaa8fb3f2b82186",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2023"
+    },
+    {
+      "hid": "ecd3975d6d8ab428",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "ffbd697559930596",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "2233536929cceb5e",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2024"
+    },
+    {
+      "hid": "6ea287286a2110bb",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "17e4ac87d55c2b49",
+      "language": "bn",
+      "pi_approx": 0.0009793190852007605,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "b4c1a87e7f9c66f5",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2025"
+    },
+    {
+      "hid": "e1bec5ae5c6df1b7",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2024"
+    },
+    {
+      "hid": "dbda50161f1d8de5",
+      "language": "bn",
+      "pi_approx": 2.8937549364054797e-05,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "non_target",
+      "year": "2023"
+    },
+    {
+      "hid": "a2b7df38c64f6efe",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2024"
+    },
+    {
+      "hid": "e3844377654096eb",
+      "language": "bn",
+      "pi_approx": 0.004336734693877551,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "608cf0aa8f46df5f",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "463f0629386031ca",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2025"
+    },
+    {
+      "hid": "0d83b6a1b7063fd7",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2023"
+    },
+    {
+      "hid": "2f9aa4e777aa0eef",
+      "language": "bn",
+      "pi_approx": 0.00982928091050181,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2025"
+    },
+    {
+      "hid": "cb8ffecf58859ce0",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "0a86ea95c73b9a36",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2025"
+    },
+    {
+      "hid": "a1c387c795fbff57",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "917bd5f16703ee29",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2023"
+    },
+    {
+      "hid": "a05eac9eca264e48",
+      "language": "bn",
+      "pi_approx": 0.0027262813522355507,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "disaster",
+      "year": "2024"
+    },
+    {
+      "hid": "f1d047bd9fa2b51a",
+      "language": "bn",
+      "pi_approx": 0.0034302963776070253,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "accident",
+      "year": "2024"
+    },
+    {
+      "hid": "8624fb17fa73e08c",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2025"
+    },
+    {
+      "hid": "14da133d34ef7f39",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2025"
+    },
+    {
+      "hid": "c04a925f4117ce29",
+      "language": "bn",
+      "pi_approx": 0.017088174982911826,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crop_report",
+      "year": "2022"
+    },
+    {
+      "hid": "b9ac9d6008f78ad4",
+      "language": "bn",
+      "pi_approx": 0.00538998097653773,
+      "pool": "rule_rejected",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2025"
+    },
+    {
+      "hid": "7941c9d1afcf37f0",
+      "language": "bn",
+      "pi_approx": 0.001480867195829878,
+      "pool": "rule_accepted",
+      "source": "prothomalo",
+      "split": "test",
+      "stratum": "crime",
+      "year": "2022"
+    }
+  ],
+  "selected_hashes_found_in_exclusion_list": 0,
+  "selection_id_sha256": "92479dd642514bb8b3d9b39cf3b79e920ea5ff724787c4026b44d350e9b4df51",
+  "shortfalls": [
+    {
+      "eligible_before_selection": 0,
+      "pool": "rule_accepted",
+      "requested": 5,
+      "selected": 0,
+      "shortfall": 5,
+      "split": "pilot",
+      "stratum": "non_target"
+    },
+    {
+      "eligible_before_selection": 0,
+      "pool": "rule_accepted",
+      "requested": 25,
+      "selected": 0,
+      "shortfall": 25,
+      "split": "test",
+      "stratum": "non_target"
+    }
+  ],
+  "source_year_mix": {
+    "pilot": {
+      "source": {
+        "bdnews24": 20,
+        "bdpratidin": 1,
+        "prothomalo": 14,
+        "thedailystar": 5,
+        "thefinancialexpress": 2,
+        "unknown": 3
+      },
+      "word_count_median": 215.0,
+      "year": {
+        "2008": 1,
+        "2009": 1,
+        "2011": 5,
+        "2013": 2,
+        "2014": 2,
+        "2015": 1,
+        "2016": 2,
+        "2017": 3,
+        "2018": 3,
+        "2019": 1,
+        "2020": 1,
+        "2021": 1,
+        "2022": 4,
+        "2023": 7,
+        "2024": 9,
+        "2025": 2
+      }
+    },
+    "test": {
+      "source": {
+        "bdnews24": 106,
+        "bdpratidin": 16,
+        "prothomalo": 65,
+        "thedailystar": 18,
+        "thefinancialexpress": 13,
+        "unknown": 7
+      },
+      "word_count_median": 221.0,
+      "year": {
+        "2009": 6,
+        "2010": 7,
+        "2011": 7,
+        "2012": 17,
+        "2013": 8,
+        "2014": 7,
+        "2015": 9,
+        "2016": 15,
+        "2017": 12,
+        "2018": 24,
+        "2019": 12,
+        "2020": 7,
+        "2021": 4,
+        "2022": 12,
+        "2023": 27,
+        "2024": 30,
+        "2025": 18,
+        "unknown": 3
+      }
+    }
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "pyarrow": "27.0.0",
+    "python": "3.13.18"
+  }
+}

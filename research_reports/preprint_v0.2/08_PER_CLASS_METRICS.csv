@@ -1,0 +1,48 @@
+model,lineage,class,metric,value,support,status,source,note
+event_type (linear head on embeddings),B,accident,P/R/F1,0.779/0.879/0.826,414,VERIFIED,colab_build_classifiers executed output,Not the published XLM-R model; baseline.
+event_type (linear head on embeddings),B,disaster,P/R/F1,0.677/0.924/0.781,236,VERIFIED,colab_build_classifiers executed output,Not the published XLM-R model; baseline.
+event_type (linear head on embeddings),B,crime,P/R/F1,0.941/0.902/0.921,660,VERIFIED,colab_build_classifiers executed output,Not the published XLM-R model; baseline.
+event_type,A,accident,tuned threshold,0.675,MISSING,HISTORICAL_UNVERIFIED,model_registry.yaml published_thresholds,per-class P/R/F1 for the XLM-R model: MISSING
+event_type,A,disaster,tuned threshold,0.75,MISSING,HISTORICAL_UNVERIFIED,model_registry.yaml,
+event_type,A,crime,tuned threshold,0.55,MISSING,HISTORICAL_UNVERIFIED,model_registry.yaml,
+"event_type (INT8, calibrated)",B/INT8,accident,F1 @ thr 0.78,0.9462,"MISSING (1,307 rows total)",VERIFIED,commit 2a7dcde message,calibrated on the same held-out rows
+"event_type (INT8, calibrated)",B/INT8,disaster,F1 @ thr 0.51,0.948,"MISSING (1,307 rows total)",VERIFIED,commit 2a7dcde message,calibrated on the same held-out rows
+"event_type (INT8, calibrated)",B/INT8,crime,F1 @ thr 0.74,0.9818,"MISSING (1,307 rows total)",VERIFIED,commit 2a7dcde message,calibrated on the same held-out rows
+relevance (linear head),B,not_relevant,P/R/F1,0.856/0.802/0.828,1901,VERIFIED,colab_build_classifiers executed output,baseline
+relevance (linear head),B,relevant,P/R/F1,0.738/0.805/0.770,1317,VERIFIED,colab_build_classifiers executed output,baseline
+pass1 teacher confidence,staging,all four types,mean confidence,crime .9877 / accident .9953 / disaster .9852 / crop .9324,4029/3859/1654/91 events,VERIFIED,12_evaluation_metrics.json via nb 12,LLM self-reported confidence is saturated (median 1.0): uninformative for the fallback router (threshold 0.7).
+ner,A (Drive),DISASTER_TYPE,P/R/F1,0.957/0.984/0.97,249,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),CROP,P/R/F1,0.967/0.906/0.935,32,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),VEHICLE,P/R/F1,0.92/0.939/0.93,527,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),CRIME_TYPE,P/R/F1,0.872/0.98/0.923,298,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),PERSON,P/R/F1,0.889/0.926/0.907,2284,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),LOCATION,P/R/F1,0.806/0.837/0.821,2759,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),ORG,P/R/F1,0.776/0.769/0.773,2302,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),NUMBER,P/R/F1,0.698/0.794/0.743,131,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),DATE,P/R/F1,0.45/0.724/0.555,105,VERIFIED_FILE,Drive ner_per_label_metrics.csv,
+ner,A (Drive),QUANTITY,P/R/F1,0/0/0,1,VERIFIED_FILE,Drive ner_per_label_metrics.csv,FACILITY absent from test report; QUANTITY n=1 is noise
+re,A (Drive),NO_RELATION,P/R/F1,0.964/0.937/0.951,7148,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),OCCURRED_IN,P/R/F1,0.988/0.996/0.992,246,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),OCCURRED_ON,P/R/F1,0.95/0.965/0.958,457,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),INVOLVES_ORG,P/R/F1,0.583/0.659/0.619,85,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),INVOLVES_VEHICLE,P/R/F1,0.995/1.0/0.997,197,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),HAS_DEATH_COUNT,P/R/F1,0.895/0.971/0.932,35,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),HAS_INJURY_COUNT,P/R/F1,0.905/1.0/0.95,19,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),HAS_CROP,P/R/F1,0/0/0,2,VERIFIED_FILE,Drive re_per_relation_metrics.csv,starved class
+re,A (Drive),HAS_PRODUCTION_AMOUNT,P/R/F1,0/0/0,1,VERIFIED_FILE,Drive re_per_relation_metrics.csv,starved class
+re,A (Drive),HAS_CRIME_TYPE,P/R/F1,0.993/1.0/0.996,134,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),HAS_DISASTER_TYPE,P/R/F1,0.96/1.0/0.98,24,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),REPORTED_BY,P/R/F1,0.851/0.833/0.842,48,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),LOCATED_IN,P/R/F1,0.915/0.962/0.938,3419,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),PART_OF,P/R/F1,0.791/0.796/0.794,558,VERIFIED_FILE,Drive re_per_relation_metrics.csv,
+re,A (Drive),INVOLVES_PERSON,F1,n/a (no test support),0,VERIFIED_FILE,Drive re_per_relation_metrics.csv,excluded from the 14-class macro-F1
+re,A (Drive),HAS_DAMAGE_COUNT,F1,n/a (no test support),0,VERIFIED_FILE,Drive re_per_relation_metrics.csv,excluded from the 14-class macro-F1
+re,A (Drive),HAS_AFFECTED_COUNT,F1,n/a (no test support),0,VERIFIED_FILE,Drive re_per_relation_metrics.csv,excluded from the 14-class macro-F1
+re,A (Drive),ARRESTED_BY,F1,n/a (no test support),0,VERIFIED_FILE,Drive re_per_relation_metrics.csv,excluded from the 14-class macro-F1
+re,A (Drive),ALIAS_OF,F1,n/a (no test support),0,VERIFIED_FILE,Drive re_per_relation_metrics.csv,excluded from the 14-class macro-F1
+evidence,"A (Drive, recomputed)",fever,P/R/F1 @0.5,0.913/0.935/0.924,1840,VERIFIED_FILE+RECOMPUTED,20 §3,public-source rows are far easier than news
+evidence,"A (Drive, recomputed)",hotpot,P/R/F1 @0.5,0.724/0.815/0.767,1361,VERIFIED_FILE+RECOMPUTED,20 §3,
+evidence,"A (Drive, recomputed)",redocred,P/R/F1 @0.5,0.734/0.893/0.806,2713,VERIFIED_FILE+RECOMPUTED,20 §3,
+evidence,"A (Drive, recomputed)",newsintel,P/R/F1 @0.5,0.49/0.761/0.596,7555,VERIFIED_FILE+RECOMPUTED,20 §3,
+evidence,"A (Drive, recomputed)",newsintel|bn,P/R/F1 @0.5,0.479/0.761/0.588,6237,VERIFIED_FILE+RECOMPUTED,20 §3,
+evidence,"A (Drive, recomputed)",newsintel|en,P/R/F1 @0.5,0.554/0.761/0.642,1318,VERIFIED_FILE+RECOMPUTED,20 §3,

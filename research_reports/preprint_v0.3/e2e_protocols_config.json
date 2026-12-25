@@ -1,0 +1,79 @@
+{
+  "protocols": {
+    "P0_original": {
+      "name": "P0_original",
+      "align": "article",
+      "align_features": "blind",
+      "unicode": true,
+      "digits_units": true,
+      "xlang": true,
+      "gazetteer": true,
+      "rules": [],
+      "num_tol_rel": 0.1,
+      "num_tol_min_ref": 20.0,
+      "v2_numeric_parse": false,
+      "geo_dedupe": false,
+      "note": "legacy arithmetic; raw strings"
+    },
+    "P1_strict_normalized": {
+      "name": "P1_strict_normalized",
+      "align": "article",
+      "align_features": "blind",
+      "unicode": true,
+      "digits_units": true,
+      "xlang": true,
+      "gazetteer": true,
+      "rules": [],
+      "num_tol_rel": 0.1,
+      "num_tol_min_ref": 20.0,
+      "v2_numeric_parse": false,
+      "geo_dedupe": false,
+      "note": ""
+    },
+    "P2_event_aligned_strict": {
+      "name": "P2_event_aligned_strict",
+      "align": "event",
+      "align_features": "blind",
+      "unicode": true,
+      "digits_units": true,
+      "xlang": true,
+      "gazetteer": true,
+      "rules": [],
+      "num_tol_rel": 0.1,
+      "num_tol_min_ref": 20.0,
+      "v2_numeric_parse": false,
+      "geo_dedupe": false,
+      "note": ""
+    },
+    "P3_relaxed": {
+      "name": "P3_relaxed",
+      "align": "event",
+      "align_features": "blind",
+      "unicode": true,
+      "digits_units": true,
+      "xlang": true,
+      "gazetteer": true,
+      "rules": [
+        "R_NUM_REL10",
+        "R_CAT_SUBSET",
+        "R_GEO_DISTRICT",
+        "R_GEO_SKEL"
+      ],
+      "num_tol_rel": 0.1,
+      "num_tol_min_ref": 20.0,
+      "v2_numeric_parse": false,
+      "geo_dedupe": false,
+      "note": ""
+    }
+  },
+  "rules": {
+    "R_NUM_REL10": "numeric: |a-b| <= 10% of reference AND reference >= num_tol_min_ref (counts < 20 need exact equality); yield: 10%",
+    "R_NUM_V2TOL": "e2e_v2 behaviour: counts tolerate max(1, 10%) so 9~10, 0~1, 1~2 are accepted (DEFECT)",
+    "R_CAT_SUBSET": "categorical: canonical token set of one value is a proper subset of the other's (hypernym, e.g. rice ~ boro rice); stop-tokens and 'other' ignored",
+    "R_CAT_OVERLAP_V2": "e2e_v2 behaviour: ANY shared token incl. stop words (DEFECT: boro rice ~ aman rice via 'rice')",
+    "R_GEO_DISTRICT": "location: both resolve unambiguously to places in the same district (upazila ~ district: coarser granularity, by design)",
+    "R_GEO_SKEL": "location: transliteration skeleton equal AND skeleton maps to exactly one admin unit (Barishal ~ Barisal)",
+    "R_GEO_AMBIG": "e2e_v2 behaviour: ambiguous names accepted when ANY candidate district overlaps (DEFECT)",
+    "R_GEO_V2LEGACY": "e2e_v2 resolver (single-word fallback, popularity pick, multi-candidate skeleton) -- anything only v2 accepts (DEFECT)"
+  }
+}

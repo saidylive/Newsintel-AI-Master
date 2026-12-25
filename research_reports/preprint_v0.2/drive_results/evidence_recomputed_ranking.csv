@@ -1,0 +1,5 @@
+slice,groups,recall@1,recall@3,recall@5,mrr
+source=fever,404,0.98,1.0,1.0,0.99
+source=hotpot,142,0.93,0.993,1.0,0.962
+source=redocred,423,0.962,0.995,0.998,0.98
+newsintel (domain) and pooled,NOT_RECOMPUTABLE: no article_id column in evidence_test_predictions.parquet,,,,

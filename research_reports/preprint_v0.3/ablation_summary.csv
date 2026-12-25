@@ -1,0 +1,29 @@
+series,step,vs,field_match_rate,relation_f1,location_f1,type_acc_aligned_supported,event_recall,d_field_match_rate,d_relation_f1,d_location_f1,d_type_acc_aligned_supported,d_event_recall,matches_total,newly_accepted,lost,note
+individual_vs_base,unicode_normalization,A0_raw_article_strict,0.090977,0.026027,0.023812,0.772864,0.99886,0.000971,0.00107,0.002475,0.0,0.0,2511,160,64,
+individual_vs_base,numeric_unit_normalization,A0_raw_article_strict,0.09023,0.025294,0.021336,0.772864,0.99886,0.000224,0.000336,0.0,0.0,0.0,2428,19,6,
+individual_vs_base,cross_language_value_normalization,A0_raw_article_strict,0.417053,0.264318,0.155483,0.772864,0.99886,0.327047,0.239361,0.134147,0.0,0.0,16310,13994,99,
+individual_vs_base,gazetteer_matching,A0_raw_article_strict,0.090006,0.029539,0.030389,0.772864,0.99886,0.0,0.004582,0.009053,0.0,0.0,2765,360,10,
+individual_vs_base,event_alignment_blind,A0_raw_article_strict,0.068846,0.021714,0.019029,0.773295,0.729126,-0.02116,-0.003244,-0.002307,0.000431,-0.269735,2171,0,244,
+individual_vs_base,relaxed_semantic_matching_corrected,A0_raw_article_strict,0.090604,0.025158,0.022137,0.772864,0.99886,0.000598,0.0002,0.000801,0.0,0.0,2448,33,0,
+cumulative,+unicode_normalization,A0_raw_article_strict,0.090977,0.026027,0.023812,0.772864,0.99886,0.000971,0.00107,0.002475,0.0,0.0,2511,160,64,
+cumulative,+numeric_unit_normalization,CUM_unicode_normalization,0.091201,0.026366,0.023812,0.772864,0.99886,0.000224,0.000338,0.0,0.0,0.0,2524,19,6,
+cumulative,+cross_language_value_normalization,CUM_numeric_unit_normalization,0.417277,0.265297,0.158654,0.772864,0.99886,0.326076,0.238932,0.134842,0.0,0.0,16392,13919,51,
+cumulative,+gazetteer_matching,CUM_cross_language_value_normalization,0.417277,0.26818,0.164034,0.772864,0.99886,0.0,0.002883,0.00538,0.0,0.0,16578,191,5,
+cumulative,+event_alignment_blind,CUM_gazetteer_matching,0.311043,0.21827,0.135895,0.773295,0.729126,-0.106234,-0.04991,-0.028138,0.000431,-0.269735,14185,4,2397,
+cumulative,+relaxed_semantic_matching_corrected,CUM_event_alignment_blind,0.31586,0.230889,0.15469,0.773295,0.729126,0.004818,0.012619,0.018794,0.0,0.0,15050,865,0,
+cumulative,+e2e_v2_compat_rules_parse_dedupe_oracle_alignment,CUM_relaxed_semantic_matching_corrected,0.321064,0.273401,0.236657,0.779659,0.72351,0.005203,0.042513,0.081967,0.006364,-0.005615,17701,3606,955,"re-enables R_NUM_V2TOL, R_CAT_OVERLAP_V2, R_GEO_AMBIG, R_GEO_V2LEGACY, v2 first-number parse, geo dedupe, v2 alignment similarity"
+leave_one_out_from_P3,minus_unicode,FULL_corrected_P3,0.31586,0.230789,0.153378,0.773295,0.729126,0.0,-0.0001,-0.001312,0.0,0.0,15026,1,25,
+leave_one_out_from_P3,minus_numeric_unit,FULL_corrected_P3,0.315668,0.230524,0.15469,0.773295,0.729126,-0.000193,-0.000365,0.0,0.0,0.0,15037,6,19,
+leave_one_out_from_P3,minus_cross_language,FULL_corrected_P3,0.070002,0.035264,0.04845,0.773295,0.729126,-0.245859,-0.195624,-0.10624,0.0,0.0,3305,341,12086,
+leave_one_out_from_P3,minus_gazetteer,FULL_corrected_P3,0.31586,0.22312,0.140009,0.773295,0.729126,0.0,-0.007769,-0.014681,0.0,0.0,14502,108,656,
+leave_one_out_from_P3,minus_event_alignment(article_level),FULL_corrected_P3,0.424376,0.28465,0.188459,0.772864,0.99886,0.108516,0.053762,0.03377,-0.000431,0.269735,17671,2643,22,
+leave_one_out_from_P3,minus_relaxed_rules,FULL_corrected_P3,0.311043,0.21827,0.135895,0.773295,0.729126,-0.004818,-0.012619,-0.018794,0.0,0.0,14185,0,865,
+single_relaxed_rule_on_P2,R_NUM_REL10,P2_ref,0.311364,0.218304,0.135895,0.773295,0.729126,0.000321,3.4e-05,0.0,0.0,0.0,14191,6,0,numeric: |a-b| <= 10% of reference AND reference >= num_tol_min_ref (counts < 20 need exact equality); yield: 10%
+single_relaxed_rule_on_P2,R_NUM_V2TOL,P2_ref,0.316888,0.218509,0.135895,0.773295,0.729126,0.005846,0.000239,0.0,0.0,0.0,14283,98,0,"e2e_v2 behaviour: counts tolerate max(1, 10%) so 9~10, 0~1, 1~2 are accepted (DEFECT)"
+single_relaxed_rule_on_P2,R_CAT_SUBSET,P2_ref,0.315539,0.22076,0.135895,0.773295,0.729126,0.004497,0.00249,0.0,0.0,0.0,14328,143,0,"categorical: canonical token set of one value is a proper subset of the other's (hypernym, e.g. rice ~ boro rice); stop-tokens and 'other' ignored"
+single_relaxed_rule_on_P2,R_CAT_OVERLAP_V2,P2_ref,0.315925,0.220964,0.135895,0.773295,0.729126,0.004882,0.002694,0.0,0.0,0.0,14340,155,0,e2e_v2 behaviour: ANY shared token incl. stop words (DEFECT: boro rice ~ aman rice via 'rice')
+single_relaxed_rule_on_P2,R_GEO_DISTRICT,P2_ref,0.311043,0.226319,0.151064,0.773295,0.729126,0.0,0.008049,0.015168,0.0,0.0,14761,576,0,"location: both resolve unambiguously to places in the same district (upazila ~ district: coarser granularity, by design)"
+single_relaxed_rule_on_P2,R_GEO_SKEL,P2_ref,0.311043,0.220521,0.13992,0.773295,0.729126,0.0,0.002251,0.004024,0.0,0.0,14339,154,0,location: transliteration skeleton equal AND skeleton maps to exactly one admin unit (Barishal ~ Barisal)
+single_relaxed_rule_on_P2,R_GEO_AMBIG,P2_ref,0.311043,0.226523,0.151373,0.773295,0.729126,0.0,0.008253,0.015478,0.0,0.0,14771,586,0,e2e_v2 behaviour: ambiguous names accepted when ANY candidate district overlaps (DEFECT)
+single_relaxed_rule_on_P2,R_GEO_V2LEGACY,P2_ref,0.311043,0.26339,0.224605,0.773295,0.729126,0.0,0.04512,0.08871,0.0,0.0,17401,3216,0,"e2e_v2 resolver (single-word fallback, popularity pick, multi-candidate skeleton) -- anything only v2 accepts (DEFECT)"
+alignment_variant_on_P2,v2_similarity_uses_scored_values(oracle-like),P2_ref,0.311621,0.218304,0.13961,0.779659,0.72351,0.000578,3.4e-05,0.003715,0.006364,-0.005615,14269,672,588,v2 _sim picks the reference using location/count agreement -> circular with the scored fields

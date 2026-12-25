@@ -1,0 +1,8 @@
+pm,articles,event_rate,mean_top_conf
+ollama/qwen2.5:7b-instruct,6884,0.5856,0.9892
+(no logged call: pre-log / recovered),3954,0.7855,0.997
+vllm/Qwen/Qwen2.5-14B-Instruct-AWQ,203,0.9113,0.9778
+openrouter/meta-llama/llama-3.1-8b-instruct,98,0.7551,0.877
+vllm/Qwen/Qwen2.5-7B-Instruct-AWQ,97,0.8969,0.9793
+ollama/gpt-oss:20b,2,0.5,1.0
+openrouter/meta-llama/llama-3.3-70b-instruct,2,0.0,

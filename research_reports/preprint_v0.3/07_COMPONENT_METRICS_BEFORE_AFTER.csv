@@ -1,0 +1,20 @@
+model,metric,scope,historical_value (original split),original_split_check_or_filtered,v3_leakage_controlled,v3_ci95,n_original_test,n_v3_test,evidence_status,model_family,interpretation_caution
+relevance,F1 @0.098,all test,0.9166,"recomputed 0.9176 from cached scores (n=1,046); INT8 graph 0.9155 (n=1,124)",NOT_RETRAINED,,1124,1124,HISTORICAL + RECOMPUTED,XLM-R (published),leak audit: 6-7 test rows near-duplicate of train (0.5%): removing them changes F1 by <= 0.004 (bound); 25 incident-overlap rows by <= 0.015
+relevance,F1 bound after removing leaked rows,all test,0.9166,"[0.9139, 0.9314] (25 rows, worst/best case)",NOT_RETRAINED,,1124,1124,RECOMPUTED (bound),XLM-R (published),"bound, not a point estimate"
+event_type,macro-F1,all test,0.8841,"recomputed 0.8845 from cached scores (n=1,046); INT8 0.8796 (n=1,119)",NOT_RETRAINED,,1119,1119,HISTORICAL + RECOMPUTED,XLM-R (published),2 test rows (0.18%) near-duplicate of train
+evidence,pooled F1,all test,0.6865,0.6601 after removing 1898 leaked rows (n=11571),NOT_RETRAINED,"[0.6271, 0.7694]",13469,11571,RECOMPUTED,XLM-R (published),"leak is concentrated in FEVER (1,800 of 1,840 rows removed); pooled score is dominated by easy public rows"
+evidence,F1,news-domain,0.5961,0.5974 after removing 76 rows (n=7479),NOT_RETRAINED,,7555,7479,RECOMPUTED,XLM-R (published),news-domain score is essentially unaffected (0.5961 -> 0.5974)
+ner,entity-F1,all test,0.8407,"sample (1,000 sentences) 0.831; duplicates 0.953 vs non-duplicates 0.813",PENDING (XLM-R retrain not executed),,6267,10918,HISTORICAL; PENDING,XLM-R (published),17.44% of original test sentences duplicate training; v3 test is ~90% WikiANN-test and ~97.5% English
+re,macro-F1 (supported classes),all test,0.782,,PENDING (XLM-R retrain not executed),,12373,12371,HISTORICAL; PENDING,XLM-R (published),97.12% of original test pairs share a training sentence; 5 of 19 relations have no test support in either version
+ner,entity-F1,all test,n/a,0.6019,0.5077,"[0.4979, 0.517]",6267,10918,RECOMPUTED (CPU proxy),per-token hashed-feature SGD classifier (NOT XLM-R),"original CI [0.5901, 0.6135]; composition changed (test sources differ) so the drop is not caused by leakage removal alone"
+ner,entity-F1,original test: duplicate vs unseen sentences,n/a,dup 0.9018 vs unseen 0.5578,n/a,,6267,,RECOMPUTED (CPU proxy),CPU proxy,1113 duplicate test sentences (0.1776)
+ner,entity-F1,news-domain (newsintel_silver),n/a,0.6415,0.6083,,809,810,RECOMPUTED (CPU proxy),CPU proxy,closest like-for-like comparison
+ner,entity-F1,Bengali,n/a,0.8183,0.5524,,1248,278,RECOMPUTED (CPU proxy),CPU proxy,"Bengali eval shrinks 1,248 -> 278 sentences (WikiANN-bn is highly self-duplicated); v3 Bengali is 262 WikiANN + 16 news"
+re,macro-F1 (supported classes),all test,n/a,0.8717,0.8059,"[0.7765, 0.8837]",12373,12371,RECOMPUTED (CPU proxy),TF-IDF + LinearSVC (NOT XLM-R),"original CI [0.844, 0.8859]; intervals overlap; unique test sentences 7,733 -> 1957 (many pairs per sentence): composition changed"
+re,accuracy,all test,n/a,0.8818,0.8715,"[0.8623, 0.8812]",12373,12371,RECOMPUTED (CPU proxy),CPU proxy,
+relevance,F1,baseline: keyword rule,n/a,0.8208,0.813,"[0.7935, 0.8315]",1124,1124,RECOMPUTED (CPU baseline),keyword rule,original = reconstructed lineage-A split; not comparable with the lineage-B MiniLM+LR baselines
+event_type,macro-F1,baseline: keyword rule,n/a,0.7476,0.7348,,1119,1119,RECOMPUTED (CPU baseline),keyword rule,
+relevance,F1,baseline: TF-IDF + LR,n/a,0.9071,0.9114,"[0.8966, 0.9256]",1124,1124,RECOMPUTED (CPU baseline),TF-IDF + LR,original = reconstructed lineage-A split; not comparable with the lineage-B MiniLM+LR baselines
+event_type,macro-F1,baseline: TF-IDF + LR,n/a,0.8487,0.8295,,1119,1119,RECOMPUTED (CPU baseline),TF-IDF + LR,
+evidence,F1 (fixed threshold 0.5),"baseline: unconditioned classifier, news-domain",n/a,0.4606,0.4606,"[0.4335, 0.4829]",7555,7456,RECOMPUTED (CPU baseline),TF-IDF + LR,
+evidence,F1 (fixed threshold 0.5),"baseline: target_conditioned classifier, news-domain",n/a,0.4733,0.4744,"[0.4534, 0.4949]",7555,7456,RECOMPUTED (CPU baseline),TF-IDF + LR,

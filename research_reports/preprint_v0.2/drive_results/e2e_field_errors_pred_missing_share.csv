@@ -1,0 +1,8 @@
+field,share_pred_missing
+affected,0.977
+crime_type,0.33
+crop,0.771
+deaths,0.687
+disaster_type,0.345
+injuries,0.9
+production_amount,0.75

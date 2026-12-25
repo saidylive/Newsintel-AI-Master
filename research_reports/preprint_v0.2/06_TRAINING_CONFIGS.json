@@ -1,0 +1,701 @@
+{
+  "_meta": {
+    "purpose": "Effective training configuration per published model, with provenance of each value.",
+    "status_legend": {
+      "VERIFIED": "observed in a primary artifact in this checkout",
+      "HISTORICAL_UNVERIFIED": "stated in committed docs, source report not in checkout",
+      "INFERRED": "derived from code defaults or arithmetic",
+      "MISSING": "not recoverable from this checkout"
+    },
+    "git_commit_audited": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3",
+    "hf_pinned_revisions": {
+      "relevance": "c549c9b441a7c",
+      "event_type": "cf651b4757647",
+      "evidence": "c749dd7cf2726",
+      "ner": "c2d3e275106dc",
+      "re": "c3350e03a50db"
+    },
+    "hf_revision_note": "from model_registry.yaml and notebooks/kg/08_build_kg_from_hf_models.ipynb; these are content-hash tags, not git SHAs. Checkpoint weights are NOT in the checkout, so the revisions could not be dereferenced or hashed.",
+    "base_checkpoint": {
+      "name": "xlm-roberta-base",
+      "exact_revision": "MISSING",
+      "note": "Training scripts call from_pretrained('xlm-roberta-base') with no revision pin: the exact base commit is not recorded anywhere."
+    },
+    "hardware_default": {
+      "value": "NVIDIA L4 24 GB (config comment) / Colab; bf16",
+      "status": "INFERRED"
+    },
+    "training_time": {
+      "value": "MISSING",
+      "note": "no train_runtime log in checkout"
+    },
+    "drive_intake_note": "After the Drive reports/generic folder was supplied: the `config` blocks stored inside each *_metrics.json are the EFFECTIVE configs of the published runs. They override the repo-default values listed under 'configured' where they differ.",
+    "root_folder_intake_note": "Second intake (22_ROOT_FOLDER_INTAKE.md): the published bundles are lineage A; split logic of ml/training reproduces the published test sets exactly."
+  },
+  "models": {
+    "relevance": {
+      "registry_key": "relevance",
+      "hf_repo": "saidylive/newsintel-relevance",
+      "task": "binary sequence classification (softmax, 2 classes)",
+      "head": "XLMRobertaForSequenceClassification (dense+tanh+out_proj) over <s> pooled state",
+      "label_mapping": {
+        "0": "not_relevant",
+        "1": "relevant",
+        "status": "VERIFIED",
+        "basis": "ml/configs/event_detection.yaml, model_registry.yaml; bundle config.json id2label MISSING"
+      },
+      "positive_definition": {
+        "value": "relevant = NOT pass1.no_event",
+        "status": "VERIFIED",
+        "basis": "ml/configs/event_detection.yaml label_col/positive_is_col_false"
+      },
+      "configured": {
+        "epochs": 5,
+        "batch_size": 64,
+        "lr": 3e-05,
+        "warmup_ratio": 0.06,
+        "max_length": 256,
+        "precision": "bf16",
+        "seed": 13,
+        "recall_floor": 0.97,
+        "split": "train_test_split 80/10/10 (valid and test each half of the 20% tmp), stratified, random_state=seed",
+        "loss": "class-weighted cross-entropy, w = n_train/(2*bincount) (WeightedTrainer)",
+        "best_checkpoint": "load_best_model_at_end, metric_for_best_model=f1 on validation",
+        "threshold_selection": "highest validation threshold whose validation recall >= 0.97 (train_event_detector.py:254-275)",
+        "status": "VERIFIED",
+        "basis": "ml/training/train_event_detector.py + ml/configs/event_detection.yaml"
+      },
+      "documented_historical": {
+        "epochs": 3,
+        "lr": 2e-05,
+        "max_length": 256,
+        "seed": 13,
+        "threshold": 0.0982,
+        "status": "HISTORICAL_UNVERIFIED",
+        "basis": "docs/models/evaluation-status.md s1"
+      },
+      "discrepancy": "RESOLVED: published run = 3 epochs, batch 16, lr 2e-5, fp16 (matches the documentation). The repo script defaults (5 ep, bs 64, lr 3e-5, bf16) are NOT the published configuration.",
+      "epochs_completed": {
+        "value": "MISSING"
+      },
+      "train_samples": {
+        "value": "MISSING",
+        "note": "generic-lineage dataset not in checkout"
+      },
+      "thresholds": {
+        "published": {
+          "threshold": 0.0982,
+          "recall_floor": 0.97
+        },
+        "status_published": "HISTORICAL_UNVERIFIED",
+        "recalibrated_int8": {
+          "threshold": 0.81,
+          "chosen_on": "same held-out 20% later used for reporting",
+          "status": "VERIFIED",
+          "basis": "commit 2a7dcde/a34edb4 messages"
+        },
+        "conflict": "0.0982 (published, recall-first) vs 0.81 (recalibrated F1-optimal). The two thresholds define different operating points; which one the HF bundle ships is MISSING."
+      },
+      "onnx_int8": {
+        "export": "ml/inference/export_onnx.py",
+        "graph": "model_int8.onnx",
+        "opset": 14,
+        "exporter": "legacy torch.onnx.export (dynamo=False)",
+        "quantisation": "onnxruntime.quantization.quantize_dynamic, weight_type=QInt8",
+        "status": "VERIFIED",
+        "basis": "ml/inference/export_onnx.py:89-101; applies to all five bundles"
+      },
+      "optimizer": {
+        "value": "AdamW (torch, fused if available)",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "lr_scheduler": {
+        "value": "linear decay after warmup",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "weight_decay": {
+        "value": 0.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "gradient_accumulation_steps": {
+        "value": 1,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "max_grad_norm": {
+        "value": 1.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "effective_published_run": {
+        "epochs": 3,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "fp16": true,
+        "seed": 13,
+        "recall_floor": 0.97,
+        "threshold": 0.09816574305295944,
+        "label_col": "no_event",
+        "positive_is_col_false": true,
+        "status": "VERIFIED_FILE",
+        "basis": "Drive relevance_metrics.json config",
+        "test_n": 1124,
+        "test_confusion": {
+          "tp": 720,
+          "fp": 103,
+          "fn": 28,
+          "tn": 273
+        }
+      },
+      "published_dataset": {
+        "source": "03_pass1_results.parquet (Pass-1 only, no random negatives)",
+        "rows": 11240,
+        "train": 8992,
+        "valid": 1124,
+        "test": 1124,
+        "test_positive": 748,
+        "test_negative": 376,
+        "split": "train_test_split 80/10/10 stratified, random_state=13 (reconstructed; reproduces the published confusion matrix)",
+        "checkpoint_steps_per_epoch": 562,
+        "status": "RECOMPUTED"
+      },
+      "shipped_threshold": {
+        "value": 0.09816574305295944,
+        "recall_floor": 0.97,
+        "basis": "Drive relevance_threshold.json + model_manifest.json",
+        "status": "VERIFIED_FILE",
+        "note": "The 0.81 recalibration of 2026-08-11 exists only on the author's local machine."
+      }
+    },
+    "event_type": {
+      "registry_key": "event_type",
+      "hf_repo": "saidylive/newsintel-event-type",
+      "task": "multi-label sequence classification (sigmoid, 3 heads)",
+      "head": "XLMRobertaForSequenceClassification, problem_type=multi_label_classification",
+      "label_mapping": {
+        "0": "accident",
+        "1": "disaster",
+        "2": "crime",
+        "status": "VERIFIED",
+        "basis": "ml/configs/event_classification.yaml; crop_report is NOT a class"
+      },
+      "configured": {
+        "epochs": 5,
+        "batch_size": 64,
+        "lr": 3e-05,
+        "warmup_ratio": 0.06,
+        "max_length": 256,
+        "precision": "bf16",
+        "seed": 13,
+        "loss": "BCEWithLogits with pos_weight = min(neg/pos, 10.0)",
+        "pos_weight_cap": 10.0,
+        "split": "80/10/10 train_test_split(random_state=seed), stratified on a label-combination bucket",
+        "best_checkpoint": "metric_for_best_model=macro_f1",
+        "status": "VERIFIED",
+        "basis": "ml/training/train_event_classifier.py, ml/configs/event_classification.yaml"
+      },
+      "documented_historical": {
+        "epochs": 3,
+        "pos_weight_cap": 10.0,
+        "thresholds": {
+          "accident": 0.675,
+          "disaster": 0.75,
+          "crime": 0.55
+        },
+        "status": "HISTORICAL_UNVERIFIED",
+        "basis": "docs/models/evaluation-status.md s2"
+      },
+      "discrepancy": "RESOLVED: published = 3 epochs/bs16/lr 2e-5; training data INCLUDES no-event negatives (the earlier statement 'no negatives' applies to the lineage-B distill set only).",
+      "recalibrated_int8_thresholds": {
+        "accident": 0.78,
+        "disaster": 0.51,
+        "crime": 0.74,
+        "status": "VERIFIED",
+        "basis": "commit 2a7dcde"
+      },
+      "epochs_completed": {
+        "value": "MISSING"
+      },
+      "train_samples": {
+        "value": "MISSING"
+      },
+      "optimizer": {
+        "value": "AdamW (torch, fused if available)",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "lr_scheduler": {
+        "value": "linear decay after warmup",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "weight_decay": {
+        "value": 0.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "gradient_accumulation_steps": {
+        "value": 1,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "max_grad_norm": {
+        "value": 1.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "effective_published_run": {
+        "epochs": 3,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "pos_weight_cap": 10.0,
+        "seed": 13,
+        "thresholds": {
+          "accident": 0.675,
+          "disaster": 0.75,
+          "crime": 0.55
+        },
+        "status": "VERIFIED_FILE",
+        "basis": "Drive event_type_metrics.json config"
+      },
+      "published_dataset": {
+        "source": "03_pass1_results.parquet: no_event rows (all-zero negatives) + accident/disaster/crime rows; crop-only dropped",
+        "rows_kept": 11187,
+        "train": 8949,
+        "valid": 1119,
+        "test": 1119,
+        "test_label_counts": {
+          "accident": 239,
+          "disaster": 141,
+          "crime": 365,
+          "no_event": 376
+        },
+        "split": "stratified on label-combination, seed 13 (reconstructed)",
+        "checkpoint_steps_per_epoch": 560,
+        "status": "RECOMPUTED"
+      },
+      "shipped_thresholds": {
+        "accident": 0.675,
+        "disaster": 0.75,
+        "crime": 0.55,
+        "status": "VERIFIED_FILE"
+      }
+    },
+    "evidence": {
+      "registry_key": "evidence",
+      "hf_repo": "saidylive/newsintel-evidence",
+      "task": "sentence-level binary classification used to rank candidate sentences",
+      "head": "XLMRobertaForSequenceClassification, 2 classes",
+      "label_mapping": {
+        "0": "not_evidence",
+        "1": "evidence",
+        "status": "VERIFIED"
+      },
+      "input_kind": {
+        "manifest_declares": "text-pair",
+        "published_training_script": "builds (target, sentence) pairs",
+        "status": "INFERRED consistent; the single-sentence finding of commit a34edb4 concerns the lineage-B checkpoint"
+      },
+      "configured": {
+        "epochs": 5,
+        "early_stopping_patience": 2,
+        "batch_size": 256,
+        "grad_accum": 1,
+        "lr": 5e-05,
+        "warmup_ratio": 0.06,
+        "max_length": 192,
+        "precision": "bf16",
+        "seed": 13,
+        "balance_sources": true,
+        "metric_for_best_model": "f1",
+        "public_data_caps": {
+          "max_redocred_docs": 1000,
+          "max_redocred_rels_per_doc": 5,
+          "max_fever": 4000,
+          "max_hotpot": 1500
+        },
+        "status": "VERIFIED",
+        "basis": "ml/training/train_evidence_selector.py, ml/preprocessing/prepare_evidence_dataset.py"
+      },
+      "documented_historical": {
+        "epochs": "5 (early stopped)",
+        "batch_size": 256,
+        "lr": 5e-05,
+        "seed": 13,
+        "status": "HISTORICAL_UNVERIFIED"
+      },
+      "colab_build_classifiers_lineage": {
+        "epochs": 2,
+        "max_length": 128,
+        "split": "GroupShuffleSplit(0.2, random_state=0, groups=article_id)",
+        "train": 73821,
+        "test": 18475,
+        "status": "VERIFIED"
+      },
+      "split": "DOCUMENT-level 80/10/10 shuffle (prepare_evidence_dataset.py), the cleanest of the five; near-duplicate articles across documents not controlled",
+      "epochs_completed": {
+        "value": "documented 'early stopped' epoch: MISSING"
+      },
+      "train_samples": {
+        "value": "MISSING"
+      },
+      "optimizer": {
+        "value": "AdamW (torch, fused if available)",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "lr_scheduler": {
+        "value": "linear decay after warmup",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "weight_decay": {
+        "value": 0.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "gradient_accumulation_steps": {
+        "value": 1,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "max_grad_norm": {
+        "value": 1.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "effective_published_run": {
+        "epochs": 5,
+        "early_stopping_patience": 2,
+        "batch_size": 256,
+        "grad_accum": 1,
+        "lr": 5e-05,
+        "warmup_ratio": 0.06,
+        "max_length": 192,
+        "precision": "bf16",
+        "num_workers": 8,
+        "grad_checkpointing": false,
+        "export_onnx": true,
+        "seed": 13,
+        "balance_sources": true,
+        "drop_target_types": [],
+        "status": "VERIFIED_FILE",
+        "basis": "Drive evidence_metrics.json config",
+        "test_n": 13469,
+        "test_composition": {
+          "newsintel": 7555,
+          "redocred": 2713,
+          "fever": 1840,
+          "hotpot": 1361
+        }
+      },
+      "published_dataset": {
+        "train": 108721,
+        "valid": 13619,
+        "test": 13469,
+        "split": "document-level, 0 overlap",
+        "sources_test": {
+          "newsintel": 7555,
+          "redocred": 2713,
+          "fever": 1840,
+          "hotpot": 1361
+        },
+        "positive_rate": {
+          "train": 0.2648,
+          "valid": 0.2651,
+          "test": 0.2656
+        },
+        "language_test": {
+          "en": 7230,
+          "bn": 6239
+        },
+        "status": "VERIFIED_FILE"
+      }
+    },
+    "ner": {
+      "registry_key": "ner",
+      "hf_repo": "saidylive/newsintel-ner",
+      "task": "token classification (BIO)",
+      "head": "XLMRobertaForTokenClassification",
+      "label_mapping": {
+        "entity_types": [
+          "PERSON",
+          "ORG",
+          "LOCATION",
+          "DATE",
+          "NUMBER",
+          "QUANTITY",
+          "VEHICLE",
+          "CROP",
+          "DISASTER_TYPE",
+          "CRIME_TYPE",
+          "FACILITY"
+        ],
+        "labels": "O + B-/I- per type = 23",
+        "status": "VERIFIED",
+        "basis": "ml/preprocessing/prepare_ner_dataset.py:43-47",
+        "note": "Label ids follow list order; the published checkpoint's config.json id2label is MISSING and must be diffed."
+      },
+      "configured": {
+        "epochs": 2,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "seed": 13,
+        "split": "ROW-level random shuffle (random.seed(13)) of public+silver+weak rows, then 80/10/10 (prepare_ner_dataset.py:416-430); NOT grouped by article or sentence source",
+        "best_checkpoint": "metric_for_best_model=f1 (seqeval)",
+        "status": "VERIFIED",
+        "basis": "ml/training/train_ner.py, ml/configs/named_entity_recognition.yaml"
+      },
+      "documented_historical": {
+        "epochs": 2,
+        "status": "HISTORICAL_UNVERIFIED"
+      },
+      "label_sources": "weak: gazetteer/rules over LLM Pass-2 events (capped 5,000 weak rows) + WikiANN (bn,en; PER/ORG/LOC) [+ MultiCoNER v2 if available]",
+      "epochs_completed": {
+        "value": "MISSING"
+      },
+      "train_samples": {
+        "value": "MISSING"
+      },
+      "optimizer": {
+        "value": "AdamW (torch, fused if available)",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "lr_scheduler": {
+        "value": "linear decay after warmup",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "weight_decay": {
+        "value": 0.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "gradient_accumulation_steps": {
+        "value": 1,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "max_grad_norm": {
+        "value": 1.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "effective_published_run": {
+        "epochs": 2,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "export_onnx": true,
+        "status": "VERIFIED_FILE",
+        "basis": "Drive ner_test_metrics.json config",
+        "test_entities": 8688,
+        "sample_composition_1000": {
+          "wikiann": 821,
+          "newsintel_silver": 132,
+          "weak_dict": 47,
+          "multiconer": 0
+        }
+      },
+      "published_dataset": {
+        "train": 50130,
+        "valid": 6266,
+        "test": 6267,
+        "test_sources": {
+          "wikiann_train": 2991,
+          "wikiann_validation": 1095,
+          "wikiann_test": 1122,
+          "newsintel_silver": 809,
+          "weak_dict": 250
+        },
+        "test_language": {
+          "en": 5019,
+          "bn": 1248
+        },
+        "train_sources": {
+          "wikiann_test": 8773,
+          "wikiann_train": 24079,
+          "wikiann_validation": 8739,
+          "newsintel_silver": 6513,
+          "weak_dict": 2026
+        },
+        "multiconer": 0,
+        "status": "VERIFIED_FILE"
+      },
+      "manifest_version_conflict": {
+        "drive_manifest": "cb9d7a923e269 (created 2026-07-24T05:52:15Z)",
+        "registry_and_kg_notebook": "c2d3e275106dc (2026-07-20)",
+        "status": "VERIFIED_FILE",
+        "note": "NER republished after the registry was written; confirm the HF revision used in the paper."
+      }
+    },
+    "re": {
+      "registry_key": "re",
+      "hf_repo": "saidylive/newsintel-re",
+      "task": "relation classification over [E1]/[E2]-marked sentence",
+      "head": "XLMRobertaForSequenceClassification, 19 classes",
+      "label_mapping": {
+        "relations": [
+          "NO_RELATION",
+          "OCCURRED_IN",
+          "OCCURRED_ON",
+          "INVOLVES_PERSON",
+          "INVOLVES_ORG",
+          "INVOLVES_VEHICLE",
+          "HAS_DEATH_COUNT",
+          "HAS_INJURY_COUNT",
+          "HAS_DAMAGE_COUNT",
+          "HAS_AFFECTED_COUNT",
+          "HAS_CROP",
+          "HAS_PRODUCTION_AMOUNT",
+          "HAS_CRIME_TYPE",
+          "HAS_DISASTER_TYPE",
+          "ARRESTED_BY",
+          "REPORTED_BY",
+          "LOCATED_IN",
+          "PART_OF",
+          "ALIAS_OF"
+        ],
+        "count": 19,
+        "status": "VERIFIED",
+        "basis": "ml/preprocessing/prepare_re_dataset.py:44-50 (NO_RELATION = id 0)"
+      },
+      "configured": {
+        "epochs": 2,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "negative_ratio": 2,
+        "seed": 13,
+        "split": "ROW-level random shuffle of (sentence, head, tail) pairs then 80/10/10 (prepare_re_dataset.py:341-345): several pairs from one sentence can land in train and test",
+        "best_checkpoint": "metric_for_best_model=macro_f1",
+        "status": "VERIFIED",
+        "basis": "ml/training/train_relation_extractor.py, ml/configs/relation_extraction.yaml"
+      },
+      "documented_historical": {
+        "epochs": 2,
+        "status": "HISTORICAL_UNVERIFIED"
+      },
+      "note": "Negatives are sampled at 2:1 from co-occurring entities in the same sentence; the reported 12,373 test pairs have NO_RELATION 57.8% (7,148), i.e. the test prior differs from the 2:1 training prior only if test was not re-sampled: UNVERIFIED.",
+      "epochs_completed": {
+        "value": "MISSING"
+      },
+      "train_samples": {
+        "value": "MISSING"
+      },
+      "optimizer": {
+        "value": "AdamW (torch, fused if available)",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "lr_scheduler": {
+        "value": "linear decay after warmup",
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "weight_decay": {
+        "value": 0.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "gradient_accumulation_steps": {
+        "value": 1,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "max_grad_norm": {
+        "value": 1.0,
+        "status": "INFERRED",
+        "basis": "Hugging Face TrainingArguments default (not set explicitly in repo)"
+      },
+      "effective_published_run": {
+        "epochs": 2,
+        "batch_size": 16,
+        "lr": 2e-05,
+        "max_length": 256,
+        "export_onnx": true,
+        "status": "VERIFIED_FILE",
+        "basis": "Drive re_test_metrics.json config",
+        "test_pairs": 12373,
+        "classes_with_test_support": 14,
+        "classes_absent_from_test": [
+          "INVOLVES_PERSON",
+          "HAS_DAMAGE_COUNT",
+          "HAS_AFFECTED_COUNT",
+          "ARRESTED_BY",
+          "ALIAS_OF"
+        ]
+      },
+      "published_dataset": {
+        "train": 98978,
+        "valid": 12372,
+        "test": 12373,
+        "test_sources": {
+          "docred": 4525,
+          "negative": 7148,
+          "newsintel_silver": 700
+        },
+        "train_sources": {
+          "docred": 36479,
+          "negative": 56890,
+          "newsintel_silver": 5609
+        },
+        "unique_sentences": {
+          "train": 19279,
+          "test": 7733
+        },
+        "status": "VERIFIED_FILE"
+      }
+    }
+  },
+  "reconciliation_label_ontology": {
+    "teacher_ontology (Pass-1)": [
+      "accident",
+      "disaster",
+      "crop_report",
+      "crime"
+    ],
+    "student_event_type_ontology": [
+      "accident",
+      "disaster",
+      "crime"
+    ],
+    "implication": "crop_report (57 stage-04 articles, 61 Pass-2 events, 60 incidents) has no student classifier. Crop must remain a separate extension track.",
+    "kg_taxonomy_note": "newsintel_staging/kg/ uses a 13-entity / 16-relation taxonomy (superseded lineage, NER span-F1 0.507, RE macro-F1 0.452 per docs); the published models use 11/19."
+  },
+  "student_pipeline_run_config": {
+    "device": "NVIDIA L4",
+    "seed": 0,
+    "prefilter": {
+      "cosine_threshold": 0.6,
+      "cosine_threshold_bn": 0.72,
+      "blob_char_limit": 800
+    },
+    "evidence_top_k": 3,
+    "evidence_batch": 384,
+    "evidence_max_length": 128,
+    "evidence_max_sents": 40,
+    "ner_batch": 192,
+    "re_batch": 384,
+    "re_max_length": 192,
+    "extract_max_sents": 40,
+    "drop_foreign": false,
+    "status": "VERIFIED_FILE",
+    "basis": "Drive pipeline_funnel.json config"
+  },
+  "onnx_int8_files_mb": {
+    "relevance": 278.913,
+    "event_type": 278.914,
+    "evidence": 278.913,
+    "ner": 278.334,
+    "re": 278.929,
+    "status": "VERIFIED_FILE"
+  }
+}

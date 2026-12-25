@@ -1,0 +1,14 @@
+error_class,n
+LLMClientError: vLLM call failed after N attempts: Connection error.,1906
+LLMClientError: Ollama call failed after N attempt(s) (latency Nms): m,200
+LLMClientError: OpenRouter response did not include choices[N].message,107
+JSONDecodeError: Unterminated string starting at,104
+LLMClientError: Groq call failed after N attempt(s) (latency Nms): Err,9
+"ValidationError: [{'type': 'value_error', 'loc': (), 'msg': 'Value err",9
+LLMClientError: vLLM call failed after N attempts: Request timed out.,9
+JSONDecodeError: Expecting property name enclosed in double quotes,8
+JSONDecodeError: Expecting value,8
+JSONDecodeError: Invalid \uXXXX escape,4
+"JSONDecodeError: Expecting ',' delimiter",3
+LLMClientError: OpenRouter call failed after N attempt(s) (latency Nms,1
+LLMClientError: Ollama call failed after N attempt(s) (latency Nms): t,1

@@ -1,0 +1,529 @@
+protocol,metric,scope,value,ci_lo,ci_hi,n,numerator,denominator,notes
+P0_original,type_accuracy,all,0.77182,0.761979,0.781945,7012,5412.0,7012.0,"legacy: one merged reference per article, majority event_type; crop_report counted wrong"
+P0_original,location_f1_exact,all,0.016304,0.0138,0.018814,7012,114.32525677727291,7012.0,macro mean of per-pair F1; raw NFC+lower strings; empty-gold => recall 1.0
+P0_original,location_f1_partial,all,0.054169,0.049539,0.058631,7012,379.8358194322903,7012.0,substring match
+P0_original,relation_f1,all,0.032296,0.029348,0.035373,7012,226.45967789669123,7012.0,macro mean of per-pair F1; substring tails; synthesised gold relations
+P0_original,field_match_rate,all,0.131888,0.12458,0.139572,7012,1101.0,8348.0,any-gold-value-in-prediction hit over legacy-scored fields (denominator = field comparisons)
+P1_strict_normalized,event_detection_precision,all,1.0,1.0,1.0,7020,7012.0,7012.0,unit=article; aligned pair counts as detected
+P1_strict_normalized,event_detection_recall,all,0.99886,0.998006,0.999573,7020,7012.0,7020.0,unit=article; aligned pair counts as detected
+P1_strict_normalized,event_detection_f1,all,0.99943,0.999002,0.999786,7020,7012.0,7020.0,unit=article; aligned pair counts as detected
+P1_strict_normalized,event_detection_typed_precision,all,0.77182,0.762436,0.781112,7020,5412.0,7012.0,unit=article; aligned pair counts as detected; type must agree
+P1_strict_normalized,event_detection_typed_recall,all,0.77094,0.761538,0.780207,7020,5412.0,7020.0,unit=article; aligned pair counts as detected; type must agree
+P1_strict_normalized,event_detection_typed_f1,all,0.77138,0.762022,0.780708,7020,5412.0,7020.0,unit=article; aligned pair counts as detected; type must agree
+P1_strict_normalized,event_detection_excl_unknown_precision,all,1.0,1.0,1.0,7020,6234.0,6234.0,unit=article; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,event_detection_excl_unknown_recall,all,0.888034,0.880908,0.89516,7020,6234.0,7020.0,unit=article; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,event_detection_excl_unknown_f1,all,0.940697,0.936684,0.94468,7020,6234.0,7020.0,unit=article; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,event_detection_typed_excl_unknown_precision,all,0.868142,0.859855,0.876605,7020,5412.0,6234.0,unit=article; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,event_detection_typed_excl_unknown_recall,all,0.77094,0.761538,0.780207,7020,5412.0,7020.0,unit=article; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,event_detection_typed_excl_unknown_f1,all,0.816659,0.808314,0.824997,7020,5412.0,7020.0,unit=article; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P1_strict_normalized,type_precision,class:accident,0.7672,0.749901,0.783539,7020,1918.0,2500.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_recall,class:accident,0.853203,0.838739,0.867595,7020,1918.0,2248.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_f1,class:accident,0.807919,0.795612,0.819914,7020,1918.0,2248.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_precision,class:disaster,0.835878,0.813229,0.857433,7020,876.0,1048.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_recall,class:disaster,0.679597,0.654426,0.704039,7020,876.0,1289.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_f1,class:disaster,0.749679,0.730916,0.767783,7020,876.0,1289.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_precision,class:crime,0.991194,0.987528,0.994965,7020,2589.0,2612.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_recall,class:crime,0.755251,0.740871,0.768672,7020,2589.0,3428.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_f1,class:crime,0.857285,0.84766,0.866229,7020,2589.0,3428.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P1_strict_normalized,type_macro_f1,supported_classes,0.804961,0.795662,0.813984,7020,,,"mean of 3 class F1 (accident, disaster, crime)"
+P1_strict_normalized,type_micro_f1,supported_classes,0.772864,0.763285,0.782278,7020,5383.0,6965.0,= accuracy over aligned pairs with supported reference class
+P1_strict_normalized,type_accuracy_incl_unsupported,all_aligned,0.77182,0.762436,0.781112,7020,5412.0,7012.0,crop_report refs counted wrong (classifier has no such label)
+P1_strict_normalized,type_precision,class:crop_report(unsupported),0.426471,0.307667,0.542889,7020,29.0,68.0,keyword fallback; NOT a trained class
+P1_strict_normalized,type_recall,class:crop_report(unsupported),0.617021,0.477273,0.744331,7020,29.0,47.0,keyword fallback; NOT a trained class
+P1_strict_normalized,type_f1,class:crop_report(unsupported),0.504348,0.385303,0.607143,7020,29.0,47.0,keyword fallback; NOT a trained class
+P1_strict_normalized,field_match_rate,headline_fields_micro,0.417277,0.409085,0.424992,7020,5584.0,13382.0,micro recall over reference values of 8 headline fields (excl. location); denominator = ALL reference values incl. unmatched events
+P1_strict_normalized,field_f1,headline_fields_micro,0.42145,0.414481,0.428515,7020,5584.0,26499.0,micro F1
+P1_strict_normalized,field_precision,field:affected_count,0.0,0.0,0.0,7020,0.0,4.0,
+P1_strict_normalized,field_recall,field:affected_count,0.0,0.0,0.0,7020,0.0,80.0,
+P1_strict_normalized,field_f1,field:affected_count,0.0,0.0,0.0,7020,0.0,84.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:affected_count,0.008319,0.006498,0.010341,7020,80.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:affected_count,0.975,0.936153,1.0,7020,78.0,80.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:crime_subtype,0.478327,0.464115,0.492867,7020,1898.0,3968.0,
+P1_strict_normalized,field_recall,field:crime_subtype,0.477845,0.463966,0.493953,7020,1898.0,3972.0,
+P1_strict_normalized,field_f1,field:crime_subtype,0.478086,0.466192,0.490572,7020,1898.0,7940.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:crime_subtype,0.452012,0.43859,0.465331,7020,4347.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:crime_subtype,0.307382,0.291487,0.322663,7020,1220.0,3969.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:crop_name,0.130435,0.0,0.250179,7020,3.0,23.0,
+P1_strict_normalized,field_recall,field:crop_name,0.054545,0.0,0.121212,7020,3.0,55.0,
+P1_strict_normalized,field_f1,field:crop_name,0.076923,0.0,0.157916,7020,3.0,78.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:crop_name,0.006239,0.004477,0.008108,7020,60.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:crop_name,0.781818,0.666532,0.892876,7020,43.0,55.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:death_count,0.399373,0.374507,0.424709,7020,637.0,1595.0,
+P1_strict_normalized,field_recall,field:death_count,0.229881,0.213953,0.245378,7020,637.0,2771.0,
+P1_strict_normalized,field_f1,field:death_count,0.2918,0.273204,0.309752,7020,637.0,4366.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:death_count,0.393366,0.379246,0.408436,7020,3783.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:death_count,0.474178,0.451779,0.494842,7020,1313.0,2769.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:disaster_subtype,0.387981,0.369553,0.407111,7020,807.0,2080.0,
+P1_strict_normalized,field_recall,field:disaster_subtype,0.609057,0.582531,0.635025,7020,807.0,1325.0,
+P1_strict_normalized,field_f1,field:disaster_subtype,0.474009,0.455635,0.491146,7020,807.0,3405.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:disaster_subtype,0.14412,0.136082,0.151655,7020,1386.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:disaster_subtype,0.320212,0.295186,0.346136,7020,423.0,1321.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:injury_count,0.594684,0.553497,0.632511,7020,358.0,602.0,
+P1_strict_normalized,field_recall,field:injury_count,0.262271,0.238864,0.284564,7020,358.0,1365.0,
+P1_strict_normalized,field_f1,field:injury_count,0.364006,0.335781,0.390506,7020,358.0,1967.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:injury_count,0.146615,0.138,0.155115,7020,1410.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:injury_count,0.572894,0.538286,0.604886,7020,782.0,1365.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:location,0.115812,0.111979,0.119522,7020,3660.0,31603.0,
+P1_strict_normalized,field_recall,field:location,0.281063,0.273198,0.289387,7020,3660.0,13022.0,
+P1_strict_normalized,field_f1,field:location,0.164034,0.159112,0.16891,7020,3660.0,44625.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:location,0.91775,0.911099,0.923929,7020,8826.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:location,0.011598,0.008787,0.014461,7020,151.0,13019.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:vehicles_involved,0.393762,0.380554,0.407237,7020,1881.0,4777.0,
+P1_strict_normalized,field_recall,field:vehicles_involved,0.49383,0.478467,0.509716,7020,1881.0,3809.0,
+P1_strict_normalized,field_f1,field:vehicles_involved,0.438155,0.425947,0.451101,7020,1881.0,8586.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:vehicles_involved,0.322346,0.307122,0.336586,7020,3100.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:vehicles_involved,0.083749,0.07313,0.095253,7020,319.0,3809.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,field_precision,field:yield_value,0.0,0.0,0.0,7020,0.0,68.0,
+P1_strict_normalized,field_recall,field:yield_value,0.0,0.0,0.0,7020,0.0,5.0,
+P1_strict_normalized,field_f1,field:yield_value,0.0,0.0,0.0,7020,0.0,73.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,field_coverage,field:yield_value,0.000624,0.000103,0.001363,7020,6.0,9617.0,share of reference events carrying the field
+P1_strict_normalized,field_missing_rate,field:yield_value,0.8,0.225,1.0,7020,4.0,5.0,reference values in aligned pairs where the prediction has NO value for the field
+P1_strict_normalized,relation_precision,micro,0.254252,0.24964,0.259326,7020,7490.0,29459.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P1_strict_normalized,relation_recall,micro,0.283723,0.278112,0.289347,7020,7490.0,26399.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P1_strict_normalized,relation_f1,micro,0.26818,0.263678,0.272767,7020,7490.0,55858.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P1_strict_normalized,relation_precision,relation:OCCURRED_IN,0.160694,0.154433,0.166579,7020,2408.0,14985.0,
+P1_strict_normalized,relation_recall,relation:OCCURRED_IN,0.184918,0.1779,0.191793,7020,2408.0,13022.0,
+P1_strict_normalized,relation_f1,relation:OCCURRED_IN,0.171957,0.165421,0.178091,7020,2408.0,28007.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:INVOLVES_VEHICLE,0.353933,0.341662,0.36638,7020,1890.0,5340.0,
+P1_strict_normalized,relation_recall,relation:INVOLVES_VEHICLE,0.496193,0.481094,0.512231,7020,1890.0,3809.0,
+P1_strict_normalized,relation_f1,relation:INVOLVES_VEHICLE,0.41316,0.401108,0.425226,7020,1890.0,9149.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_CRIME_TYPE,0.45694,0.44356,0.470578,7020,1995.0,4366.0,
+P1_strict_normalized,relation_recall,relation:HAS_CRIME_TYPE,0.502266,0.488099,0.517902,7020,1995.0,3972.0,
+P1_strict_normalized,relation_f1,relation:HAS_CRIME_TYPE,0.478532,0.467108,0.490639,7020,1995.0,8338.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_DISASTER_TYPE,0.250447,0.237632,0.263437,7020,840.0,3354.0,
+P1_strict_normalized,relation_recall,relation:HAS_DISASTER_TYPE,0.633962,0.609382,0.65931,7020,840.0,1325.0,
+P1_strict_normalized,relation_f1,relation:HAS_DISASTER_TYPE,0.359051,0.343956,0.374277,7020,840.0,4679.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_CROP,0.009259,0.0,0.020174,7020,3.0,324.0,
+P1_strict_normalized,relation_recall,relation:HAS_CROP,0.054545,0.0,0.121212,7020,3.0,55.0,
+P1_strict_normalized,relation_f1,relation:HAS_CROP,0.015831,0.0,0.033901,7020,3.0,379.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_DEATH_COUNT,0.280172,0.250777,0.308271,7020,260.0,928.0,
+P1_strict_normalized,relation_recall,relation:HAS_DEATH_COUNT,0.093829,0.083301,0.103966,7020,260.0,2771.0,
+P1_strict_normalized,relation_f1,relation:HAS_DEATH_COUNT,0.140579,0.125883,0.154912,7020,260.0,3699.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_INJURY_COUNT,0.580247,0.505664,0.650307,7020,94.0,162.0,
+P1_strict_normalized,relation_recall,relation:HAS_INJURY_COUNT,0.068864,0.056016,0.083154,7020,94.0,1365.0,
+P1_strict_normalized,relation_f1,relation:HAS_INJURY_COUNT,0.123117,0.101433,0.146654,7020,94.0,1527.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,relation_precision,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,0.0,
+P1_strict_normalized,relation_recall,relation:HAS_AFFECTED_COUNT,0.0,0.0,0.0,7020,0.0,80.0,
+P1_strict_normalized,relation_f1,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,80.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,location_precision,all,0.115812,0.111979,0.119522,7020,3660.0,31603.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P1_strict_normalized,location_recall,all,0.281063,0.273198,0.289387,7020,3660.0,13022.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P1_strict_normalized,location_f1,all,0.164034,0.159112,0.16891,7020,3660.0,44625.0,"units = place segments (reference 'Savar, Dhaka' = 2 units) (num=tp; den=ref+pred shown)"
+P1_strict_normalized,location_preds_per_ref,all,2.426893,2.369184,2.482664,7020,31603.0,13022.0,predicted location units / reference location units
+P1_strict_normalized,unsupported_prediction_rate,pred_type=unknown,0.110953,0.104045,0.11812,7020,778.0,7012.0,prediction records with no event type
+P1_strict_normalized,unsupported_prediction_rate,pred_type=crop_report(keyword),0.009698,0.007416,0.012113,7020,68.0,7012.0,keyword-fallback type outside the 3-label classifier
+P1_strict_normalized,unsupported_reference_rate,ref_type=crop_report,0.006695,0.004701,0.008547,7020,47.0,7020.0,reference events the 3-label classifier cannot produce
+P1_strict_normalized,field_match_rate,category:accident,0.36685,0.355575,0.377868,7020,2729.0,7439.0,"headline fields, micro, reference events of this type"
+P1_strict_normalized,location_f1,category:accident,0.163443,0.155765,0.170933,7020,1555.0,19028.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,event_recall,category:accident,,,,7020,3822.0,3823.0,aligned reference events / reference events of the type
+P1_strict_normalized,field_match_rate,category:disaster,0.496354,0.473202,0.518673,7020,953.0,1920.0,"headline fields, micro, reference events of this type"
+P1_strict_normalized,location_f1,category:disaster,0.116909,0.103993,0.129857,7020,466.0,7972.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,event_recall,category:disaster,,,,7020,1382.0,1386.0,aligned reference events / reference events of the type
+P1_strict_normalized,field_match_rate,category:crime,0.478809,0.464962,0.494752,7020,1898.0,3964.0,"headline fields, micro, reference events of this type"
+P1_strict_normalized,location_f1,category:crime,0.186298,0.178521,0.193995,7020,1618.0,17370.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,event_recall,category:crime,,,,7020,4344.0,4347.0,aligned reference events / reference events of the type
+P1_strict_normalized,field_match_rate,category:crop_report,0.067797,0.014925,0.136386,7020,4.0,59.0,"headline fields, micro, reference events of this type"
+P1_strict_normalized,location_f1,category:crop_report,0.164706,0.109434,0.230769,7020,21.0,255.0, (num=tp; den=ref+pred shown)
+P1_strict_normalized,event_recall,category:crop_report,,,,7020,61.0,61.0,aligned reference events / reference events of the type
+P1_strict_normalized,excluded_pred_relations,rel:INVOLVES_ORG,64.0,47.0,82.0,7020,64.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P1_strict_normalized,excluded_pred_relations,rel:INVOLVES_PERSON,941.0,829.975,1066.025,7020,941.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P1_strict_normalized,excluded_pred_relations,rel:LOCATED_IN,20.0,7.0,38.0,7020,20.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P1_strict_normalized,excluded_pred_relations,rel:OCCURRED_ON,9777.0,9511.0,10037.025,7020,9777.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P1_strict_normalized,excluded_pred_relations,rel:PART_OF,4.0,0.0,9.0,7020,4.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P1_strict_normalized,excluded_pred_relations,rel:REPORTED_BY,1.0,0.0,3.0,7020,1.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,event_detection_precision,all,1.0,1.0,1.0,7020,7012.0,7012.0,unit=event; aligned pair counts as detected
+P2_event_aligned_strict,event_detection_recall,all,0.729126,0.71767,0.740393,7020,7012.0,9617.0,unit=event; aligned pair counts as detected
+P2_event_aligned_strict,event_detection_f1,all,0.843346,0.835632,0.850834,7020,7012.0,9617.0,unit=event; aligned pair counts as detected
+P2_event_aligned_strict,event_detection_typed_precision,all,0.77239,0.76301,0.782008,7020,5416.0,7012.0,unit=event; aligned pair counts as detected; type must agree
+P2_event_aligned_strict,event_detection_typed_recall,all,0.563169,0.552977,0.573259,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P2_event_aligned_strict,event_detection_typed_f1,all,0.651392,0.642496,0.660567,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P2_event_aligned_strict,event_detection_excl_unknown_precision,all,1.0,1.0,1.0,7020,6234.0,6234.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,event_detection_excl_unknown_recall,all,0.648227,0.63735,0.658629,7020,6234.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,event_detection_excl_unknown_f1,all,0.786575,0.778514,0.794185,7020,6234.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,event_detection_typed_excl_unknown_precision,all,0.868784,0.860463,0.877167,7020,5416.0,6234.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,event_detection_typed_excl_unknown_recall,all,0.563169,0.552977,0.573259,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,event_detection_typed_excl_unknown_f1,all,0.683364,0.67483,0.692228,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P2_event_aligned_strict,type_precision,class:accident,0.7664,0.749387,0.78252,7020,1916.0,2500.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_recall,class:accident,0.856122,0.841915,0.870446,7020,1916.0,2238.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_f1,class:accident,0.80878,0.796715,0.820807,7020,1916.0,2238.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_precision,class:disaster,0.839847,0.816899,0.861139,7020,881.0,1049.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_recall,class:disaster,0.680835,0.655054,0.705291,7020,881.0,1294.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_f1,class:disaster,0.752027,0.732664,0.770497,7020,881.0,1294.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_precision,class:crime,0.991194,0.987528,0.994965,7020,2589.0,2612.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_recall,class:crime,0.754151,0.739808,0.767638,7020,2589.0,3433.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_f1,class:crime,0.856576,0.846942,0.86544,7020,2589.0,3433.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P2_event_aligned_strict,type_macro_f1,supported_classes,0.805794,0.79639,0.815213,7020,,,"mean of 3 class F1 (accident, disaster, crime)"
+P2_event_aligned_strict,type_micro_f1,supported_classes,0.773295,0.763751,0.782852,7020,5386.0,6965.0,= accuracy over aligned pairs with supported reference class
+P2_event_aligned_strict,type_accuracy_incl_unsupported,all_aligned,0.77239,0.76301,0.782008,7020,5416.0,7012.0,crop_report refs counted wrong (classifier has no such label)
+P2_event_aligned_strict,type_precision,class:crop_report(unsupported),0.441176,0.319986,0.560626,7020,30.0,68.0,keyword fallback; NOT a trained class
+P2_event_aligned_strict,type_recall,class:crop_report(unsupported),0.638298,0.5,0.767442,7020,30.0,47.0,keyword fallback; NOT a trained class
+P2_event_aligned_strict,type_f1,class:crop_report(unsupported),0.521739,0.4,0.623389,7020,30.0,47.0,keyword fallback; NOT a trained class
+P2_event_aligned_strict,field_match_rate,headline_fields_micro,0.311043,0.301929,0.320129,7020,4842.0,15567.0,micro recall over reference values of 8 headline fields (excl. location); denominator = ALL reference values incl. unmatched events
+P2_event_aligned_strict,field_f1,headline_fields_micro,0.33761,0.329507,0.34578,7020,4842.0,28684.0,micro F1
+P2_event_aligned_strict,field_precision,field:affected_count,0.0,0.0,0.0,7020,0.0,4.0,
+P2_event_aligned_strict,field_recall,field:affected_count,0.0,0.0,0.0,7020,0.0,80.0,
+P2_event_aligned_strict,field_f1,field:affected_count,0.0,0.0,0.0,7020,0.0,84.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:affected_count,0.008319,0.006498,0.010341,7020,80.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:affected_count,0.974026,0.934189,1.0,7020,75.0,77.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:crime_subtype,0.442036,0.428461,0.456811,7020,1754.0,3968.0,
+P2_event_aligned_strict,field_recall,field:crime_subtype,0.403497,0.389459,0.419143,7020,1754.0,4347.0,
+P2_event_aligned_strict,field_f1,field:crime_subtype,0.421888,0.409933,0.435131,7020,1754.0,8315.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:crime_subtype,0.452012,0.43859,0.465331,7020,4347.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:crime_subtype,0.320419,0.305251,0.335918,7020,1100.0,3433.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:crop_name,0.130435,0.0,0.250179,7020,3.0,23.0,
+P2_event_aligned_strict,field_recall,field:crop_name,0.05,0.0,0.113664,7020,3.0,60.0,
+P2_event_aligned_strict,field_f1,field:crop_name,0.072289,0.0,0.150024,7020,3.0,83.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:crop_name,0.006239,0.004477,0.008108,7020,60.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:crop_name,0.73913,0.605263,0.868505,7020,34.0,46.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:death_count,0.383072,0.358807,0.407415,7020,611.0,1595.0,
+P2_event_aligned_strict,field_recall,field:death_count,0.161512,0.149058,0.174399,7020,611.0,3783.0,
+P2_event_aligned_strict,field_f1,field:death_count,0.227222,0.211165,0.243291,7020,611.0,5378.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:death_count,0.393366,0.379246,0.408436,7020,3783.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:death_count,0.514273,0.493401,0.534486,7020,1171.0,2277.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:disaster_subtype,0.382692,0.364397,0.400606,7020,796.0,2080.0,
+P2_event_aligned_strict,field_recall,field:disaster_subtype,0.574315,0.548251,0.599864,7020,796.0,1386.0,
+P2_event_aligned_strict,field_f1,field:disaster_subtype,0.459319,0.441708,0.475767,7020,796.0,3466.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:disaster_subtype,0.14412,0.136082,0.151655,7020,1386.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:disaster_subtype,0.320711,0.296287,0.346708,7020,415.0,1294.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:injury_count,0.435216,0.393937,0.478203,7020,262.0,602.0,
+P2_event_aligned_strict,field_recall,field:injury_count,0.185816,0.165557,0.207596,7020,262.0,1410.0,
+P2_event_aligned_strict,field_f1,field:injury_count,0.260437,0.235069,0.288059,7020,262.0,2012.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:injury_count,0.146615,0.138,0.155115,7020,1410.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:injury_count,0.625519,0.594983,0.655151,7020,603.0,964.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:location,0.097238,0.093725,0.100875,7020,3073.0,31603.0,
+P2_event_aligned_strict,field_recall,field:location,0.225574,0.217893,0.23373,7020,3073.0,13623.0,
+P2_event_aligned_strict,field_f1,field:location,0.135895,0.131393,0.140594,7020,3073.0,45226.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:location,0.91775,0.911099,0.923929,7020,8826.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:location,0.013413,0.010301,0.016551,7020,133.0,9916.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:vehicles_involved,0.29642,0.284347,0.310083,7020,1416.0,4777.0,
+P2_event_aligned_strict,field_recall,field:vehicles_involved,0.315017,0.298878,0.3308,7020,1416.0,4495.0,
+P2_event_aligned_strict,field_f1,field:vehicles_involved,0.305436,0.292739,0.318321,7020,1416.0,9272.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:vehicles_involved,0.322346,0.307122,0.336586,7020,3100.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:vehicles_involved,0.113559,0.100037,0.127861,7020,299.0,2633.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,field_precision,field:yield_value,0.0,0.0,0.0,7020,0.0,68.0,
+P2_event_aligned_strict,field_recall,field:yield_value,0.0,0.0,0.0,7020,0.0,6.0,
+P2_event_aligned_strict,field_f1,field:yield_value,0.0,0.0,0.0,7020,0.0,74.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,field_coverage,field:yield_value,0.000624,0.000103,0.001363,7020,6.0,9617.0,share of reference events carrying the field
+P2_event_aligned_strict,field_missing_rate,field:yield_value,0.75,0.2,1.0,7020,3.0,4.0,reference values in aligned pairs where the prediction has NO value for the field
+P2_event_aligned_strict,relation_precision,micro,0.217251,0.21229,0.222113,7020,6400.0,29459.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P2_event_aligned_strict,relation_recall,micro,0.219298,0.213189,0.225377,7020,6400.0,29184.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P2_event_aligned_strict,relation_f1,micro,0.21827,0.213142,0.223137,7020,6400.0,58643.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P2_event_aligned_strict,relation_precision,relation:OCCURRED_IN,0.132533,0.126913,0.137819,7020,1986.0,14985.0,
+P2_event_aligned_strict,relation_recall,relation:OCCURRED_IN,0.145783,0.139595,0.152596,7020,1986.0,13623.0,
+P2_event_aligned_strict,relation_f1,relation:OCCURRED_IN,0.138842,0.13324,0.144559,7020,1986.0,28608.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:INVOLVES_VEHICLE,0.266854,0.256181,0.278977,7020,1425.0,5340.0,
+P2_event_aligned_strict,relation_recall,relation:INVOLVES_VEHICLE,0.317019,0.300691,0.333022,7020,1425.0,4495.0,
+P2_event_aligned_strict,relation_f1,relation:INVOLVES_VEHICLE,0.289781,0.27761,0.301969,7020,1425.0,9835.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_CRIME_TYPE,0.422584,0.409436,0.435642,7020,1845.0,4366.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_CRIME_TYPE,0.424431,0.409603,0.440178,7020,1845.0,4347.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_CRIME_TYPE,0.423505,0.411736,0.436151,7020,1845.0,8713.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_DISASTER_TYPE,0.247168,0.23461,0.259888,7020,829.0,3354.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_DISASTER_TYPE,0.598124,0.573658,0.623057,7020,829.0,1386.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_DISASTER_TYPE,0.349789,0.334605,0.364395,7020,829.0,4740.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_CROP,0.009259,0.0,0.020174,7020,3.0,324.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_CROP,0.05,0.0,0.113664,7020,3.0,60.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_CROP,0.015625,0.0,0.033654,7020,3.0,384.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_DEATH_COUNT,0.268319,0.238589,0.295963,7020,249.0,928.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_DEATH_COUNT,0.065821,0.058143,0.073625,7020,249.0,3783.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_DEATH_COUNT,0.10571,0.094046,0.117752,7020,249.0,4711.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_INJURY_COUNT,0.388889,0.314802,0.464052,7020,63.0,162.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_INJURY_COUNT,0.044681,0.03443,0.056103,7020,63.0,1410.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_INJURY_COUNT,0.080153,0.062178,0.099129,7020,63.0,1572.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,relation_precision,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,0.0,
+P2_event_aligned_strict,relation_recall,relation:HAS_AFFECTED_COUNT,0.0,0.0,0.0,7020,0.0,80.0,
+P2_event_aligned_strict,relation_f1,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,80.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,location_precision,all,0.097238,0.093725,0.100875,7020,3073.0,31603.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P2_event_aligned_strict,location_recall,all,0.225574,0.217893,0.23373,7020,3073.0,13623.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P2_event_aligned_strict,location_f1,all,0.135895,0.131393,0.140594,7020,3073.0,45226.0,"units = place segments (reference 'Savar, Dhaka' = 2 units) (num=tp; den=ref+pred shown)"
+P2_event_aligned_strict,location_preds_per_ref,all,2.319827,2.264114,2.372454,7020,31603.0,13623.0,predicted location units / reference location units
+P2_event_aligned_strict,unsupported_prediction_rate,pred_type=unknown,0.110953,0.104045,0.11812,7020,778.0,7012.0,prediction records with no event type
+P2_event_aligned_strict,unsupported_prediction_rate,pred_type=crop_report(keyword),0.009698,0.007416,0.012113,7020,68.0,7012.0,keyword-fallback type outside the 3-label classifier
+P2_event_aligned_strict,unsupported_reference_rate,ref_type=crop_report,0.006343,0.004581,0.008208,7020,61.0,9617.0,reference events the 3-label classifier cannot produce
+P2_event_aligned_strict,field_match_rate,category:accident,0.233778,0.221991,0.245758,7020,2140.0,9154.0,"headline fields, micro, reference events of this type"
+P2_event_aligned_strict,location_f1,category:accident,0.115965,0.109295,0.122685,7020,1107.0,19092.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,event_recall,category:accident,0.585404,0.565282,0.604481,7020,2238.0,3823.0,aligned reference events / reference events of the type
+P2_event_aligned_strict,field_match_rate,category:disaster,0.4725,0.450906,0.493697,7020,945.0,2000.0,"headline fields, micro, reference events of this type"
+P2_event_aligned_strict,location_f1,category:disaster,0.113761,0.100867,0.126298,7020,458.0,8052.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,event_recall,category:disaster,0.933622,0.916427,0.949018,7020,1294.0,1386.0,aligned reference events / reference events of the type
+P2_event_aligned_strict,field_match_rate,category:crime,0.403497,0.389459,0.419143,7020,1754.0,4347.0,"headline fields, micro, reference events of this type"
+P2_event_aligned_strict,location_f1,category:crime,0.166929,0.159686,0.173943,7020,1487.0,17816.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,event_recall,category:crime,0.78974,0.777121,0.803161,7020,3433.0,4347.0,aligned reference events / reference events of the type
+P2_event_aligned_strict,field_match_rate,category:crop_report,0.045455,0.0,0.105263,7020,3.0,66.0,"headline fields, micro, reference events of this type"
+P2_event_aligned_strict,location_f1,category:crop_report,0.157895,0.108098,0.215773,7020,21.0,266.0, (num=tp; den=ref+pred shown)
+P2_event_aligned_strict,event_recall,category:crop_report,0.770492,0.650587,0.890919,7020,47.0,61.0,aligned reference events / reference events of the type
+P2_event_aligned_strict,excluded_pred_relations,rel:INVOLVES_ORG,64.0,47.0,82.0,7020,64.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,excluded_pred_relations,rel:INVOLVES_PERSON,941.0,829.975,1066.025,7020,941.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,excluded_pred_relations,rel:LOCATED_IN,20.0,7.0,38.0,7020,20.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,excluded_pred_relations,rel:OCCURRED_ON,9777.0,9511.0,10037.025,7020,9777.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,excluded_pred_relations,rel:PART_OF,4.0,0.0,9.0,7020,4.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P2_event_aligned_strict,excluded_pred_relations,rel:REPORTED_BY,1.0,0.0,3.0,7020,1.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,event_detection_precision,all,1.0,1.0,1.0,7020,7012.0,7012.0,unit=event; aligned pair counts as detected
+P3_relaxed,event_detection_recall,all,0.729126,0.71767,0.740393,7020,7012.0,9617.0,unit=event; aligned pair counts as detected
+P3_relaxed,event_detection_f1,all,0.843346,0.835632,0.850834,7020,7012.0,9617.0,unit=event; aligned pair counts as detected
+P3_relaxed,event_detection_typed_precision,all,0.77239,0.76301,0.782008,7020,5416.0,7012.0,unit=event; aligned pair counts as detected; type must agree
+P3_relaxed,event_detection_typed_recall,all,0.563169,0.552977,0.573259,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P3_relaxed,event_detection_typed_f1,all,0.651392,0.642496,0.660567,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P3_relaxed,event_detection_excl_unknown_precision,all,1.0,1.0,1.0,7020,6234.0,6234.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_relaxed,event_detection_excl_unknown_recall,all,0.648227,0.63735,0.658629,7020,6234.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_relaxed,event_detection_excl_unknown_f1,all,0.786575,0.778514,0.794185,7020,6234.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_relaxed,event_detection_typed_excl_unknown_precision,all,0.868784,0.860463,0.877167,7020,5416.0,6234.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_relaxed,event_detection_typed_excl_unknown_recall,all,0.563169,0.552977,0.573259,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_relaxed,event_detection_typed_excl_unknown_f1,all,0.683364,0.67483,0.692228,7020,5416.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_relaxed,type_precision,class:accident,0.7664,0.749387,0.78252,7020,1916.0,2500.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_recall,class:accident,0.856122,0.841915,0.870446,7020,1916.0,2238.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_f1,class:accident,0.80878,0.796715,0.820807,7020,1916.0,2238.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_precision,class:disaster,0.839847,0.816899,0.861139,7020,881.0,1049.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_recall,class:disaster,0.680835,0.655054,0.705291,7020,881.0,1294.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_f1,class:disaster,0.752027,0.732664,0.770497,7020,881.0,1294.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_precision,class:crime,0.991194,0.987528,0.994965,7020,2589.0,2612.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_recall,class:crime,0.754151,0.739808,0.767638,7020,2589.0,3433.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_f1,class:crime,0.856576,0.846942,0.86544,7020,2589.0,3433.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_relaxed,type_macro_f1,supported_classes,0.805794,0.79639,0.815213,7020,,,"mean of 3 class F1 (accident, disaster, crime)"
+P3_relaxed,type_micro_f1,supported_classes,0.773295,0.763751,0.782852,7020,5386.0,6965.0,= accuracy over aligned pairs with supported reference class
+P3_relaxed,type_accuracy_incl_unsupported,all_aligned,0.77239,0.76301,0.782008,7020,5416.0,7012.0,crop_report refs counted wrong (classifier has no such label)
+P3_relaxed,type_precision,class:crop_report(unsupported),0.441176,0.319986,0.560626,7020,30.0,68.0,keyword fallback; NOT a trained class
+P3_relaxed,type_recall,class:crop_report(unsupported),0.638298,0.5,0.767442,7020,30.0,47.0,keyword fallback; NOT a trained class
+P3_relaxed,type_f1,class:crop_report(unsupported),0.521739,0.4,0.623389,7020,30.0,47.0,keyword fallback; NOT a trained class
+P3_relaxed,field_match_rate,headline_fields_micro,0.31586,0.306546,0.325217,7020,4917.0,15567.0,micro recall over reference values of 8 headline fields (excl. location); denominator = ALL reference values incl. unmatched events
+P3_relaxed,field_f1,headline_fields_micro,0.342839,0.334548,0.351051,7020,4917.0,28684.0,micro F1
+P3_relaxed,field_precision,field:affected_count,0.0,0.0,0.0,7020,0.0,4.0,
+P3_relaxed,field_recall,field:affected_count,0.0,0.0,0.0,7020,0.0,80.0,
+P3_relaxed,field_f1,field:affected_count,0.0,0.0,0.0,7020,0.0,84.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:affected_count,0.008319,0.006498,0.010341,7020,80.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:affected_count,0.974026,0.934189,1.0,7020,75.0,77.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:crime_subtype,0.444052,0.430086,0.45842,7020,1762.0,3968.0,
+P3_relaxed,field_recall,field:crime_subtype,0.405337,0.391619,0.421252,7020,1762.0,4347.0,
+P3_relaxed,field_f1,field:crime_subtype,0.423812,0.411915,0.436762,7020,1762.0,8315.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:crime_subtype,0.452012,0.43859,0.465331,7020,4347.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:crime_subtype,0.320419,0.305251,0.335918,7020,1100.0,3433.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:crop_name,0.391304,0.217314,0.576923,7020,9.0,23.0,
+P3_relaxed,field_recall,field:crop_name,0.15,0.06383,0.25,7020,9.0,60.0,
+P3_relaxed,field_f1,field:crop_name,0.216867,0.1,0.329762,7020,9.0,83.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:crop_name,0.006239,0.004477,0.008108,7020,60.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:crop_name,0.73913,0.605263,0.868505,7020,34.0,46.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:death_count,0.384953,0.360745,0.408364,7020,614.0,1595.0,
+P3_relaxed,field_recall,field:death_count,0.162305,0.149737,0.175473,7020,614.0,3783.0,
+P3_relaxed,field_f1,field:death_count,0.228338,0.212541,0.244665,7020,614.0,5378.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:death_count,0.393366,0.379246,0.408436,7020,3783.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:death_count,0.514273,0.493401,0.534486,7020,1171.0,2277.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:disaster_subtype,0.383173,0.365109,0.400965,7020,797.0,2080.0,
+P3_relaxed,field_recall,field:disaster_subtype,0.575036,0.549248,0.600886,7020,797.0,1386.0,
+P3_relaxed,field_f1,field:disaster_subtype,0.459896,0.442176,0.476603,7020,797.0,3466.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:disaster_subtype,0.14412,0.136082,0.151655,7020,1386.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:disaster_subtype,0.320711,0.296287,0.346708,7020,415.0,1294.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:injury_count,0.438538,0.397688,0.482335,7020,264.0,602.0,
+P3_relaxed,field_recall,field:injury_count,0.187234,0.167361,0.209092,7020,264.0,1410.0,
+P3_relaxed,field_f1,field:injury_count,0.262425,0.237168,0.289631,7020,264.0,2012.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:injury_count,0.146615,0.138,0.155115,7020,1410.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:injury_count,0.625519,0.594983,0.655151,7020,603.0,964.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:location,0.110686,0.106972,0.114423,7020,3498.0,31603.0,
+P3_relaxed,field_recall,field:location,0.256772,0.248773,0.26515,7020,3498.0,13623.0,
+P3_relaxed,field_f1,field:location,0.15469,0.149973,0.159491,7020,3498.0,45226.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:location,0.91775,0.911099,0.923929,7020,8826.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:location,0.013413,0.010301,0.016551,7020,133.0,9916.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:vehicles_involved,0.307934,0.296273,0.321269,7020,1471.0,4777.0,
+P3_relaxed,field_recall,field:vehicles_involved,0.327253,0.311025,0.34293,7020,1471.0,4495.0,
+P3_relaxed,field_f1,field:vehicles_involved,0.317299,0.304687,0.330203,7020,1471.0,9272.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:vehicles_involved,0.322346,0.307122,0.336586,7020,3100.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:vehicles_involved,0.113559,0.100037,0.127861,7020,299.0,2633.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,field_precision,field:yield_value,0.0,0.0,0.0,7020,0.0,68.0,
+P3_relaxed,field_recall,field:yield_value,0.0,0.0,0.0,7020,0.0,6.0,
+P3_relaxed,field_f1,field:yield_value,0.0,0.0,0.0,7020,0.0,74.0, (num=tp; den=ref+pred shown)
+P3_relaxed,field_coverage,field:yield_value,0.000624,0.000103,0.001363,7020,6.0,9617.0,share of reference events carrying the field
+P3_relaxed,field_missing_rate,field:yield_value,0.75,0.2,1.0,7020,3.0,4.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_relaxed,relation_precision,micro,0.229811,0.224819,0.234561,7020,6770.0,29459.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_relaxed,relation_recall,micro,0.231976,0.225613,0.238165,7020,6770.0,29184.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_relaxed,relation_f1,micro,0.230889,0.225562,0.235933,7020,6770.0,58643.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_relaxed,relation_precision,relation:OCCURRED_IN,0.152286,0.146409,0.158041,7020,2282.0,14985.0,
+P3_relaxed,relation_recall,relation:OCCURRED_IN,0.167511,0.16108,0.17421,7020,2282.0,13623.0,
+P3_relaxed,relation_f1,relation:OCCURRED_IN,0.159536,0.153881,0.165334,7020,2282.0,28608.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:INVOLVES_VEHICLE,0.277154,0.266512,0.289311,7020,1480.0,5340.0,
+P3_relaxed,relation_recall,relation:INVOLVES_VEHICLE,0.329255,0.312825,0.344506,7020,1480.0,4495.0,
+P3_relaxed,relation_f1,relation:INVOLVES_VEHICLE,0.300966,0.288582,0.313147,7020,1480.0,9835.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_CRIME_TYPE,0.424645,0.411446,0.43757,7020,1854.0,4366.0,
+P3_relaxed,relation_recall,relation:HAS_CRIME_TYPE,0.426501,0.412237,0.442113,7020,1854.0,4347.0,
+P3_relaxed,relation_f1,relation:HAS_CRIME_TYPE,0.425571,0.413864,0.438236,7020,1854.0,8713.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_DISASTER_TYPE,0.247466,0.23461,0.259959,7020,830.0,3354.0,
+P3_relaxed,relation_recall,relation:HAS_DISASTER_TYPE,0.598846,0.573703,0.624088,7020,830.0,1386.0,
+P3_relaxed,relation_f1,relation:HAS_DISASTER_TYPE,0.350211,0.334969,0.3647,7020,830.0,4740.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_CROP,0.033951,0.015291,0.0533,7020,11.0,324.0,
+P3_relaxed,relation_recall,relation:HAS_CROP,0.183333,0.085106,0.296311,7020,11.0,60.0,
+P3_relaxed,relation_f1,relation:HAS_CROP,0.057292,0.02604,0.089118,7020,11.0,384.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_DEATH_COUNT,0.269397,0.240281,0.296434,7020,250.0,928.0,
+P3_relaxed,relation_recall,relation:HAS_DEATH_COUNT,0.066085,0.058431,0.073916,7020,250.0,3783.0,
+P3_relaxed,relation_f1,relation:HAS_DEATH_COUNT,0.106135,0.09416,0.118419,7020,250.0,4711.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_INJURY_COUNT,0.388889,0.314802,0.464052,7020,63.0,162.0,
+P3_relaxed,relation_recall,relation:HAS_INJURY_COUNT,0.044681,0.03443,0.056103,7020,63.0,1410.0,
+P3_relaxed,relation_f1,relation:HAS_INJURY_COUNT,0.080153,0.062178,0.099129,7020,63.0,1572.0, (num=tp; den=ref+pred shown)
+P3_relaxed,relation_precision,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,0.0,
+P3_relaxed,relation_recall,relation:HAS_AFFECTED_COUNT,0.0,0.0,0.0,7020,0.0,80.0,
+P3_relaxed,relation_f1,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,80.0, (num=tp; den=ref+pred shown)
+P3_relaxed,location_precision,all,0.110686,0.106972,0.114423,7020,3498.0,31603.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P3_relaxed,location_recall,all,0.256772,0.248773,0.26515,7020,3498.0,13623.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P3_relaxed,location_f1,all,0.15469,0.149973,0.159491,7020,3498.0,45226.0,"units = place segments (reference 'Savar, Dhaka' = 2 units) (num=tp; den=ref+pred shown)"
+P3_relaxed,location_preds_per_ref,all,2.319827,2.264114,2.372454,7020,31603.0,13623.0,predicted location units / reference location units
+P3_relaxed,unsupported_prediction_rate,pred_type=unknown,0.110953,0.104045,0.11812,7020,778.0,7012.0,prediction records with no event type
+P3_relaxed,unsupported_prediction_rate,pred_type=crop_report(keyword),0.009698,0.007416,0.012113,7020,68.0,7012.0,keyword-fallback type outside the 3-label classifier
+P3_relaxed,unsupported_reference_rate,ref_type=crop_report,0.006343,0.004581,0.008208,7020,61.0,9617.0,reference events the 3-label classifier cannot produce
+P3_relaxed,field_match_rate,category:accident,0.240114,0.228199,0.252275,7020,2198.0,9154.0,"headline fields, micro, reference events of this type"
+P3_relaxed,location_f1,category:accident,0.133564,0.126219,0.140965,7020,1275.0,19092.0, (num=tp; den=ref+pred shown)
+P3_relaxed,event_recall,category:accident,0.585404,0.565282,0.604481,7020,2238.0,3823.0,aligned reference events / reference events of the type
+P3_relaxed,field_match_rate,category:disaster,0.474,0.451848,0.495428,7020,948.0,2000.0,"headline fields, micro, reference events of this type"
+P3_relaxed,location_f1,category:disaster,0.124441,0.111822,0.13784,7020,501.0,8052.0, (num=tp; den=ref+pred shown)
+P3_relaxed,event_recall,category:disaster,0.933622,0.916427,0.949018,7020,1294.0,1386.0,aligned reference events / reference events of the type
+P3_relaxed,field_match_rate,category:crime,0.405337,0.391619,0.421252,7020,1762.0,4347.0,"headline fields, micro, reference events of this type"
+P3_relaxed,location_f1,category:crime,0.190615,0.183287,0.198107,7020,1698.0,17816.0, (num=tp; den=ref+pred shown)
+P3_relaxed,event_recall,category:crime,0.78974,0.777121,0.803161,7020,3433.0,4347.0,aligned reference events / reference events of the type
+P3_relaxed,field_match_rate,category:crop_report,0.136364,0.05968,0.228595,7020,9.0,66.0,"headline fields, micro, reference events of this type"
+P3_relaxed,location_f1,category:crop_report,0.180451,0.136192,0.232218,7020,24.0,266.0, (num=tp; den=ref+pred shown)
+P3_relaxed,event_recall,category:crop_report,0.770492,0.650587,0.890919,7020,47.0,61.0,aligned reference events / reference events of the type
+P3_relaxed,excluded_pred_relations,rel:INVOLVES_ORG,64.0,47.0,82.0,7020,64.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,excluded_pred_relations,rel:INVOLVES_PERSON,941.0,829.975,1066.025,7020,941.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,excluded_pred_relations,rel:LOCATED_IN,20.0,7.0,38.0,7020,20.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,excluded_pred_relations,rel:OCCURRED_ON,9777.0,9511.0,10037.025,7020,9777.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,excluded_pred_relations,rel:PART_OF,4.0,0.0,9.0,7020,4.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,excluded_pred_relations,rel:REPORTED_BY,1.0,0.0,3.0,7020,1.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_relaxed,relaxed_only_accepts,rule:R_NUM_REL10,6.0,2.0,11.0,7020,6.0,,numeric: |a-b| <= 10% of reference AND reference >= num_tol_min_ref (counts < 20 need exact equality); yield: 10%
+P3_relaxed,relaxed_only_accepts,rule:R_CAT_SUBSET,143.0,112.0,177.0,7020,143.0,,"categorical: canonical token set of one value is a proper subset of the other's (hypernym, e.g. rice ~ boro rice); stop-tokens and 'other' ignored"
+P3_relaxed,relaxed_only_accepts,rule:R_GEO_DISTRICT,579.0,521.975,639.0,7020,579.0,,"location: both resolve unambiguously to places in the same district (upazila ~ district: coarser granularity, by design)"
+P3_relaxed,relaxed_only_accepts,rule:R_GEO_SKEL,142.0,111.0,176.0,7020,142.0,,location: transliteration skeleton equal AND skeleton maps to exactly one admin unit (Barishal ~ Barisal)
+P3_v2_compat,event_detection_precision,all,0.992299,0.990161,0.994294,7020,6958.0,7012.0,unit=event; aligned pair counts as detected
+P3_v2_compat,event_detection_recall,all,0.72351,0.711781,0.734691,7020,6958.0,9617.0,unit=event; aligned pair counts as detected
+P3_v2_compat,event_detection_f1,all,0.836851,0.828795,0.844523,7020,6958.0,9617.0,unit=event; aligned pair counts as detected
+P3_v2_compat,event_detection_typed_precision,all,0.772818,0.763372,0.782293,7020,5419.0,7012.0,unit=event; aligned pair counts as detected; type must agree
+P3_v2_compat,event_detection_typed_recall,all,0.563481,0.553385,0.573528,7020,5419.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P3_v2_compat,event_detection_typed_f1,all,0.651753,0.642823,0.660929,7020,5419.0,9617.0,unit=event; aligned pair counts as detected; type must agree
+P3_v2_compat,event_detection_excl_unknown_precision,all,0.995829,0.99422,0.997273,7020,6208.0,6234.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,event_detection_excl_unknown_recall,all,0.645524,0.634651,0.656201,7020,6208.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,event_detection_excl_unknown_f1,all,0.783294,0.77492,0.791216,7020,6208.0,9617.0,unit=event; aligned pair counts as detected; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,event_detection_typed_excl_unknown_precision,all,0.869265,0.860982,0.877566,7020,5419.0,6234.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,event_detection_typed_excl_unknown_recall,all,0.563481,0.553385,0.573528,7020,5419.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,event_detection_typed_excl_unknown_f1,all,0.683742,0.675181,0.692609,7020,5419.0,9617.0,unit=event; aligned pair counts as detected; type must agree; 'unknown'-typed predictions removed from denominator
+P3_v2_compat,type_precision,class:accident,0.774324,0.75707,0.790497,7020,1918.0,2477.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_recall,class:accident,0.85855,0.844661,0.872871,7020,1918.0,2234.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_f1,class:accident,0.814264,0.802451,0.825865,7020,1918.0,2234.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_precision,class:disaster,0.843212,0.819835,0.864575,7020,882.0,1046.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_recall,class:disaster,0.685315,0.659557,0.709932,7020,882.0,1287.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_f1,class:disaster,0.756108,0.737642,0.774079,7020,882.0,1287.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_precision,class:crime,0.991194,0.987528,0.994965,7020,2589.0,2612.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_recall,class:crime,0.763492,0.749483,0.776363,7020,2589.0,3391.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_f1,class:crime,0.862569,0.85354,0.871029,7020,2589.0,3391.0,aligned pairs only; precision denominator = predictions of the class whose reference class is supported (excl. crop_report refs)
+P3_v2_compat,type_macro_f1,supported_classes,0.81098,0.801903,0.820341,7020,,,"mean of 3 class F1 (accident, disaster, crime)"
+P3_v2_compat,type_micro_f1,supported_classes,0.779659,0.770045,0.788902,7020,5389.0,6912.0,= accuracy over aligned pairs with supported reference class
+P3_v2_compat,type_accuracy_incl_unsupported,all_aligned,0.778816,0.769316,0.787895,7020,5419.0,6958.0,crop_report refs counted wrong (classifier has no such label)
+P3_v2_compat,type_precision,class:crop_report(unsupported),0.441176,0.319986,0.560626,7020,30.0,68.0,keyword fallback; NOT a trained class
+P3_v2_compat,type_recall,class:crop_report(unsupported),0.652174,0.511615,0.782638,7020,30.0,46.0,keyword fallback; NOT a trained class
+P3_v2_compat,type_f1,class:crop_report(unsupported),0.526316,0.406773,0.631601,7020,30.0,46.0,keyword fallback; NOT a trained class
+P3_v2_compat,field_match_rate,headline_fields_micro,0.321064,0.311621,0.330428,7020,4998.0,15567.0,micro recall over reference values of 8 headline fields (excl. location); denominator = ALL reference values incl. unmatched events
+P3_v2_compat,field_f1,headline_fields_micro,0.348487,0.340357,0.356516,7020,4998.0,28684.0,micro F1
+P3_v2_compat,field_precision,field:affected_count,0.0,0.0,0.0,7020,0.0,4.0,
+P3_v2_compat,field_recall,field:affected_count,0.0,0.0,0.0,7020,0.0,80.0,
+P3_v2_compat,field_f1,field:affected_count,0.0,0.0,0.0,7020,0.0,84.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:affected_count,0.008319,0.006498,0.010341,7020,80.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:affected_count,0.974026,0.934211,1.0,7020,75.0,77.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:crime_subtype,0.432964,0.418973,0.448087,7020,1718.0,3968.0,
+P3_v2_compat,field_recall,field:crime_subtype,0.395215,0.38073,0.41148,7020,1718.0,4347.0,
+P3_v2_compat,field_f1,field:crime_subtype,0.413229,0.401158,0.427342,7020,1718.0,8315.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:crime_subtype,0.452012,0.43859,0.465331,7020,4347.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:crime_subtype,0.312002,0.29676,0.327654,7020,1058.0,3391.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:crop_name,0.391304,0.217314,0.576923,7020,9.0,23.0,
+P3_v2_compat,field_recall,field:crop_name,0.15,0.06383,0.25,7020,9.0,60.0,
+P3_v2_compat,field_f1,field:crop_name,0.216867,0.1,0.329762,7020,9.0,83.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:crop_name,0.006239,0.004477,0.008108,7020,60.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:crop_name,0.733333,0.599904,0.866667,7020,33.0,45.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:death_count,0.432602,0.4075,0.456656,7020,690.0,1595.0,
+P3_v2_compat,field_recall,field:death_count,0.182395,0.168953,0.195638,7020,690.0,3783.0,
+P3_v2_compat,field_f1,field:death_count,0.256601,0.240349,0.27307,7020,690.0,5378.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:death_count,0.393366,0.379246,0.408436,7020,3783.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:death_count,0.514856,0.494236,0.535227,7020,1161.0,2255.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:disaster_subtype,0.384135,0.366,0.402623,7020,799.0,2080.0,
+P3_v2_compat,field_recall,field:disaster_subtype,0.576479,0.550683,0.602511,7020,799.0,1386.0,
+P3_v2_compat,field_f1,field:disaster_subtype,0.46105,0.44324,0.477562,7020,799.0,3466.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:disaster_subtype,0.14412,0.136082,0.151655,7020,1386.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:disaster_subtype,0.316239,0.291955,0.341697,7020,407.0,1287.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:injury_count,0.54485,0.505903,0.584778,7020,328.0,602.0,
+P3_v2_compat,field_recall,field:injury_count,0.232624,0.211457,0.253538,7020,328.0,1410.0,
+P3_v2_compat,field_f1,field:injury_count,0.326044,0.299147,0.352306,7020,328.0,2012.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:injury_count,0.146615,0.138,0.155115,7020,1410.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:injury_count,0.608782,0.579564,0.639136,7020,610.0,1002.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:location,0.167624,0.163175,0.172219,7020,5108.0,30473.0,
+P3_v2_compat,field_recall,field:location,0.402363,0.393181,0.412054,7020,5108.0,12695.0,
+P3_v2_compat,field_f1,field:location,0.236657,0.23114,0.242361,7020,5108.0,43168.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:location,0.91775,0.911099,0.923929,7020,8826.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:location,0.012737,0.009707,0.015866,7020,118.0,9264.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:vehicles_involved,0.304375,0.292629,0.316811,7020,1454.0,4777.0,
+P3_v2_compat,field_recall,field:vehicles_involved,0.323471,0.307363,0.338545,7020,1454.0,4495.0,
+P3_v2_compat,field_f1,field:vehicles_involved,0.313632,0.301129,0.326484,7020,1454.0,9272.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:vehicles_involved,0.322346,0.307122,0.336586,7020,3100.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:vehicles_involved,0.11307,0.099582,0.127527,7020,295.0,2609.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,field_precision,field:yield_value,0.0,0.0,0.0,7020,0.0,68.0,
+P3_v2_compat,field_recall,field:yield_value,0.0,0.0,0.0,7020,0.0,6.0,
+P3_v2_compat,field_f1,field:yield_value,0.0,0.0,0.0,7020,0.0,74.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,field_coverage,field:yield_value,0.000624,0.000103,0.001363,7020,6.0,9617.0,share of reference events carrying the field
+P3_v2_compat,field_missing_rate,field:yield_value,0.75,0.2,1.0,7020,3.0,4.0,reference values in aligned pairs where the prediction has NO value for the field
+P3_v2_compat,relation_precision,micro,0.269624,0.264353,0.274963,7020,7835.0,29059.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_v2_compat,relation_recall,micro,0.277286,0.270043,0.284181,7020,7835.0,28256.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_v2_compat,relation_f1,micro,0.273401,0.267752,0.278846,7020,7835.0,57315.0,only comparable relations; head not scored; relation values duplicate field values (not independent evidence)
+P3_v2_compat,relation_precision,relation:OCCURRED_IN,0.232636,0.225686,0.239764,7020,3393.0,14585.0,
+P3_v2_compat,relation_recall,relation:OCCURRED_IN,0.267271,0.258802,0.276126,7020,3393.0,12695.0,
+P3_v2_compat,relation_f1,relation:OCCURRED_IN,0.248754,0.241642,0.25603,7020,3393.0,27280.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:INVOLVES_VEHICLE,0.27397,0.262912,0.285451,7020,1463.0,5340.0,
+P3_v2_compat,relation_recall,relation:INVOLVES_VEHICLE,0.325473,0.309148,0.340532,7020,1463.0,4495.0,
+P3_v2_compat,relation_f1,relation:INVOLVES_VEHICLE,0.297509,0.285308,0.309412,7020,1463.0,9835.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_CRIME_TYPE,0.412964,0.399817,0.426479,7020,1803.0,4366.0,
+P3_v2_compat,relation_recall,relation:HAS_CRIME_TYPE,0.414769,0.400177,0.430347,7020,1803.0,4347.0,
+P3_v2_compat,relation_f1,relation:HAS_CRIME_TYPE,0.413864,0.402089,0.426722,7020,1803.0,8713.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_DISASTER_TYPE,0.247764,0.235383,0.260769,7020,831.0,3354.0,
+P3_v2_compat,relation_recall,relation:HAS_DISASTER_TYPE,0.599567,0.574333,0.624481,7020,831.0,1386.0,
+P3_v2_compat,relation_f1,relation:HAS_DISASTER_TYPE,0.350633,0.335525,0.365171,7020,831.0,4740.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_CROP,0.033951,0.015291,0.0533,7020,11.0,324.0,
+P3_v2_compat,relation_recall,relation:HAS_CROP,0.183333,0.085106,0.296311,7020,11.0,60.0,
+P3_v2_compat,relation_f1,relation:HAS_CROP,0.057292,0.02604,0.089118,7020,11.0,384.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_DEATH_COUNT,0.278017,0.247667,0.30649,7020,258.0,928.0,
+P3_v2_compat,relation_recall,relation:HAS_DEATH_COUNT,0.0682,0.060173,0.076228,7020,258.0,3783.0,
+P3_v2_compat,relation_f1,relation:HAS_DEATH_COUNT,0.109531,0.09742,0.121586,7020,258.0,4711.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_INJURY_COUNT,0.469136,0.389222,0.542177,7020,76.0,162.0,
+P3_v2_compat,relation_recall,relation:HAS_INJURY_COUNT,0.053901,0.043196,0.06561,7020,76.0,1410.0,
+P3_v2_compat,relation_f1,relation:HAS_INJURY_COUNT,0.096692,0.078243,0.116257,7020,76.0,1572.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,relation_precision,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,0.0,
+P3_v2_compat,relation_recall,relation:HAS_AFFECTED_COUNT,0.0,0.0,0.0,7020,0.0,80.0,
+P3_v2_compat,relation_f1,relation:HAS_AFFECTED_COUNT,,,,7020,0.0,80.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,location_precision,all,0.167624,0.163175,0.172219,7020,5108.0,30473.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P3_v2_compat,location_recall,all,0.402363,0.393181,0.412054,7020,5108.0,12695.0,"units = place segments (reference 'Savar, Dhaka' = 2 units)"
+P3_v2_compat,location_f1,all,0.236657,0.23114,0.242361,7020,5108.0,43168.0,"units = place segments (reference 'Savar, Dhaka' = 2 units) (num=tp; den=ref+pred shown)"
+P3_v2_compat,location_preds_per_ref,all,2.400394,2.345205,2.45403,7020,30473.0,12695.0,predicted location units / reference location units
+P3_v2_compat,unsupported_prediction_rate,pred_type=unknown,0.110953,0.104045,0.11812,7020,778.0,7012.0,prediction records with no event type
+P3_v2_compat,unsupported_prediction_rate,pred_type=crop_report(keyword),0.009698,0.007416,0.012113,7020,68.0,7012.0,keyword-fallback type outside the 3-label classifier
+P3_v2_compat,unsupported_reference_rate,ref_type=crop_report,0.006343,0.004581,0.008208,7020,61.0,9617.0,reference events the 3-label classifier cannot produce
+P3_v2_compat,field_match_rate,category:accident,0.253004,0.240898,0.265197,7020,2316.0,9154.0,"headline fields, micro, reference events of this type"
+P3_v2_compat,location_f1,category:accident,0.212386,0.203796,0.221432,7020,1929.0,18165.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,event_recall,category:accident,0.584358,0.564736,0.603342,7020,2234.0,3823.0,aligned reference events / reference events of the type
+P3_v2_compat,field_match_rate,category:disaster,0.4775,0.45535,0.498972,7020,955.0,2000.0,"headline fields, micro, reference events of this type"
+P3_v2_compat,location_f1,category:disaster,0.158016,0.143442,0.172972,7020,615.0,7784.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,event_recall,category:disaster,0.928571,0.911239,0.945473,7020,1287.0,1386.0,aligned reference events / reference events of the type
+P3_v2_compat,field_match_rate,category:crime,0.395215,0.38073,0.41148,7020,1718.0,4347.0,"headline fields, micro, reference events of this type"
+P3_v2_compat,location_f1,category:crime,0.301979,0.294468,0.310121,7020,2533.0,16776.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,event_recall,category:crime,0.780078,0.767376,0.794208,7020,3391.0,4347.0,aligned reference events / reference events of the type
+P3_v2_compat,field_match_rate,category:crop_report,0.136364,0.05968,0.228595,7020,9.0,66.0,"headline fields, micro, reference events of this type"
+P3_v2_compat,location_f1,category:crop_report,0.252033,0.196074,0.317468,7020,31.0,246.0, (num=tp; den=ref+pred shown)
+P3_v2_compat,event_recall,category:crop_report,0.754098,0.621136,0.887142,7020,46.0,61.0,aligned reference events / reference events of the type
+P3_v2_compat,excluded_pred_relations,rel:INVOLVES_ORG,64.0,47.0,82.0,7020,64.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,excluded_pred_relations,rel:INVOLVES_PERSON,941.0,829.975,1066.025,7020,941.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,excluded_pred_relations,rel:LOCATED_IN,20.0,7.0,38.0,7020,20.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,excluded_pred_relations,rel:OCCURRED_ON,9777.0,9511.0,10037.025,7020,9777.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,excluded_pred_relations,rel:PART_OF,4.0,0.0,9.0,7020,4.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,excluded_pred_relations,rel:REPORTED_BY,1.0,0.0,3.0,7020,1.0,,predicted relations with no comparable silver field: not scored (see EXCLUDED_REL)
+P3_v2_compat,relaxed_only_accepts,rule:R_NUM_REL10,11.0,5.0,19.0,7020,11.0,,numeric: |a-b| <= 10% of reference AND reference >= num_tol_min_ref (counts < 20 need exact equality); yield: 10%
+P3_v2_compat,relaxed_only_accepts,rule:R_NUM_V2TOL,67.0,52.0,83.0,7020,67.0,,"e2e_v2 behaviour: counts tolerate max(1, 10%) so 9~10, 0~1, 1~2 are accepted (DEFECT)"
+P3_v2_compat,relaxed_only_accepts,rule:R_CAT_SUBSET,139.0,106.975,172.0,7020,139.0,,"categorical: canonical token set of one value is a proper subset of the other's (hypernym, e.g. rice ~ boro rice); stop-tokens and 'other' ignored"
+P3_v2_compat,relaxed_only_accepts,rule:R_CAT_OVERLAP_V2,14.0,4.0,26.0,7020,14.0,,e2e_v2 behaviour: ANY shared token incl. stop words (DEFECT: boro rice ~ aman rice via 'rice')
+P3_v2_compat,relaxed_only_accepts,rule:R_GEO_DISTRICT,834.0,760.975,903.05,7020,834.0,,"location: both resolve unambiguously to places in the same district (upazila ~ district: coarser granularity, by design)"
+P3_v2_compat,relaxed_only_accepts,rule:R_GEO_SKEL,140.0,110.0,172.0,7020,140.0,,location: transliteration skeleton equal AND skeleton maps to exactly one admin unit (Barishal ~ Barisal)
+P3_v2_compat,relaxed_only_accepts,rule:R_GEO_AMBIG,761.0,694.0,830.0,7020,761.0,,e2e_v2 behaviour: ambiguous names accepted when ANY candidate district overlaps (DEFECT)
+P3_v2_compat,relaxed_only_accepts,rule:R_GEO_V2LEGACY,2247.0,2141.9,2363.025,7020,2247.0,,"e2e_v2 resolver (single-word fallback, popularity pick, multi-candidate skeleton) -- anything only v2 accepts (DEFECT)"
+V2_REPLAY,field_match_rate,e2e_v2 variant=relaxed,0.319651,,,7020,,15567.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,relation_f1,e2e_v2 variant=relaxed,0.281865,,,7020,7364.0,24387.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,location_f1,e2e_v2 variant=relaxed,0.246549,,,7020,4412.0,8826.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,field_match_rate,e2e_v2 variant=exact,0.310336,,,7020,,15567.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,relation_f1,e2e_v2 variant=exact,0.197428,,,7020,5158.0,24387.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,location_f1,e2e_v2 variant=exact,0.06147,,,7020,1100.0,8826.0,e2e_v2.evaluate point estimate; v2 units (location = whole reference string); no CI here
+V2_REPLAY,type_accuracy,supported_classes,0.779659,,,7020,,6912.0,e2e_v2 headline: crop_report refs excluded from the denominator

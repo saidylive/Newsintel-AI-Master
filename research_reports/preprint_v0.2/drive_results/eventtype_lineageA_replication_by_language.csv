@@ -1,0 +1,51 @@
+split,slice,label,n,tp,fp,fn,precision,recall,f1,support
+test,ALL,accident,1046,220.0,29.0,19.0,0.8835,0.9205,0.9016,239.0
+test,ALL,disaster,1046,123.0,32.0,18.0,0.7935,0.8723,0.8311,141.0
+test,ALL,crime,1046,349.0,44.0,16.0,0.888,0.9562,0.9208,365.0
+test,ALL,MACRO-F1(3 labels),1046,,,,,,0.8845,
+test,ALL,is_event,1046,713.0,77.0,30.0,0.9025,0.9596,0.9302,743.0
+test,language=bn,accident,851,201.0,27.0,14.0,0.8816,0.9349,0.9074,215.0
+test,language=bn,disaster,851,110.0,29.0,12.0,0.7914,0.9016,0.8429,122.0
+test,language=bn,crime,851,319.0,38.0,10.0,0.8936,0.9696,0.93,329.0
+test,language=bn,MACRO-F1(3 labels),851,,,,,,0.8934,
+test,language=bn,is_event,851,650.0,68.0,15.0,0.9053,0.9774,0.94,665.0
+test,language=en,accident,195,19.0,2.0,5.0,0.9048,0.7917,0.8444,24.0
+test,language=en,disaster,195,13.0,3.0,6.0,0.8125,0.6842,0.7429,19.0
+test,language=en,crime,195,30.0,6.0,6.0,0.8333,0.8333,0.8333,36.0
+test,language=en,MACRO-F1(3 labels),195,,,,,,0.8069,
+test,language=en,is_event,195,63.0,9.0,15.0,0.875,0.8077,0.84,78.0
+test,source=bdnews24,accident,342,64.0,8.0,6.0,0.8889,0.9143,0.9014,70.0
+test,source=bdnews24,disaster,342,66.0,15.0,7.0,0.8148,0.9041,0.8571,73.0
+test,source=bdnews24,crime,342,145.0,10.0,2.0,0.9355,0.9864,0.9603,147.0
+test,source=bdnews24,MACRO-F1(3 labels),342,,,,,,0.9063,
+test,source=bdnews24,is_event,342,285.0,18.0,5.0,0.9406,0.9828,0.9612,290.0
+test,source=bdpratidin,accident,509,137.0,19.0,8.0,0.8782,0.9448,0.9103,145.0
+test,source=bdpratidin,disaster,509,44.0,14.0,5.0,0.7586,0.898,0.8224,49.0
+test,source=bdpratidin,crime,509,174.0,28.0,8.0,0.8614,0.956,0.9062,182.0
+test,source=bdpratidin,MACRO-F1(3 labels),509,,,,,,0.8796,
+test,source=bdpratidin,is_event,509,365.0,50.0,10.0,0.8795,0.9733,0.9241,375.0
+test,source=newagebd,accident,2,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+test,source=newagebd,disaster,2,0.0,0.0,1.0,0.0,0.0,0.0,1.0
+test,source=newagebd,crime,2,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+test,source=newagebd,MACRO-F1(3 labels),2,,,,,,0.0,
+test,source=newagebd,is_event,2,0.0,0.0,1.0,0.0,0.0,0.0,1.0
+test,source=thedailystar,accident,94,8.0,2.0,3.0,0.8,0.7273,0.7619,11.0
+test,source=thedailystar,disaster,94,6.0,3.0,1.0,0.6667,0.8571,0.75,7.0
+test,source=thedailystar,crime,94,11.0,0.0,4.0,1.0,0.7333,0.8462,15.0
+test,source=thedailystar,MACRO-F1(3 labels),94,,,,,,0.786,
+test,source=thedailystar,is_event,94,25.0,4.0,8.0,0.8621,0.7576,0.8065,33.0
+test,source=thefinancialexpress,accident,72,5.0,0.0,1.0,1.0,0.8333,0.9091,6.0
+test,source=thefinancialexpress,disaster,72,4.0,0.0,4.0,1.0,0.5,0.6667,8.0
+test,source=thefinancialexpress,crime,72,14.0,4.0,2.0,0.7778,0.875,0.8235,16.0
+test,source=thefinancialexpress,MACRO-F1(3 labels),72,,,,,,0.7998,
+test,source=thefinancialexpress,is_event,72,23.0,4.0,6.0,0.8519,0.7931,0.8214,29.0
+test,source=unknown,accident,27,6.0,0.0,1.0,1.0,0.8571,0.9231,7.0
+test,source=unknown,disaster,27,3.0,0.0,0.0,1.0,1.0,1.0,3.0
+test,source=unknown,crime,27,5.0,2.0,0.0,0.7143,1.0,0.8333,5.0
+test,source=unknown,MACRO-F1(3 labels),27,,,,,,0.9188,
+test,source=unknown,is_event,27,15.0,1.0,0.0,0.9375,1.0,0.9677,15.0
+valid,ALL,accident,1040,223.0,34.0,17.0,0.8677,0.9292,0.8974,240.0
+valid,ALL,disaster,1040,119.0,30.0,20.0,0.7987,0.8561,0.8264,139.0
+valid,ALL,crime,1040,341.0,44.0,24.0,0.8857,0.9342,0.9093,365.0
+valid,ALL,MACRO-F1(3 labels),1040,,,,,,0.8777,
+valid,ALL,is_event,1040,710.0,75.0,32.0,0.9045,0.9569,0.9299,742.0
