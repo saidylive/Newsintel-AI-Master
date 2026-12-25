@@ -1,9 +1,9 @@
 {
   "package": "NewsIntel_Preprint_Validation_v0.3",
-  "generated_utc": "2026-12-25T17:46:34Z",
+  "generated_utc": "2026-12-25T18:02:47Z",
   "repo": "https://github.com/saidylive/Newsintel-AI-Master",
-  "base_commit": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3",
-  "branch": "masters-project-highlight",
+  "base_commit": "bbd0bc0c0e4153fa6f5a95f51b1cb96f4d0a59a6",
+  "branch": "preprint-validation-leakage-remediation",
   "note": "All v0.2 and v0.3 tooling is UNTRACKED/uncommitted; sha256 pins content. The package contains no article text, credentials, model weights or private keys. Private bundles (reviewer cases, Gold-300 annotator files, keys) are delivered separately and are not listed here.",
   "report_files": [
     {
@@ -133,8 +133,8 @@
     },
     {
       "path": "_build/build_colab_notebook.py",
-      "bytes": 5425,
-      "sha256": "1fc3a5625a8551b3f3c4907d36dede369122188ec03b51204a9f1f0d29a6b109"
+      "bytes": 5132,
+      "sha256": "da92100f42e487ebc8ba6bf033bf2f961db4b24346be72b8a0fe0da89b142d69"
     },
     {
       "path": "_build/build_component_table.py",
@@ -278,8 +278,8 @@
     },
     {
       "path": "notebooks/retrain_v3_ner_re_colab.ipynb",
-      "bytes": 6497,
-      "sha256": "5147d5f6e083d9f5123bc6f1580f826fe0c9effc91dc0810a690dcd9fb1377b6"
+      "bytes": 6195,
+      "sha256": "146e0b7bd7e3a042aea6da1d20e2743950a7e66ce5541c9fc7136d671947a65c"
     },
     {
       "path": "review_sampling_summary.json",
@@ -292,298 +292,7 @@
       "sha256": "d2afa31f158ee2450a1d54368cfe66dc286dbccd8543a5e37860f13a24a3dc67"
     }
   ],
-  "code_files": [
-    {
-      "path": "ml/data_splits/__init__.py",
-      "bytes": 502,
-      "sha256": "20299388460d6131741c75ec87bac39b7d05cdf804298d29141ffb89708b5cc6"
-    },
-    {
-      "path": "ml/data_splits/__main__.py",
-      "bytes": 5301,
-      "sha256": "ca51b8af5215a194b3aa2db2a7aa60efde58fa7335c97d235149746658d26112"
-    },
-    {
-      "path": "ml/data_splits/assign.py",
-      "bytes": 2586,
-      "sha256": "66975d2a10c10b05ab4075518ca9966fc0d316b60179a26cd8273b930cbadd3a"
-    },
-    {
-      "path": "ml/data_splits/grouping.py",
-      "bytes": 9166,
-      "sha256": "612205e4bf672816e654ed9cb70ad99d2a363d5a13f27bb69f463dd68cb92cdc"
-    },
-    {
-      "path": "ml/data_splits/io.py",
-      "bytes": 3643,
-      "sha256": "f171feab0fe1cfaa9f0dfea34a75bfe51bee1068a3071a86f7ffa99885d79bb4"
-    },
-    {
-      "path": "ml/data_splits/manifest.py",
-      "bytes": 3442,
-      "sha256": "e44fcf521c6f180e81eed949001917c609bce5576412fd5e292477d4414c2630"
-    },
-    {
-      "path": "ml/data_splits/materialize.py",
-      "bytes": 3914,
-      "sha256": "b131d33f3e6b6b0865f315f57ee7c4f208f1355097a59ce27e59723dae476171"
-    },
-    {
-      "path": "ml/data_splits/split_articles.py",
-      "bytes": 11602,
-      "sha256": "ff1f7308e9722aaa61494f840bfc631af8a34f68959a9d99bdc623d47df6a1d3"
-    },
-    {
-      "path": "ml/data_splits/split_evidence.py",
-      "bytes": 6278,
-      "sha256": "6460e2ced0327f5a8a66fa12414421ab882468068ab2a22bf67ce22fd933cf9d"
-    },
-    {
-      "path": "ml/data_splits/split_ner.py",
-      "bytes": 6865,
-      "sha256": "ec02bfa4f2a66d86a51f2c27f9b079f9d080288420a9dba907f4d039dfffd565"
-    },
-    {
-      "path": "ml/data_splits/split_re.py",
-      "bytes": 3064,
-      "sha256": "21ffbd31506449eed2702c1cb0da766782b7494bad7d2d0124817f023f053e87"
-    },
-    {
-      "path": "ml/evaluation/analyze_retrain_v3.py",
-      "bytes": 6673,
-      "sha256": "4604ac29021fde01d477e43000491563203c89122ad95d7572257e4aea9c9654"
-    },
-    {
-      "path": "ml/evaluation/audit_e2e_v2.py",
-      "bytes": 13705,
-      "sha256": "437e9156ff12f1a878f089ac82dc7bbfb186e092edcd59b0456f4ea0deec7f14"
-    },
-    {
-      "path": "ml/evaluation/audit_leakage.py",
-      "bytes": 33616,
-      "sha256": "7eae13fcebf7e7b607bd6625dd1c2549f43e8860a3d147cafdf814c105557efe"
-    },
-    {
-      "path": "ml/evaluation/audit_leakage_v3.py",
-      "bytes": 33110,
-      "sha256": "b7e07280f24d40622b4c69f4fe4b29a16722d896b3d6bce4cba78a657b3a5b6f"
-    },
-    {
-      "path": "ml/evaluation/baselines.py",
-      "bytes": 30478,
-      "sha256": "9090a26c59c2d6d1590455cb726cbb9bf7df4225b6d22761d58e19633688f36b"
-    },
-    {
-      "path": "ml/evaluation/baselines_v3.py",
-      "bytes": 9728,
-      "sha256": "df55ffb2307cc1d76fc305a9b6ce2c0f94467f0a54a5add7fa9fcbd80386ffc9"
-    },
-    {
-      "path": "ml/evaluation/bench_inference.py",
-      "bytes": 20203,
-      "sha256": "133750a9bac12d32b2730420659afc78a47bcfc912db9bc83d76a027c694b628"
-    },
-    {
-      "path": "ml/evaluation/build_review_package.py",
-      "bytes": 12511,
-      "sha256": "7477b59bcc5b41647411c3ad90def5529632c0c4f29a9707bbf05529ad032611"
-    },
-    {
-      "path": "ml/evaluation/e2e_protocols.py",
-      "bytes": 49528,
-      "sha256": "988d7ed3a957a861687580d41400cfeec4c0013e4afe2d7c1b03dd62b7ec5ea1"
-    },
-    {
-      "path": "ml/evaluation/e2e_v2.py",
-      "bytes": 55231,
-      "sha256": "c523a5c3c38bbd498a0114c199e47401024f15258240e5b95a14b044f7624519"
-    },
-    {
-      "path": "ml/evaluation/evaluator_ablation.py",
-      "bytes": 10797,
-      "sha256": "8d10e1ef1263958e53ffc96d0658313cb979e2bad4eecd0edcac985b0432b129"
-    },
-    {
-      "path": "ml/evaluation/gold300/ANNOTATION_SCHEMA.md",
-      "bytes": 1611,
-      "sha256": "29de6e9f642b011a626cc6ffeba76664ebeb08a069cc8bd1be25cf162fcbb84e"
-    },
-    {
-      "path": "ml/evaluation/gold300/GUIDELINES.md",
-      "bytes": 5622,
-      "sha256": "f2a575d05db7c932870b0f90b2f25cf16b148708d922cf25d627ffed2e5e1938"
-    },
-    {
-      "path": "ml/evaluation/gold300/GUIDELINES_v03_ADDENDUM.md",
-      "bytes": 3625,
-      "sha256": "a5ec5144213122a75118c927f75ae48b9241400aef768f0ae37e41eb28ae21d8"
-    },
-    {
-      "path": "ml/evaluation/gold300/SCHEMA_RECONCILIATION_v03.md",
-      "bytes": 9570,
-      "sha256": "9cd454b7fc30202185966f06185fa24a201f8f7bd92651e813860699888a80f6"
-    },
-    {
-      "path": "ml/evaluation/gold300/__init__.py",
-      "bytes": 587,
-      "sha256": "c0534c87f4621d3160a5c862ea0f6b618717d039c28fbd590ab0ee0af34731e6"
-    },
-    {
-      "path": "ml/evaluation/gold300/__main__.py",
-      "bytes": 5674,
-      "sha256": "7fb8f05e54cc4eaa48e42e77c9e717c738341988ae4ec7f141727cba818519ef"
-    },
-    {
-      "path": "ml/evaluation/gold300/adjudicate.py",
-      "bytes": 6119,
-      "sha256": "3d7b0184be91ba5d1de64d7b7e891e3d347c1ab42466e2d6f233cd6cf2eb1f02"
-    },
-    {
-      "path": "ml/evaluation/gold300/agreement.py",
-      "bytes": 6587,
-      "sha256": "cabf3abcd322980a1177efd37b04001b9e8ae94d97f94ef6cd1e210b95022304"
-    },
-    {
-      "path": "ml/evaluation/gold300/build_pools.py",
-      "bytes": 20739,
-      "sha256": "668ddfaf2fa4a6c4dedf1b1a4b8a07cbf0de8f3fb85a6f81f4058c08db66ab24"
-    },
-    {
-      "path": "ml/evaluation/gold300/common.py",
-      "bytes": 5588,
-      "sha256": "ef0240312afcc72c73178865263d499b98a89f8269f7402a9ad51ecace9a2594"
-    },
-    {
-      "path": "ml/evaluation/gold300/evaluate.py",
-      "bytes": 10607,
-      "sha256": "2823de7ad51d9d3cea3ffa48a8dc7cc6780df709d5a3184cb8108a364502c4ff"
-    },
-    {
-      "path": "ml/evaluation/gold300/export.py",
-      "bytes": 5879,
-      "sha256": "b85b5af5b509d0ee1e30727032159314d597c993c518c39dd46da13902007705"
-    },
-    {
-      "path": "ml/evaluation/gold300/sampling.py",
-      "bytes": 11112,
-      "sha256": "33e16ba022ee4c8aa9a5e11b45ce6d321edd8a5f5a621fe460e0b5ea60936473"
-    },
-    {
-      "path": "ml/evaluation/gold300/sampling_v03.py",
-      "bytes": 18707,
-      "sha256": "e86716317c46e515f73001db29136a1a867e4cf340f97854324d2f26f6f61585"
-    },
-    {
-      "path": "ml/evaluation/gold300/validate.py",
-      "bytes": 7809,
-      "sha256": "2441c752c675baf8c32f97e02848f17bd1f234f714ba09255b276d956eb7df40"
-    },
-    {
-      "path": "ml/evaluation/proxy_leakage.py",
-      "bytes": 10024,
-      "sha256": "20f65e6486c8d4491be1632b7bd187038ced6ba26103cb959d0ec83441dcc803"
-    },
-    {
-      "path": "ml/evaluation/validate_evaluator.py",
-      "bytes": 14680,
-      "sha256": "609920f53ef15054facfc34391339a546cb960f6071d3bbeaf947e6b49acd16f"
-    },
-    {
-      "path": "ml/training/_span_metrics.py",
-      "bytes": 2029,
-      "sha256": "abb10b73ef19d4a689a7c60a7c5f3a9b3b864abaf6dadc796f562dfaac7c7b31"
-    },
-    {
-      "path": "ml/training/retrain_v3.py",
-      "bytes": 14424,
-      "sha256": "6da111aa6f6bdf8d9bf0e14f3040ccb2cde0e0ddc51f73166cc928369f9cf42b"
-    },
-    {
-      "path": "tests/data_splits_synth.py",
-      "bytes": 4668,
-      "sha256": "65a5571d06aea10cf119944c53a79cca5062bc47dcb2c9945857e853a981eadf"
-    },
-    {
-      "path": "tests/gold300_synth.py",
-      "bytes": 1975,
-      "sha256": "ac8939a9269a1c0b3e888d3d9f5232be5a1e9519e8ec1734f3bdcf846bd66fa8"
-    },
-    {
-      "path": "tests/test_audit_leakage.py",
-      "bytes": 10268,
-      "sha256": "3faf57c0ac66176145937a53f5515302a9e2049e97a40704d802f505793b201c"
-    },
-    {
-      "path": "tests/test_baselines.py",
-      "bytes": 8209,
-      "sha256": "ade3b923b2af8704c884e7830ac5426c6634e7660b6effe857e9eca858e3e399"
-    },
-    {
-      "path": "tests/test_bench_inference.py",
-      "bytes": 4324,
-      "sha256": "55e0945c4b2cf48d983d7e5d3d5ccf0fbff182b3872c2c2e347616c98c5a58dc"
-    },
-    {
-      "path": "tests/test_data_splits_audit.py",
-      "bytes": 7734,
-      "sha256": "b8c39cb96af0223d222dd622914b5afb5272fba9b69a3d74240101bae604ea20"
-    },
-    {
-      "path": "tests/test_data_splits_grouping.py",
-      "bytes": 4525,
-      "sha256": "2a49e3ca3d1d2ebf803ac9996d7393ecaa53a04526d122180bf220df68273b63"
-    },
-    {
-      "path": "tests/test_data_splits_policies.py",
-      "bytes": 5405,
-      "sha256": "84a58d8b1f557defca63984238839630a37cc776f45d9afb35e2acc2e45d2522"
-    },
-    {
-      "path": "tests/test_e2e_protocols.py",
-      "bytes": 19890,
-      "sha256": "e7b36eedc8802757f6565db27c61767def44375df09ee1cf94fb67da92d71b87"
-    },
-    {
-      "path": "tests/test_e2e_v2.py",
-      "bytes": 12229,
-      "sha256": "0ed26d55e99036a1ed6657f913e8877cb876302236ffb7bf375f71fee43e7a2e"
-    },
-    {
-      "path": "tests/test_gold300_agreement.py",
-      "bytes": 3435,
-      "sha256": "d1eb2718b7fd0fffa9eaada13a88c5c83ed665ce88befba17ba078591efe9933"
-    },
-    {
-      "path": "tests/test_gold300_evaluate.py",
-      "bytes": 7068,
-      "sha256": "f75193a98532e73ecf10a6a7b4d0b1f52988272313e0fa0fdac7bf10d0e6edad"
-    },
-    {
-      "path": "tests/test_gold300_export_validate.py",
-      "bytes": 6826,
-      "sha256": "e35316624f53aa4cc89fe11186d13004b0f736e3ea86907fcdd5f4af714b8e76"
-    },
-    {
-      "path": "tests/test_gold300_pilot_v03.py",
-      "bytes": 17067,
-      "sha256": "a4a089ffb61198a388b3a49913d72f4b630e15eb8555b20517f9e508cd6bce68"
-    },
-    {
-      "path": "tests/test_gold300_sampling.py",
-      "bytes": 4839,
-      "sha256": "f316ac244da1c9909d8acffc5e91e445bdd31482dffcccbfb70bab7d580d1cff"
-    },
-    {
-      "path": "tests/test_proxy_and_retrain_v3.py",
-      "bytes": 7663,
-      "sha256": "b53c2a820d18db9f94a1fa60d85bef1b8eb5c9295bce57b03f44b61c942cf18d"
-    },
-    {
-      "path": "tests/test_validate_evaluator.py",
-      "bytes": 7912,
-      "sha256": "2292eac7f0bcfe6151d260622c3fe7e6f8be23e490a5788f84cde0fe1639c7b8"
-    }
-  ],
+  "code_files": [],
   "not_included": [
     "model weights/checkpoints",
     "article text and split files with text",

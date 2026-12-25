@@ -13,16 +13,15 @@ outputs go to a NEW directory (existing checkpoints and reports are never touche
  code("""from google.colab import drive; drive.mount('/content/drive')
 ROOT = '/content/drive/MyDrive/newsintel-ai'            # ORIGINAL data (read-only for this notebook)
 V3   = '/content/drive/MyDrive/newsintel-ai-v3'         # NEW root for everything this notebook writes
-COMMIT = 'a34edb49dbd99d6f91d325ebfeccdb3842ba87f3'      # base commit; also unzip the v0.3 package's code/ folder on top (new files)
 import os; os.makedirs(V3, exist_ok=True)"""),
- code("""!git clone https://github.com/saidylive/Newsintel-AI-Master /content/repo && cd /content/repo && git checkout $COMMIT
-# upload NewsIntel_Preprint_Validation_v0.3.zip to /content, then:
-!unzip -q -o /content/NewsIntel_Preprint_Validation_v0.3.zip -d /content/pkg && cp -r /content/pkg/NewsIntel_Preprint_Validation_v0.3/code/ml /content/pkg/NewsIntel_Preprint_Validation_v0.3/code/tests /content/repo/
+ code("""# the v0.3 code and the split manifests are on this branch of the repository (no zip upload needed)
+!git clone -b preprint-validation-leakage-remediation https://github.com/saidylive/Newsintel-AI-Master /content/repo
 !pip -q install -e /content/repo transformers datasets accelerate scikit-learn pyarrow
 import os, sys; os.chdir('/content/repo'); sys.path.insert(0, '/content/repo')
-!nvidia-smi; !python -c "import torch,transformers;print(torch.__version__, transformers.__version__)" """),
+!nvidia-smi
+!python -c "import torch, transformers; print(torch.__version__, transformers.__version__, torch.cuda.is_available())" """),
  md("## 1. Rebuild the v3 splits from the ORIGINAL files + committed manifests (hash-checked)"),
- code("""MAN = '/content/pkg/NewsIntel_Preprint_Validation_v0.3/manifests'
+ code("""MAN = '/content/repo/research_reports/preprint_v0.3/manifests'
 !python -m ml.data_splits materialize --source-root $ROOT --manifest-dir $MAN --private-dir $V3/splits_v3 --datasets ner re
 # materialize compares sha256 of every rebuilt file with the manifest and fails on a mismatch"""),
  code("""import shutil, os
