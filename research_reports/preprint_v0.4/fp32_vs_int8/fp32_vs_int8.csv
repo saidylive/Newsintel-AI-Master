@@ -1,0 +1,11 @@
+task,backend,metric,value,n,subsample,seconds,params,historical,prediction_agreement_fp32_int8,agreement_unit
+relevance,fp32,f1,0.9166,1124,full,131.7,278045186,0.9166,0.984,rows
+relevance,int8,f1,0.9149,1124,full,281.2,,0.9166,0.984,rows
+event_type,fp32,macro_f1,0.8841,1119,full,99.7,278045955,0.8841,0.9914,rows x labels
+event_type,int8,macro_f1,0.8773,1119,full,54.5,,0.8841,0.9914,rows x labels
+evidence,fp32,f1,0.6781,3000,3000,184.7,278045186,0.6865,0.8823,rows
+evidence,int8,f1,0.6697,3000,3000,33.7,,0.6865,0.8823,rows
+ner,fp32,entity_f1,0.8295,1500,1500,17.1,277470743,0.8407,0.9774,tokens
+ner,int8,entity_f1,0.8134,1500,1500,5.8,,0.8407,0.9774,tokens
+re,fp32,macro_f1_present_classes,0.9195,3000,3000,80.4,278061331,0.782,0.97,rows
+re,int8,macro_f1_present_classes,0.8966,3000,3000,31.3,,0.782,0.97,rows

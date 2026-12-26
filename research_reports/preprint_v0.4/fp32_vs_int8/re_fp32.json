@@ -1,0 +1,18 @@
+{
+ "task": "re",
+ "backend": "fp32",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "accuracy": 0.9377,
+  "macro_f1_present_classes": 0.9195,
+  "n": 3000
+ },
+ "runtime": {
+  "seconds": 80.4,
+  "n": 3000,
+  "params": 278061331
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": 3000
+}

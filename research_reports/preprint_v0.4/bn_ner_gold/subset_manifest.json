@@ -1,0 +1,131 @@
+{
+  "cell_stats": {
+    "bdnews24|dict_hit": {
+      "frame_articles": 817,
+      "frame_sentences": 1449,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    },
+    "bdnews24|no_dict": {
+      "frame_articles": 3762,
+      "frame_sentences": 26958,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    },
+    "bdpratidin|dict_hit": {
+      "frame_articles": 884,
+      "frame_sentences": 2128,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    },
+    "bdpratidin|no_dict": {
+      "frame_articles": 3999,
+      "frame_sentences": 48067,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    },
+    "prothomalo|dict_hit": {
+      "frame_articles": 1193,
+      "frame_sentences": 3487,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    },
+    "prothomalo|no_dict": {
+      "frame_articles": 3989,
+      "frame_sentences": 95568,
+      "requested": 50,
+      "selected": 50,
+      "shortfall": 0
+    }
+  },
+  "exclusion_id_tables": {
+    "03_pass1_results": 11240,
+    "04_pass1_filtered": 7210,
+    "05_pass2_accident": 2251,
+    "06_pass2_disaster": 1302,
+    "07_pass2_crop_report": 50,
+    "07_pass2_crop_report_dryrun": 1,
+    "07b_pass2_crime": 3440,
+    "07b_pass2_crime_dryrun": 3,
+    "08_verified_events": 6636,
+    "09_located_events": 6636,
+    "evidence_test": 1348,
+    "evidence_train": 10782,
+    "evidence_valid": 1348,
+    "gold300_selection": 270,
+    "task1_relevance_dataset": 20188,
+    "task2_eventtype_dataset": 6532,
+    "task3_evidence_dataset": 9441,
+    "task4_metric_dataset": 6105
+  },
+  "exclusions": {
+    "bn_articles": 674575,
+    "duplicated_article_id_rows": 1,
+    "eligible_bn_articles": 655242,
+    "excluded_article_length": 566,
+    "excluded_by_id": 18765,
+    "excluded_by_id_suffix": 0,
+    "excluded_duplicated_id": 2,
+    "excluded_id_table_ids": 27982
+  },
+  "frame_sentence_counts": {
+    "bdnews24": {
+      "all": 35608,
+      "len_out_of_range": 7133,
+      "not_bengali_enough": 68
+    },
+    "bdpratidin": {
+      "all": 60293,
+      "len_out_of_range": 9971,
+      "not_bengali_enough": 127
+    },
+    "prothomalo": {
+      "all": 121692,
+      "len_out_of_range": 22158,
+      "not_bengali_enough": 479
+    }
+  },
+  "inclusion_probability_note": "approx_inclusion_prob = (frame articles / eligible articles) x (n_cell / frame articles with a qualifying sentence in cell) x (1 / qualifying sentences of that article in cell); ignores near-duplicate rejections; stored in the private key only",
+  "inputs_sha256": {
+    "02_cleaned_articles.parquet": "8f3b9b0f76d974d30263ac2fb9fc8c8ef43f78643f2e57c6b7327209e2cebcc9"
+  },
+  "n_ner_reference_sentences": 62663,
+  "n_selected": 300,
+  "note": "sentence ids in the export are salted opaque hashes; salt and article-id mapping are private",
+  "params": {
+    "frame_articles_per_source": 4000,
+    "max_article_words": 2000,
+    "max_tokens": 60,
+    "min_article_words": 40,
+    "min_bn_word_frac": 0.8,
+    "min_tokens": 8,
+    "near_dup_threshold": 0.8,
+    "per_cell": 50,
+    "seed": 20260401,
+    "shingle_k": 5
+  },
+  "population": {
+    "bdnews24": {
+      "eligible_articles": 384177,
+      "frame_articles_drawn": 4000
+    },
+    "bdpratidin": {
+      "eligible_articles": 89805,
+      "frame_articles_drawn": 4000
+    },
+    "prothomalo": {
+      "eligible_articles": 181260,
+      "frame_articles_drawn": 4000
+    }
+  },
+  "schema_version": "bn-news-ner-gold-0.1",
+  "seed": 20260401,
+  "selected_sentence_id_hashes_sha256": "54b9426184864e2ca501089bba6fe6c525bcdc3de8cc83bc186773cb0274e5af",
+  "selection_rejections": {},
+  "status": "PREPARED_UNANNOTATED: no human annotation exists"
+}

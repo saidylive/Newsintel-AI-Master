@@ -1,0 +1,238 @@
+{
+ "relevance": {
+  "fp32": {
+   "task": "relevance",
+   "backend": "fp32",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "precision": 0.8748,
+    "recall": 0.9626,
+    "f1": 0.9166,
+    "roc_auc": 0.9571,
+    "tp": 720,
+    "fp": 103,
+    "fn": 28,
+    "n": 1124
+   },
+   "runtime": {
+    "seconds": 131.7,
+    "n": 1124,
+    "params": 278045186
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": null
+  },
+  "int8": {
+   "task": "relevance",
+   "backend": "int8",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "precision": 0.8773,
+    "recall": 0.9559,
+    "f1": 0.9149,
+    "roc_auc": 0.9579,
+    "tp": 715,
+    "fp": 100,
+    "fn": 33,
+    "n": 1124
+   },
+   "runtime": {
+    "seconds": 281.2,
+    "n": 1124,
+    "params": null
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": null
+  },
+  "agreement": {
+   "value": 0.984,
+   "unit": "rows"
+  }
+ },
+ "event_type": {
+  "fp32": {
+   "task": "event_type",
+   "backend": "fp32",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "macro_f1": 0.8841,
+    "per_label_f1": {
+     "accident": 0.9016393442622951,
+     "disaster": 0.831081081081081,
+     "crime": 0.919631093544137
+    },
+    "is_event_f1": 0.9296,
+    "n": 1119
+   },
+   "runtime": {
+    "seconds": 99.7,
+    "n": 1119,
+    "params": 278045955
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": null
+  },
+  "int8": {
+   "task": "event_type",
+   "backend": "int8",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "macro_f1": 0.8773,
+    "per_label_f1": {
+     "accident": 0.8930041152263375,
+     "disaster": 0.8247422680412371,
+     "crime": 0.9141347424042272
+    },
+    "is_event_f1": 0.9267,
+    "n": 1119
+   },
+   "runtime": {
+    "seconds": 54.5,
+    "n": 1119,
+    "params": null
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": null
+  },
+  "agreement": {
+   "value": 0.9914,
+   "unit": "rows x labels"
+  }
+ },
+ "evidence": {
+  "fp32": {
+   "task": "evidence",
+   "backend": "fp32",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "f1": 0.6781,
+    "precision": 0.5801,
+    "recall": 0.8161,
+    "roc_auc": 0.8972,
+    "n": 3000
+   },
+   "runtime": {
+    "seconds": 184.7,
+    "n": 3000,
+    "params": 278045186
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 3000
+  },
+  "int8": {
+   "task": "evidence",
+   "backend": "int8",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "f1": 0.6697,
+    "precision": 0.6764,
+    "recall": 0.6632,
+    "roc_auc": 0.8864,
+    "n": 3000
+   },
+   "runtime": {
+    "seconds": 33.7,
+    "n": 3000,
+    "params": null
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 3000
+  },
+  "agreement": {
+   "value": 0.8823,
+   "unit": "rows"
+  }
+ },
+ "ner": {
+  "fp32": {
+   "task": "ner",
+   "backend": "fp32",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "entity_precision": 0.819,
+    "entity_recall": 0.8402,
+    "entity_f1": 0.8295,
+    "sentences": 1500
+   },
+   "runtime": {
+    "seconds": 17.1,
+    "n": 1500,
+    "params": 277470743
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 1500
+  },
+  "int8": {
+   "task": "ner",
+   "backend": "int8",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "entity_precision": 0.8064,
+    "entity_recall": 0.8205,
+    "entity_f1": 0.8134,
+    "sentences": 1500
+   },
+   "runtime": {
+    "seconds": 5.8,
+    "n": 1500,
+    "params": null
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 1500
+  },
+  "agreement": {
+   "value": 0.9774,
+   "unit": "tokens"
+  }
+ },
+ "re": {
+  "fp32": {
+   "task": "re",
+   "backend": "fp32",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "accuracy": 0.9377,
+    "macro_f1_present_classes": 0.9195,
+    "n": 3000
+   },
+   "runtime": {
+    "seconds": 80.4,
+    "n": 3000,
+    "params": 278061331
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 3000
+  },
+  "int8": {
+   "task": "re",
+   "backend": "int8",
+   "test_set": "original (published lineage-A test split)",
+   "metrics": {
+    "accuracy": 0.9293,
+    "macro_f1_present_classes": 0.8966,
+    "n": 3000
+   },
+   "runtime": {
+    "seconds": 31.3,
+    "n": 3000,
+    "params": null
+   },
+   "threads": 4,
+   "limit": null,
+   "subsample": 3000
+  },
+  "agreement": {
+   "value": 0.97,
+   "unit": "rows"
+  }
+ }
+}

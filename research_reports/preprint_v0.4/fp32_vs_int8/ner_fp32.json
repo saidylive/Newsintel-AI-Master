@@ -1,0 +1,19 @@
+{
+ "task": "ner",
+ "backend": "fp32",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "entity_precision": 0.819,
+  "entity_recall": 0.8402,
+  "entity_f1": 0.8295,
+  "sentences": 1500
+ },
+ "runtime": {
+  "seconds": 17.1,
+  "n": 1500,
+  "params": 277470743
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": 1500
+}

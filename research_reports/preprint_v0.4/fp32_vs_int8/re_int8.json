@@ -1,0 +1,18 @@
+{
+ "task": "re",
+ "backend": "int8",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "accuracy": 0.9293,
+  "macro_f1_present_classes": 0.8966,
+  "n": 3000
+ },
+ "runtime": {
+  "seconds": 31.3,
+  "n": 3000,
+  "params": null
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": 3000
+}

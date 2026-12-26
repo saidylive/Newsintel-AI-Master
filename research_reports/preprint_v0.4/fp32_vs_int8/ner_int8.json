@@ -1,0 +1,19 @@
+{
+ "task": "ner",
+ "backend": "int8",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "entity_precision": 0.8064,
+  "entity_recall": 0.8205,
+  "entity_f1": 0.8134,
+  "sentences": 1500
+ },
+ "runtime": {
+  "seconds": 5.8,
+  "n": 1500,
+  "params": null
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": 1500
+}

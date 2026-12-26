@@ -1,0 +1,1459 @@
+{
+ "schema_version": 1,
+ "tool": "ml.evaluation.audit_joint",
+ "seed": 13,
+ "leakage_free_claim": false,
+ "leakage_free_claim_reason": "never asserted: NER/RE news rows are unlinked to articles, the incident key is a heuristic, no temporal control in the random split; see residual_risks.",
+ "versions": {
+  "v3": {
+   "cross_task": {
+    "articles_seen": 11240,
+    "articles_in_more_than_one_task": 11232,
+    "articles_in_more_than_one_partition_within_one_task": 0,
+    "contaminated_articles": 2366,
+    "contaminated_article_ids_sample": [
+     "bdaily_en__013c8b131a45291d",
+     "bdaily_en__1c5f231806f4a3ef",
+     "bdaily_en__1fea2f63a3bb516c",
+     "bdaily_en__23587141b4e702b3",
+     "bdaily_en__24ffccaf89ea7f59",
+     "bdaily_en__34afbf44a6fea463",
+     "bdaily_en__4415b6f866c43f44",
+     "bdaily_en__6862046b0fdb301d",
+     "bdaily_en__849e9451b1bce65b",
+     "bdaily_en__a197be0767869ba1"
+    ],
+    "pairwise": {
+     "relevance|event_type": {
+      "articles_in_different_partitions": 0,
+      "detail": {}
+     },
+     "relevance|evidence": {
+      "articles_in_different_partitions": 2366,
+      "detail": {
+       "relevance:train & evidence:valid": 547,
+       "relevance:train & evidence:test": 564,
+       "relevance:valid & evidence:train": 554,
+       "relevance:valid & evidence:test": 71,
+       "relevance:test & evidence:train": 574,
+       "relevance:test & evidence:valid": 56
+      }
+     },
+     "event_type|evidence": {
+      "articles_in_different_partitions": 2351,
+      "detail": {
+       "event_type:train & evidence:valid": 545,
+       "event_type:train & evidence:test": 558,
+       "event_type:valid & evidence:train": 551,
+       "event_type:valid & evidence:test": 70,
+       "event_type:test & evidence:train": 571,
+       "event_type:test & evidence:valid": 56
+      }
+     }
+    }
+   },
+   "tasks": {
+    "relevance": {
+     "audit": {
+      "splits": {
+       "train": 8993,
+       "valid": 1123,
+       "test": 1124
+      },
+      "failing": [],
+      "checks": {
+       "exact_text_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 8993,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 1123,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 1124,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "unique_keys": 11239,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 8993,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 1123,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 1124,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 11239,
+          "blocks": 596245,
+          "blocks_skipped": 0,
+          "pairs_verified": 4
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 8993,
+          "valid": 1123,
+          "test": 1124
+         }
+        }
+       },
+       "incident_cluster_overlap": {
+        "status": "PASS",
+        "counts": {
+         "incident_keys_total": 6752,
+         "incident_keys_in_multiple_partitions": 0,
+         "articles_in_shared_incidents": {},
+         "articles_with_incident_key": {
+          "train": 4184,
+          "valid": 519,
+          "test": 534
+         }
+        }
+       },
+       "cross_source_prefix_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "suffixes_with_multiple_prefixes": 3,
+         "of_which_in_multiple_partitions": 0
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 0,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 0,
+         "keys_train_only": 0
+        }
+       }
+      }
+     },
+     "group_straddle": {
+      "rows": 11240,
+      "groups": 10837,
+      "train": 8686,
+      "valid": 1103,
+      "test": 1105,
+      "groups_in_more_than_one_partition": 55,
+      "grouping": {
+       "near_pairs_merged": 23,
+       "groups_size_gt1": 310,
+       "largest_group_rows": 13
+      }
+     }
+    },
+    "event_type": {
+     "audit": {
+      "splits": {
+       "train": 8950,
+       "valid": 1118,
+       "test": 1119
+      },
+      "failing": [],
+      "checks": {
+       "exact_text_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 8950,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 1118,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 1119,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "unique_keys": 11186,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 8950,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 1118,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 1119,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 11186,
+          "blocks": 593263,
+          "blocks_skipped": 0,
+          "pairs_verified": 4
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 8950,
+          "valid": 1118,
+          "test": 1119
+         }
+        }
+       },
+       "incident_cluster_overlap": {
+        "status": "PASS",
+        "counts": {
+         "incident_keys_total": 6707,
+         "incident_keys_in_multiple_partitions": 0,
+         "articles_in_shared_incidents": {},
+         "articles_with_incident_key": {
+          "train": 4152,
+          "valid": 515,
+          "test": 531
+         }
+        }
+       },
+       "cross_source_prefix_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "suffixes_with_multiple_prefixes": 3,
+         "of_which_in_multiple_partitions": 0
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 0,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 0,
+         "keys_train_only": 0
+        }
+       }
+      }
+     },
+     "group_straddle": {
+      "rows": 11187,
+      "groups": 10784,
+      "train": 8643,
+      "valid": 1098,
+      "test": 1100,
+      "groups_in_more_than_one_partition": 55,
+      "grouping": {
+       "near_pairs_merged": 23,
+       "groups_size_gt1": 310,
+       "largest_group_rows": 13
+      }
+     }
+    },
+    "evidence": {
+     "audit": {
+      "splits": {
+       "train": 108721,
+       "valid": 11552,
+       "test": 11524
+      },
+      "failing": [],
+      "checks": {
+       "sentence_overlap": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 108721,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 11552,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 11524,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "evidence_len_split": {
+          "train": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          },
+          "valid": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          },
+          "test": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          }
+         },
+         "unique_keys": 77137,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 108721,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 11552,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 11524,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 77137,
+          "blocks": 310215,
+          "blocks_skipped": 0,
+          "pairs_verified": 23
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 10782,
+          "valid": 981,
+          "test": 969
+         }
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 3313,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 639,
+         "keys_train_only": 2674
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "joint": {
+   "cross_task": {
+    "articles_seen": 11240,
+    "articles_in_more_than_one_task": 11232,
+    "articles_in_more_than_one_partition_within_one_task": 0,
+    "contaminated_articles": 0,
+    "contaminated_article_ids_sample": [],
+    "pairwise": {
+     "relevance|event_type": {
+      "articles_in_different_partitions": 0,
+      "detail": {}
+     },
+     "relevance|evidence": {
+      "articles_in_different_partitions": 0,
+      "detail": {}
+     },
+     "event_type|evidence": {
+      "articles_in_different_partitions": 0,
+      "detail": {}
+     }
+    }
+   },
+   "tasks": {
+    "relevance": {
+     "audit": {
+      "splits": {
+       "train": 8993,
+       "valid": 1124,
+       "test": 1123
+      },
+      "failing": [],
+      "checks": {
+       "exact_text_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 8993,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 1124,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 1123,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "unique_keys": 11239,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 8993,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 1124,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 1123,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 11239,
+          "blocks": 596245,
+          "blocks_skipped": 0,
+          "pairs_verified": 4
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 8993,
+          "valid": 1124,
+          "test": 1123
+         }
+        }
+       },
+       "incident_cluster_overlap": {
+        "status": "PASS",
+        "counts": {
+         "incident_keys_total": 6752,
+         "incident_keys_in_multiple_partitions": 0,
+         "articles_in_shared_incidents": {},
+         "articles_with_incident_key": {
+          "train": 4181,
+          "valid": 518,
+          "test": 538
+         }
+        }
+       },
+       "cross_source_prefix_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "suffixes_with_multiple_prefixes": 3,
+         "of_which_in_multiple_partitions": 0
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 0,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 0,
+         "keys_train_only": 0
+        }
+       }
+      }
+     },
+     "group_straddle": {
+      "rows": 11240,
+      "groups": 10837,
+      "train": 8668,
+      "valid": 1086,
+      "test": 1083,
+      "groups_in_more_than_one_partition": 0,
+      "grouping": {
+       "near_pairs_merged": 23,
+       "groups_size_gt1": 310,
+       "largest_group_rows": 13
+      }
+     }
+    },
+    "event_type": {
+     "audit": {
+      "splits": {
+       "train": 8950,
+       "valid": 1119,
+       "test": 1118
+      },
+      "failing": [],
+      "checks": {
+       "exact_text_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 8950,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 1119,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 1118,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "unique_keys": 11186,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 8950,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 1119,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 1118,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 11186,
+          "blocks": 593263,
+          "blocks_skipped": 0,
+          "pairs_verified": 4
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 8950,
+          "valid": 1119,
+          "test": 1118
+         }
+        }
+       },
+       "incident_cluster_overlap": {
+        "status": "PASS",
+        "counts": {
+         "incident_keys_total": 6707,
+         "incident_keys_in_multiple_partitions": 0,
+         "articles_in_shared_incidents": {},
+         "articles_with_incident_key": {
+          "train": 4149,
+          "valid": 515,
+          "test": 534
+         }
+        }
+       },
+       "cross_source_prefix_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "suffixes_with_multiple_prefixes": 3,
+         "of_which_in_multiple_partitions": 0
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 0,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 0,
+         "keys_train_only": 0
+        }
+       }
+      }
+     },
+     "group_straddle": {
+      "rows": 11187,
+      "groups": 10784,
+      "train": 8625,
+      "valid": 1081,
+      "test": 1078,
+      "groups_in_more_than_one_partition": 0,
+      "grouping": {
+       "near_pairs_merged": 23,
+       "groups_size_gt1": 310,
+       "largest_group_rows": 13
+      }
+     }
+    },
+    "evidence": {
+     "audit": {
+      "splits": {
+       "train": 110987,
+       "valid": 12451,
+       "test": 12327
+      },
+      "failing": [],
+      "checks": {
+       "sentence_overlap": {
+        "status": "PASS",
+        "counts": {
+         "per_partition": {
+          "train": {
+           "rows": 110987,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0
+          },
+          "valid": {
+           "rows": 12451,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          },
+          "test": {
+           "rows": 12327,
+           "rows_key_in_other_partition": 0,
+           "rate_in_other_partition": 0.0,
+           "rows_key_in_train": 0,
+           "rate_in_train": 0.0,
+           "rows_key_in_earlier_partitions": 0,
+           "rate_in_earlier_partitions": 0.0
+          }
+         },
+         "evidence_len_split": {
+          "train": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          },
+          "valid": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          },
+          "test": {
+           "rows_key_in_other_partition_len_ge_min_chars": 0
+          }
+         },
+         "unique_keys": 77138,
+         "unique_keys_in_multiple_partitions": 0
+        }
+       },
+       "near_duplicates": {
+        "status": "PASS",
+        "counts": {
+         "pairs": 0,
+         "pairs_by_partitions": {},
+         "per_partition": {
+          "train": {
+           "rows": 110987,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0
+          },
+          "valid": {
+           "rows": 12451,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          },
+          "test": {
+           "rows": 12327,
+           "rows_with_near_dup_in_other_partition": 0,
+           "rate": 0.0,
+           "rows_with_near_dup_in_train": 0,
+           "rate_in_train": 0.0
+          }
+         },
+         "search": {
+          "docs": 77138,
+          "blocks": 310217,
+          "blocks_skipped": 0,
+          "pairs_verified": 22
+         },
+         "shingle_k": 5,
+         "threshold": 0.8
+        }
+       },
+       "id_overlap": {
+        "status": "PASS",
+        "counts": {
+         "shared_ids": {
+          "train&valid": 0,
+          "train&test": 0,
+          "valid&test": 0
+         },
+         "unique_ids": {
+          "train": 11517,
+          "valid": 980,
+          "test": 981
+         }
+        }
+       },
+       "conflicting_annotations": {
+        "status": "PASS",
+        "counts": {
+         "conflicting_keys": 3335,
+         "keys_spanning_partitions": 0,
+         "keys_touching_valid_or_test": 706,
+         "keys_train_only": 2629
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "evidence_retention": {
+  "v3": {
+   "train": {
+    "rows": 108721,
+    "news_rows": 59443,
+    "news_documents": 5603
+   },
+   "valid": {
+    "rows": 11552,
+    "news_rows": 6959,
+    "news_documents": 679
+   },
+   "test": {
+    "rows": 11524,
+    "news_rows": 7456,
+    "news_documents": 707
+   },
+   "news_rows_dropped_vs_original": 254,
+   "all_rows_dropped_vs_original": 4012
+  },
+  "joint": {
+   "train": {
+    "rows": 110987,
+    "news_rows": 59568,
+    "news_documents": 5592
+   },
+   "valid": {
+    "rows": 12451,
+    "news_rows": 7312,
+    "news_documents": 699
+   },
+   "test": {
+    "rows": 12327,
+    "news_rows": 7189,
+    "news_documents": 698
+   },
+   "news_rows_dropped_vs_original": 43,
+   "all_rows_dropped_vs_original": 44
+  }
+ },
+ "holdouts": {
+  "H1_source": {
+   "sizes": {
+    "train": 6878,
+    "valid": 860,
+    "test": 3495
+   },
+   "holdout_source_rows_in_train_or_valid": 0,
+   "test_sources": {
+    "bdnews24": 3495
+   },
+   "source_mix": {
+    "train": {
+     "newagebd": 15,
+     "thefinancialexpress": 536,
+     "thedailystar": 1490,
+     "bdpratidin": 4580,
+     "unknown": 257
+    },
+    "valid": {
+     "newagebd": 3,
+     "thedailystar": 183,
+     "bdpratidin": 573,
+     "thefinancialexpress": 72,
+     "unknown": 29
+    },
+    "test": {
+     "bdnews24": 3495
+    }
+   },
+   "language_mix": {
+    "train": {
+     "en": 2298,
+     "bn": 4580
+    },
+    "valid": {
+     "en": 287,
+     "bn": 573
+    },
+    "test": {
+     "bn": 3495
+    }
+   },
+   "article_audit": {
+    "splits": {
+     "train": 6878,
+     "valid": 860,
+     "test": 3495
+    },
+    "failing": [],
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 6878,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 860,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 3495,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11232,
+       "unique_keys_in_multiple_partitions": 0
+      }
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 6878,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 860,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 3495,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 11232,
+        "blocks": 595989,
+        "blocks_skipped": 0,
+        "pairs_verified": 2
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      }
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 6878,
+        "valid": 860,
+        "test": 3495
+       }
+      }
+     },
+     "incident_cluster_overlap": {
+      "status": "PASS",
+      "counts": {
+       "incident_keys_total": 6743,
+       "incident_keys_in_multiple_partitions": 0,
+       "articles_in_shared_incidents": {},
+       "articles_with_incident_key": {
+        "train": 2891,
+        "valid": 372,
+        "test": 1968
+       }
+      }
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 0
+      }
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      }
+     }
+    }
+   },
+   "group_straddle": {
+    "rows": 11233,
+    "groups": 10837,
+    "train": 6665,
+    "valid": 836,
+    "test": 3336,
+    "groups_in_more_than_one_partition": 0,
+    "grouping": {
+     "near_pairs_merged": 23,
+     "groups_size_gt1": 308,
+     "largest_group_rows": 13
+    }
+   },
+   "event_type_sizes": {
+    "train": 6840,
+    "valid": 855,
+    "test": 3485
+   }
+  },
+  "H2_language_source": {
+   "sizes": {
+    "train": 7693,
+    "valid": 961,
+    "test": 2585
+   },
+   "english_source_rows_in_train_or_valid": 0,
+   "test_non_english_source_rows": 0,
+   "source_mix": {
+    "train": {
+     "bdnews24": 3107,
+     "bdpratidin": 4586
+    },
+    "valid": {
+     "bdnews24": 388,
+     "bdpratidin": 573
+    },
+    "test": {
+     "newagebd": 18,
+     "thefinancialexpress": 608,
+     "thedailystar": 1673,
+     "unknown": 286
+    }
+   },
+   "language_mix": {
+    "train": {
+     "bn": 7693
+    },
+    "valid": {
+     "bn": 961
+    },
+    "test": {
+     "en": 2585
+    }
+   },
+   "article_audit": {
+    "splits": {
+     "train": 7693,
+     "valid": 961,
+     "test": 2585
+    },
+    "failing": [],
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 7693,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 961,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 2585,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11238,
+       "unique_keys_in_multiple_partitions": 0
+      }
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 7693,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 961,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 2585,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 11238,
+        "blocks": 596164,
+        "blocks_skipped": 0,
+        "pairs_verified": 0
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      }
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 7693,
+        "valid": 961,
+        "test": 2585
+       }
+      }
+     },
+     "incident_cluster_overlap": {
+      "status": "PASS",
+      "counts": {
+       "incident_keys_total": 6752,
+       "incident_keys_in_multiple_partitions": 0,
+       "articles_in_shared_incidents": {},
+       "articles_with_incident_key": {
+        "train": 4359,
+        "valid": 524,
+        "test": 353
+       }
+      }
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 3,
+       "of_which_in_multiple_partitions": 0
+      }
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      }
+     }
+    }
+   },
+   "group_straddle": {
+    "rows": 11239,
+    "groups": 10837,
+    "train": 7372,
+    "valid": 922,
+    "test": 2543,
+    "groups_in_more_than_one_partition": 0,
+    "grouping": {
+     "near_pairs_merged": 23,
+     "groups_size_gt1": 309,
+     "largest_group_rows": 13
+    }
+   },
+   "event_type_sizes": {
+    "train": 7652,
+    "valid": 956,
+    "test": 2578
+   }
+  },
+  "H3_temporal": {
+   "sizes": {
+    "train": 6839,
+    "valid": 855,
+    "test": 3364
+   },
+   "train_valid_rows_published_on_or_after_cutoff": 0,
+   "train_valid_rows_with_unknown_date": 0,
+   "test_rows_before_cutoff_or_unknown": 0,
+   "source_mix": {
+    "train": {
+     "bdnews24": 3093,
+     "bdpratidin": 3467,
+     "thefinancialexpress": 176,
+     "unknown": 83,
+     "thedailystar": 20
+    },
+    "valid": {
+     "bdnews24": 398,
+     "bdpratidin": 422,
+     "thefinancialexpress": 24,
+     "unknown": 10,
+     "thedailystar": 1
+    },
+    "test": {
+     "bdpratidin": 1235,
+     "thedailystar": 1540,
+     "unknown": 193,
+     "thefinancialexpress": 396
+    }
+   },
+   "language_mix": {
+    "train": {
+     "bn": 6560,
+     "en": 279
+    },
+    "valid": {
+     "bn": 820,
+     "en": 35
+    },
+    "test": {
+     "bn": 1235,
+     "en": 2129
+    }
+   },
+   "article_audit": {
+    "splits": {
+     "train": 6839,
+     "valid": 855,
+     "test": 3364
+    },
+    "failing": [],
+    "checks": {
+     "exact_text_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "per_partition": {
+        "train": {
+         "rows": 6839,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0
+        },
+        "valid": {
+         "rows": 855,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        },
+        "test": {
+         "rows": 3364,
+         "rows_key_in_other_partition": 0,
+         "rate_in_other_partition": 0.0,
+         "rows_key_in_train": 0,
+         "rate_in_train": 0.0,
+         "rows_key_in_earlier_partitions": 0,
+         "rate_in_earlier_partitions": 0.0
+        }
+       },
+       "unique_keys": 11057,
+       "unique_keys_in_multiple_partitions": 0
+      }
+     },
+     "near_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "pairs": 0,
+       "pairs_by_partitions": {},
+       "per_partition": {
+        "train": {
+         "rows": 6839,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0
+        },
+        "valid": {
+         "rows": 855,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        },
+        "test": {
+         "rows": 3364,
+         "rows_with_near_dup_in_other_partition": 0,
+         "rate": 0.0,
+         "rows_with_near_dup_in_train": 0,
+         "rate_in_train": 0.0
+        }
+       },
+       "search": {
+        "docs": 11057,
+        "blocks": 576762,
+        "blocks_skipped": 0,
+        "pairs_verified": 3
+       },
+       "shingle_k": 5,
+       "threshold": 0.8
+      }
+     },
+     "id_overlap": {
+      "status": "PASS",
+      "counts": {
+       "shared_ids": {
+        "train&valid": 0,
+        "train&test": 0,
+        "valid&test": 0
+       },
+       "unique_ids": {
+        "train": 6839,
+        "valid": 855,
+        "test": 3364
+       }
+      }
+     },
+     "incident_cluster_overlap": {
+      "status": "PASS",
+      "counts": {
+       "incident_keys_total": 6687,
+       "incident_keys_in_multiple_partitions": 0,
+       "articles_in_shared_incidents": {},
+       "articles_with_incident_key": {
+        "train": 3680,
+        "valid": 451,
+        "test": 1072
+       }
+      }
+     },
+     "cross_source_prefix_duplicates": {
+      "status": "PASS",
+      "counts": {
+       "suffixes_with_multiple_prefixes": 0,
+       "of_which_in_multiple_partitions": 0
+      }
+     },
+     "conflicting_annotations": {
+      "status": "PASS",
+      "counts": {
+       "conflicting_keys": 0,
+       "keys_spanning_partitions": 0,
+       "keys_touching_valid_or_test": 0,
+       "keys_train_only": 0
+      }
+     }
+    }
+   },
+   "group_straddle": {
+    "rows": 11058,
+    "groups": 10706,
+    "train": 6582,
+    "valid": 824,
+    "test": 3300,
+    "groups_in_more_than_one_partition": 0,
+    "grouping": {
+     "near_pairs_merged": 19,
+     "groups_size_gt1": 275,
+     "largest_group_rows": 13
+    }
+   },
+   "event_type_sizes": {
+    "train": 6821,
+    "valid": 853,
+    "test": 3332
+   }
+  }
+ },
+ "residual_risks": [
+  "NER and RE news-domain rows carry no article ids: they cannot be linked to the joint article partition. Their v3 splits are unchanged and an NER/RE test sentence may come from an article that is a relevance/event/evidence TRAIN article.",
+  "Incident grouping is a heuristic (type|subtype|geonames id|published date; resolved location AND known date only). Events without a resolved location/date are not linked; the same real-world incident reported with a different date, place gazetteer id or subtype is not grouped.",
+  "The random joint split has NO temporal or source control: the same sources, authors and boilerplate appear in train and test. Source/temporal hold-outs (H1-H3) are the only out-of-distribution estimates, and they are confounded (see HOLDOUT_EXPERIMENTS.md).",
+  "Near-duplicate detection uses 5-word shingles with Jaccard >= 0.8; paraphrased / translated copies (e.g. a Bengali story and its English rewrite) are not detected.",
+  "Public evidence documents (FEVER / HotpotQA / Re-DocRED) have no original-partition tags; sentence-level overlap is controlled (group + filter policy), but topical overlap between documents is not.",
+  "Labels are silver (LLM teacher) for relevance / event type / evidence: shared teacher errors affect train and test alike.",
+  "Dropped evidence rows (filter policy) slightly change the evidence test distribution; counts are reported.",
+  "The teacher's Pass-1 article set is itself a filtered sample (prefilter survivors), so results do not describe the raw news stream."
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "task": "evidence",
+ "backend": "fp32",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "f1": 0.6781,
+  "precision": 0.5801,
+  "recall": 0.8161,
+  "roc_auc": 0.8972,
+  "n": 3000
+ },
+ "runtime": {
+  "seconds": 184.7,
+  "n": 3000,
+  "params": 278045186
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": 3000
+}

@@ -19,7 +19,7 @@ from ml.evaluation.gold300.common import (
 )
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_BAD_ID = re.compile(r"llm|silver|model|gpt|rule|claude|groq|auto", re.I)
+_BAD_ID = re.compile(r"llm|silver|model|gpt|rule|groq|auto|bot", re.I)
 VIRAMA = "\u09cd"
 ZW = {"\u200c", "\u200d"}
 

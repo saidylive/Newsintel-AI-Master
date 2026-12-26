@@ -1,0 +1,23 @@
+{
+ "task": "event_type",
+ "backend": "int8",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "macro_f1": 0.8773,
+  "per_label_f1": {
+   "accident": 0.8930041152263375,
+   "disaster": 0.8247422680412371,
+   "crime": 0.9141347424042272
+  },
+  "is_event_f1": 0.9267,
+  "n": 1119
+ },
+ "runtime": {
+  "seconds": 54.5,
+  "n": 1119,
+  "params": null
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": null
+}

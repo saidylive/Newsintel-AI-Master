@@ -1,0 +1,920 @@
+{
+  "schema": "gold300-decisions-0.1",
+  "status": "NEEDS OWNER APPROVAL (no decision has been taken)",
+  "academic_guidelines_in_repository": false,
+  "groups": {
+    "A": "Sampling quotas, English share, empty accepted × non_target cell",
+    "B": "Schema fields (subtype, vehicle, crop name, counts, dates, location, entities, relations, events)",
+    "C": "Agreement gates",
+    "D": "Annotator qualification, ethics/IRB, licence for showing text, hosting",
+    "E": "Frozen scorer",
+    "F": "Evaluation protocol",
+    "G": "Independent Bengali news NER subset and evaluator-review procedure"
+  },
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "group": "A",
+      "title": "Accept 270 instead of 300, or fill the empty accepted × non_target cell",
+      "context": "By construction of the prefilter every kept article carries a keyword/embedding type, so rule_accepted × non_target has 0 eligible articles: 0/30 slots (5 pilot + 25 test). Selected 270 (45 pilot + 225 test). Non-events inside the accepted pool will appear in the target cells (teacher no-event rate on the labelled subset 34.1%, HISTORICAL) and annotators decide `event_present`.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Accept 270 (45 + 225); non-events in accepted target cells are captured by annotators' event_present=false"
+        },
+        {
+          "key": "b",
+          "label": "Reallocate the 30 slots to rule_rejected × non_target"
+        },
+        {
+          "key": "c",
+          "label": "Reallocate the 30 slots to the accepted target cells (accident/disaster/crime)"
+        },
+        {
+          "key": "d",
+          "label": "Redefine the accepted non-target cell as 'accepted articles the annotators judge no-event' and oversample accepted target cells accordingly (requires a two-phase design)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Total stays 270. The detection false-positive rate on prefilter-accepted articles is estimated only from annotator no-event rates, with no dedicated stratum; document it as a limitation.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.1 / D1"
+    },
+    {
+      "id": "DEC-02",
+      "group": "A",
+      "title": "English share of the gold set",
+      "context": "Target ≥30% English per cell (PROPOSED) is not met: English = 48/270 = 17.8% (pilot 10/45, test 38/225). All 1,842 English prefilter-kept articles are already in teacher/training tables, so the rule-accepted pool has 0 eligible English articles; English comes only from the rejected near-miss pool (eligible 10/22/26/13 for accident/disaster/crime/crop_report; accident test got 6 of 8).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Accept 17.8%, report English as exploratory (rejected-pool near-misses only)"
+        },
+        {
+          "key": "b",
+          "label": "Widen the near-miss margin 0.10 → larger (more English candidates, weaker 'near-miss' meaning)"
+        },
+        {
+          "key": "c",
+          "label": "Collect fresh English articles outside the corpus (the only way to get clean rule-accepted English test data)"
+        },
+        {
+          "key": "d",
+          "label": "Drop the English claim from the manuscript"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "English metrics are labelled exploratory with explicit population caveats; a fresh English sample remains a separate future item (owner action, needs sources + licences).",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.2 / D2"
+    },
+    {
+      "id": "DEC-03",
+      "group": "A",
+      "title": "Confirm PROPOSED sampling parameters",
+      "context": "Near-miss margin 0.10 below the language threshold (0.60 en / 0.72 bn); eligibility 50–1,000 words; 5-word Jaccard ≥0.8 near-duplicate and 3-word Jaccard ≥0.4 incident-sibling proxy against training bodies; English target 30%; equal per-cell quotas (pilot 5/cell, test 25/cell).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Confirm all as is"
+        },
+        {
+          "key": "b",
+          "label": "Change specific values (state which)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Selection stays reproducible with the recorded seed 20260101; any change requires re-running pool+sampling (≈7 min) and a new selection hash.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.6 / D6"
+    },
+    {
+      "id": "DEC-04",
+      "group": "A",
+      "title": "Incident-sibling leakage: obtain the incident table",
+      "context": "`11_incidents_*.parquet` was not in the intake, so incident membership of training articles is unknown; only text-similarity siblings (7 candidates removed) are caught. Same-incident articles with different wording can remain in the gold set.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Provide the incident table and re-run the exclusion before annotation starts"
+        },
+        {
+          "key": "b",
+          "label": "Proceed with the text-similarity proxy and state the residual risk"
+        },
+        {
+          "key": "c",
+          "label": "Annotators flag 'same incident as another article' in notes; post-hoc exclusion"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Removes the main residual overlap path before any annotator time is spent; if not available choose (b) and never claim leakage-free evaluation.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §3 residual risks"
+    },
+    {
+      "id": "DEC-05",
+      "group": "A",
+      "title": "Pilot/test split and fate of pilot articles",
+      "context": "Pilot 45 and test 225 are disjoint by article and incident group. Proposed: pilot articles are excluded from all reported test metrics; if the agreement gate fails the pilot is re-drawn with a new seed and never from the test set.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep 45/225, pilot excluded from test metrics, re-draw on gate failure"
+        },
+        {
+          "key": "b",
+          "label": "Use pilot articles in the final evaluation after guideline freeze"
+        },
+        {
+          "key": "c",
+          "label": "Different split sizes (state)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Keeps pilot annotations separate from the final benchmark as required; final gold n = 225 (<300).",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §5"
+    },
+    {
+      "id": "DEC-06",
+      "group": "A",
+      "title": "crop_report in headline pass or extension track",
+      "context": "The deployed event classifier has 3 labels (accident/disaster/crime); crop_report is not supported. The crop cells (10 pilot + 50 test selected) are an extension track and excluded from the headline by `gold300.evaluate`.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Extension track (annotated, scored separately)"
+        },
+        {
+          "key": "b",
+          "label": "Headline (needs a 4-label classifier)"
+        },
+        {
+          "key": "c",
+          "label": "Do not annotate crop_report"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Headline = accident/disaster/crime/non_target cells (35 pilot + 175 test); crop results reported separately.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #16"
+    },
+    {
+      "id": "DEC-07",
+      "group": "B",
+      "title": "Subtype field and inventory",
+      "context": "Gold-300 v0.1 has no subtype field. The teacher schema has accident {road, rail, industrial, marine, air, other}, disaster {flood, cyclone, earthquake, fire, landslide, storm, tsunami, drought, other}, crime {murder, rape, robbery, assault, kidnapping, arrest, drug_bust, theft, other}; the evaluator scores `crime_subtype` and `disaster_subtype` as headline fields. Interim addendum §C: CRIME_TYPE/DISASTER_TYPE spans + `SUBTYPE:` note.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Add a `subtypes` field with the teacher enums (needs schema + export/validate/evaluate code change)"
+        },
+        {
+          "key": "b",
+          "label": "Use the academic inventory (needs the owner's guideline passage)"
+        },
+        {
+          "key": "c",
+          "label": "Keep spans + `SUBTYPE:` note only; do not score subtypes"
+        },
+        {
+          "key": "d",
+          "label": "Both: teacher enums now, academic mapping later"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Enables scoring of crime_subtype/disaster_subtype against gold; requires a code change that this package deliberately did not make; the mapping road_accident→accident, fire_disaster→disaster in the older taxonomy doc stays PROPOSED.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #2,#3; ADDENDUM §C"
+    },
+    {
+      "id": "DEC-08",
+      "group": "B",
+      "title": "Vehicle field",
+      "context": "`vehicles_involved` is a headline evaluator field (canonical vocabulary) but Gold-300 has only VEHICLE entity spans, no field.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Add `vehicles` (list of canonical vocabulary values) to the schema"
+        },
+        {
+          "key": "b",
+          "label": "Derive from VEHICLE spans with a canonicalisation map (to be written and approved)"
+        },
+        {
+          "key": "c",
+          "label": "Do not score vehicles against gold"
+        }
+      ],
+      "recommended": "b",
+      "consequence_of_recommended": "No schema change; needs an approved canonical vocabulary mapping; scored vehicles inherit span-annotation noise.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #10"
+    },
+    {
+      "id": "DEC-09",
+      "group": "B",
+      "title": "Crop name, yield, area, season fields",
+      "context": "Only CROP spans exist for the crop track; `crop_name`, `yield_value`/unit are evaluator headline fields; area, season, production_year have no gold field.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Add `crop_name`, `yield_value`, `yield_unit` (extension track only)"
+        },
+        {
+          "key": "b",
+          "label": "Spans only; no crop fields scored"
+        },
+        {
+          "key": "c",
+          "label": "Full crop schema incl. area/season/production year"
+        }
+      ],
+      "recommended": "b",
+      "consequence_of_recommended": "Crop track limited to span-level evidence; crop field metrics reported as NOT EVALUATED against gold.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #12"
+    },
+    {
+      "id": "DEC-10",
+      "group": "B",
+      "title": "Count semantics and scope",
+      "context": "Cumulative vs per-event counts, lower bounds ('at least N'), missing/presumed dead, injured-later-died, children/ethnic groups, `affected_count` merging displaced/stranded (PROPOSED merge; teacher keeps `displaced_count`). missing/displaced/victim/suspect/arrested counts are not annotated (PROPOSED scope cut). Addendum §B proposes: lower bound → N + note LOWER_BOUND, vague counts → null + VAGUE_COUNT.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep addendum §B rules and the scope cut (death, injury, affected only)"
+        },
+        {
+          "key": "b",
+          "label": "Add missing/displaced/victim/suspect/arrested counts"
+        },
+        {
+          "key": "c",
+          "label": "Use the owner's count semantics (needs guideline passage)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Death/injury/affected remain comparable with the evaluator; the other count types stay non-scored.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #4,#6,#7; ADDENDUM §B"
+    },
+    {
+      "id": "DEC-11",
+      "group": "B",
+      "title": "Dates: annotate, resolve, score?",
+      "context": "`event_date` is collected as ISO but the evaluator does not score dates (no comparable silver date; no date normaliser). Resolution of relative dates and publication-date fallback unspecified (v0.1: resolve only if the article date is in the text, else null).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Annotate `event_date` but do not score; report as descriptive"
+        },
+        {
+          "key": "b",
+          "label": "Build a date normaliser + scoring rule first, then score"
+        },
+        {
+          "key": "c",
+          "label": "Drop `event_date` from annotation"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "No date claims in the paper; no extra annotation burden removed.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #6,#9"
+    },
+    {
+      "id": "DEC-12",
+      "group": "B",
+      "title": "Location granularity, multiple sites, scoring unit",
+      "context": "Gold `location` is one verbatim string; the evaluator matches at district level through geo resolution, `gold300.evaluate` uses normalised string equality. Multi-site and dateline-vs-event-site cases are unspecified.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep one verbatim event-site string; add `district` (normalised) as a second field for scoring"
+        },
+        {
+          "key": "b",
+          "label": "Keep one verbatim string only"
+        },
+        {
+          "key": "c",
+          "label": "Allow multiple locations (list)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Scoring on district avoids string-variant noise; requires a schema/code change and gazetteer-based normalisation (not performed).",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #8,#5"
+    },
+    {
+      "id": "DEC-13",
+      "group": "B",
+      "title": "Entity annotation rules (titles, nesting, anaphora, transliteration, Bengali suffixes)",
+      "context": "The 11-type ontology exists (PERSON ORG LOCATION DATE NUMBER QUANTITY VEHICLE CROP DISASTER_TYPE CRIME_TYPE FACILITY); there is no WEAPON type. Rules on titles/honorifics, nested mentions, pronouns, transliteration variants and suffixes are PROPOSED (GUIDELINES §6; bn NER guideline).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Adopt the PROPOSED rules (flat spans, no titles, suffix stays on the token, no pronouns)"
+        },
+        {
+          "key": "b",
+          "label": "Adopt the owner's academic rules"
+        },
+        {
+          "key": "c",
+          "label": "Add WEAPON as a 12th type (ontology change, retraining)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Entity annotation is consistent between Gold-300 and the Bengali NER subset; WEAPON stays unannotated.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #11,#14; guideline decision 8"
+    },
+    {
+      "id": "DEC-14",
+      "group": "B",
+      "title": "Relation scope",
+      "context": "19 relation labels; only 8 are scored by the evaluator (OCCURRED_IN, INVOLVES_VEHICLE, HAS_CRIME_TYPE, HAS_DISASTER_TYPE, HAS_CROP, HAS_DEATH/INJURY/AFFECTED_COUNT); 11 have no evaluator counterpart. Proposed: intra-sentence only, direction per label; NO_RELATION implicit.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Annotate only the 8 evaluator-comparable relations, intra-sentence"
+        },
+        {
+          "key": "b",
+          "label": "Annotate all 18 labels intra-sentence"
+        },
+        {
+          "key": "c",
+          "label": "Include cross-sentence relations"
+        },
+        {
+          "key": "d",
+          "label": "No relation annotation in Gold-300"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Halves relation annotation time; the other 11 relation labels remain NOT EVALUATED against gold.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #15; guideline decision 9"
+    },
+    {
+      "id": "DEC-15",
+      "group": "B",
+      "title": "Multi-event articles",
+      "context": "v0.1 has one record per article (main event); the extraction schema has 0..n events. Addendum §A: counts/location/date for the main event (headline event, else first); others in `notes` as OTHER_EVENT.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Main event only + OTHER_EVENT notes"
+        },
+        {
+          "key": "b",
+          "label": "Annotate every event as a separate record (schema change)"
+        },
+        {
+          "key": "c",
+          "label": "Exclude multi-event articles from the benchmark"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Per-field metrics evaluate the main event; multi-event handling by the model is not measured.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #16; ADDENDUM §A"
+    },
+    {
+      "id": "DEC-16",
+      "group": "B",
+      "title": "What counts as a reportable event; fire/explosion mapping; syndicated and retrospective articles",
+      "context": "Follow-ups, forecasts, retrospectives, protest/political violence, negligence; fire/explosion → disaster (PROPOSED, accident+disaster only if both aspects are reported); duplicates/syndicated copies annotated independently with SEEN_BEFORE; events outside Bangladesh annotated with NON_BD.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep GUIDELINES §2–3 and addendum §D–E as PROPOSED"
+        },
+        {
+          "key": "b",
+          "label": "Replace with the owner's definition (needs guideline passage)"
+        }
+      ],
+      "recommended": "b",
+      "consequence_of_recommended": "Event_present labels are only as valid as the definition; (a) is usable for a pilot but must be frozen before the test.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "guideline decisions 1, 2, 11"
+    },
+    {
+      "id": "DEC-17",
+      "group": "B",
+      "title": "Evidence unit",
+      "context": "Sentence vs minimal span, multi-sentence evidence, title as evidence; terminal-punctuation convention is PROPOSED.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Sentence-level spans including terminal punctuation"
+        },
+        {
+          "key": "b",
+          "label": "Minimal spans"
+        },
+        {
+          "key": "c",
+          "label": "Owner's definition"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Compatible with the sentence-level evidence_selection model.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION #13; guideline decision 7"
+    },
+    {
+      "id": "DEC-18",
+      "group": "C",
+      "title": "Agreement gate for the Gold-300 pilot",
+      "context": "PROPOSED: Cohen's κ ≥ 0.70 on `event_present` and Krippendorff α ≥ 0.667 on `event_types` (n = 45, bootstrap CIs; wide). Failing → revise guidelines and re-annotate a fresh pilot sample (new seed).",
+      "options": [
+        {
+          "key": "a",
+          "label": "κ ≥ 0.70 / α ≥ 0.667 as proposed"
+        },
+        {
+          "key": "b",
+          "label": "Stricter (κ ≥ 0.80)"
+        },
+        {
+          "key": "c",
+          "label": "Report only; no hard gate"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Pilot is a sanity check, not a certification; a failed gate costs a re-draw.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §5; guideline decision 13"
+    },
+    {
+      "id": "DEC-19",
+      "group": "C",
+      "title": "Agreement reporting and gate for the test set",
+      "context": "Report κ/α and span F1 before adjudication; no pass/fail threshold defined for test; adjudication by a third annotator.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Report only, with CIs; disagreements adjudicated by a third annotator"
+        },
+        {
+          "key": "b",
+          "label": "Set a minimum κ for the test and re-annotate below it"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Avoids re-annotating after seeing test disagreements (which would be a form of tuning).",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §5"
+    },
+    {
+      "id": "DEC-20",
+      "group": "C",
+      "title": "Agreement gate for the Bengali NER subset",
+      "context": "Entity-level exact F1 and token κ between two annotators (script provided). No threshold defined.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Gate on a pilot of 30 sentences: entity F1 ≥ 0.80 and token κ(type) ≥ 0.80, otherwise revise guideline"
+        },
+        {
+          "key": "b",
+          "label": "Report only"
+        },
+        {
+          "key": "c",
+          "label": "Other thresholds (state)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Needs 30 of the 300 sentences as a pilot and a replacement draw; protects the guideline from drifting during the main run.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "new in v0.4"
+    },
+    {
+      "id": "DEC-21",
+      "group": "C",
+      "title": "Evaluator-validation gate",
+      "context": "Protocol §4.4 pre-set action level: 6-class κ < 0.6 → revise guideline and re-review disagreements before quoting evaluator metrics; per-rule acceptance requires Wilson lower bound ≥ 0.8.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep as pre-registered"
+        },
+        {
+          "key": "b",
+          "label": "Change thresholds (state)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "The pre-registered rule stays unchanged; any change after seeing data would be flagged.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "08 §4–5"
+    },
+    {
+      "id": "DEC-22",
+      "group": "D",
+      "title": "Annotator qualification, training, number",
+      "context": "PROPOSED default: 2 independent annotators per article + a third adjudicator (independent of both). Needs Bengali fluency; no qualification test defined; guideline training session not specified.",
+      "options": [
+        {
+          "key": "a",
+          "label": "2 + adjudicator, native-level Bengali, a 10-item qualification test on SYNTHETIC items, one training session"
+        },
+        {
+          "key": "b",
+          "label": "3 annotators per article with majority vote"
+        },
+        {
+          "key": "c",
+          "label": "Owner's protocol"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Effort ≈ 55–92 person-hours for Gold-300 (ESTIMATE, UNMEASURED); NER subset ≈ 5–10 h per annotator (ESTIMATE).",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §7; guideline decision 12"
+    },
+    {
+      "id": "DEC-23",
+      "group": "D",
+      "title": "Ethics / IRB sign-off and wellbeing policy",
+      "context": "Articles cover killings, sexual violence, child victims, mass-casualty disasters. Content warning, skip option (`SKIPPED_DISTRESS`), breaks, no copying of text; compensation unspecified; ethics-board requirement is the owner's.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Obtain ethics/IRB (or documented exemption) before annotation starts; adopt addendum §G"
+        },
+        {
+          "key": "b",
+          "label": "Proceed under institutional policy without a separate review (state basis)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Blocks starting annotation until a document exists; nothing was started.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.4, §9; guideline decision 14"
+    },
+    {
+      "id": "DEC-24",
+      "group": "D",
+      "title": "Licence check for showing article text to annotators/reviewers",
+      "context": "Sources: bdnews24, prothomalo, bdpratidin (+ thedailystar, thefinancialexpress for English). Licence status for showing text to external people (annotators, evaluator reviewers) is unverified. Released artifacts contain ids/hashes only.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Verify terms per source before sharing any text; use only in-house annotators until verified"
+        },
+        {
+          "key": "b",
+          "label": "Obtain written permission from the outlets"
+        },
+        {
+          "key": "c",
+          "label": "Show sentence-level text only (shorter excerpts)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Reviewer/annotator files stay private; external recruitment is blocked until verified.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.4; guideline decision 15"
+    },
+    {
+      "id": "DEC-25",
+      "group": "D",
+      "title": "Hosting and access control of private exports",
+      "context": "Private exports, keys and reviewer files hold article text. Where they are hosted and who may open them is unspecified.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Access-controlled private storage with an access log; annotators get only their own file"
+        },
+        {
+          "key": "b",
+          "label": "Annotation platform with per-user views (Label Studio config exists; no result→JSONL converter)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Simple; no platform dependency; keeps annotator files physically separate from keys and adjudication.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.4"
+    },
+    {
+      "id": "DEC-26",
+      "group": "E",
+      "title": "Which scorer is the frozen one",
+      "context": "`gold300.evaluate` (event type, counts, location string match, evidence spans) vs `e2e_v2` strict/relaxed with geo resolution. Numbers from the two are not comparable. e2e headline fields crime_subtype, disaster_subtype, vehicles_involved, crop_name, yield_value cannot be scored against Gold-300 v0.1.",
+      "options": [
+        {
+          "key": "a",
+          "label": "`gold300.evaluate` frozen for the gold evaluation; e2e_v2 reported only against silver"
+        },
+        {
+          "key": "b",
+          "label": "e2e_v2 (needs the schema extensions in group B)"
+        },
+        {
+          "key": "c",
+          "label": "Both, reported separately and never compared"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Clean separation between silver-agreement metrics and human-gold metrics; subtype/vehicle/crop fields not scored against gold unless group B is approved.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §8.5; guideline decision 17"
+    },
+    {
+      "id": "DEC-27",
+      "group": "E",
+      "title": "Frozen scorer: location matching convention",
+      "context": "String equality vs district-level geo match.",
+      "options": [
+        {
+          "key": "a",
+          "label": "District-level normalised match (needs the group-B location field)"
+        },
+        {
+          "key": "b",
+          "label": "String equality"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Reduces spelling noise; requires the gazetteer step documented before the test opens.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "SCHEMA_RECONCILIATION tooling consequences"
+    },
+    {
+      "id": "DEC-28",
+      "group": "F",
+      "title": "What is frozen before the test set opens",
+      "context": "Models, thresholds, evaluator, commit/bundle hashes, scorer version must be frozen before any gold test article is scored; `evaluate` runs once per frozen system, re-runs are reported as such.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Freeze list + SHA-256 written to a signed manifest before unblinding"
+        },
+        {
+          "key": "b",
+          "label": "Freeze only model checkpoints"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Prevents tuning on test; makes the final result auditable.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §5.6"
+    },
+    {
+      "id": "DEC-29",
+      "group": "F",
+      "title": "Reporting protocol and permitted claims",
+      "context": "Per-language and per-source metrics with CIs; Horvitz–Thompson weights for population statements; unweighted for per-stratum; no claim of 'leakage-free evaluation' (residual risks listed); silver, public-benchmark, rule-derived and human gold reported in separate columns.",
+      "options": [
+        {
+          "key": "a",
+          "label": "As stated"
+        },
+        {
+          "key": "b",
+          "label": "Weaker: report unweighted only"
+        },
+        {
+          "key": "c",
+          "label": "Add a source-independent holdout (needs additional data)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Manuscript statements link to artifacts; the gold result will be n ≤ 225 with wide CIs for rare strata.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §2.4"
+    },
+    {
+      "id": "DEC-30",
+      "group": "F",
+      "title": "Use of gold test results after the first run",
+      "context": "If results are poor, may the guideline or models be changed and re-scored on the same test? Proposed: no; a new test draw would be needed.",
+      "options": [
+        {
+          "key": "a",
+          "label": "No re-scoring after changes; new draw required"
+        },
+        {
+          "key": "b",
+          "label": "Allow with explicit 'tuned on test' labelling"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Protects the independence of the benchmark.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "15 §5.6"
+    },
+    {
+      "id": "DEC-31",
+      "group": "G",
+      "title": "Bengali NER subset: show sentence only or the whole article",
+      "context": "The 300-sentence export contains the sentence only (tokens). Context (the article) could resolve ORG/FACILITY/LOCATION ambiguity but raises licence exposure and annotation time.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Sentence only"
+        },
+        {
+          "key": "b",
+          "label": "Sentence + the article (private link)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Faster, lower licence exposure; some ambiguity flagged with `GUIDE?` and measured in agreement.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "new in v0.4"
+    },
+    {
+      "id": "DEC-32",
+      "group": "G",
+      "title": "Bengali NER subset: strata and quotas",
+      "context": "Sampled 50 per cell for 3 sources × (weak-dictionary hit / no hit) = 300 sentences; equal per source although the corpus is not (bdnews24 384k, prothomalo 181k, bdpratidin 90k eligible); one sentence per article; 8–60 tokens; seed 20260401.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Accept (equal quotas; weights available in the private key)"
+        },
+        {
+          "key": "b",
+          "label": "Proportional to the corpus"
+        },
+        {
+          "key": "c",
+          "label": "Change the dictionary-hit share"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Dictionary-hit sentences make up 50% of the subset (only 4.0% of qualifying frame sentences are dict-hit: 7,064 of 177,657), so unweighted results over-represent domain terms; use weights for corpus statements.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "new in v0.4"
+    },
+    {
+      "id": "DEC-33",
+      "group": "G",
+      "title": "Bengali NER: name boundaries for places and facilities",
+      "context": "Whether words such as জেলা/উপজেলা/বিভাগ/সিটি করপোরেশন belong to LOCATION spans; whether named highways with hyphens (ঢাকা-চট্টগ্রাম মহাসড়ক) are one FACILITY span including the hyphen token.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Not part of LOCATION; named road = one FACILITY span incl. hyphen (as in the guideline)"
+        },
+        {
+          "key": "b",
+          "label": "Include administrative-unit words in the span"
+        },
+        {
+          "key": "c",
+          "label": "Annotate the two end places as LOCATION and the road word as O"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Matches the draft guideline; the previous silver/weak data follow a different convention (single-token, no unit words), so metrics against model outputs trained on them will measure the convention gap too.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "guideline §4, §6"
+    },
+    {
+      "id": "DEC-34",
+      "group": "G",
+      "title": "Bengali NER: NUMBER vs QUANTITY, ages, titles, ORG for police/RAB, nesting",
+      "context": "PROPOSED: NUMBER = bare numeral/number word (incl. classifier-attached ৩৫টি, ages in parentheses); QUANTITY = number + separate unit/currency (২ লাখ টাকা, ৩৫ বছর); titles excluded from PERSON; generic institution words (পুলিশ, র‍্যাব) = ORG; flat non-nested spans. The model README calls NUMBER/QUANTITY a known fuzzy boundary.",
+      "options": [
+        {
+          "key": "a",
+          "label": "Adopt as drafted"
+        },
+        {
+          "key": "b",
+          "label": "Change specific rules (state)"
+        },
+        {
+          "key": "c",
+          "label": "Owner's guideline"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Fixes conventions before the pilot; agreement per type is reported so weak rules show up.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "guideline §4, §6; model README"
+    },
+    {
+      "id": "DEC-35",
+      "group": "G",
+      "title": "Evaluator-validation review: reviewer recruitment and the 100-case set",
+      "context": "Two bilingual reviewers + a third adjudicator are needed; the same 100 cases and private key from v0.3 are used (no resampling). Reviewer files carry article excerpts (licence, group D).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Two reviewers + third adjudicator from the in-house team, none the author of the evaluator or silver prompts"
+        },
+        {
+          "key": "b",
+          "label": "External reviewers after licence clearance"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "Starts as soon as two eligible people exist; no external text sharing.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "08 §4"
+    },
+    {
+      "id": "DEC-36",
+      "group": "G",
+      "title": "Source-independent / temporal holdout for the Bengali NER subset",
+      "context": "The subset samples the same three outlets as training; it is not a source-independent holdout. A source-independent test needs an outlet not in training (none exists in the corpus with Bengali volume: thedailystar/financialexpress/newagebd are English).",
+      "options": [
+        {
+          "key": "a",
+          "label": "Keep the three-outlet subset; add a later temporal holdout from the same outlets (post-dated articles) if available"
+        },
+        {
+          "key": "b",
+          "label": "Collect a fresh Bengali outlet (owner action, licence)"
+        }
+      ],
+      "recommended": "a",
+      "consequence_of_recommended": "The subset is reported as 'independent of the training articles', not 'source-independent'.",
+      "status": "NEEDS OWNER APPROVAL",
+      "approved": null,
+      "approved_option": null,
+      "covers": "new in v0.4"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "task": "event_type",
+ "backend": "fp32",
+ "test_set": "original (published lineage-A test split)",
+ "metrics": {
+  "macro_f1": 0.8841,
+  "per_label_f1": {
+   "accident": 0.9016393442622951,
+   "disaster": 0.831081081081081,
+   "crime": 0.919631093544137
+  },
+  "is_event_f1": 0.9296,
+  "n": 1119
+ },
+ "runtime": {
+  "seconds": 99.7,
+  "n": 1119,
+  "params": 278045955
+ },
+ "threads": 4,
+ "limit": null,
+ "subsample": null
+}
