@@ -38,8 +38,8 @@ if problems:
 sha = lambda b: hashlib.sha256(b).hexdigest()
 man = {"package": "NewsIntel_Preprint_Validation_v0.4", "generated_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
        "repo": "https://github.com/saidylive/Newsintel-AI-Master", "base_commit_head": sh("rev-parse", "HEAD")[0], "branch": sh("branch", "--show-current")[0],
-       "audited_code_base_commit": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3",
-       "note": "v0.4 files were uncommitted when packaged; sha256 pins content. No article text, credentials, model weights, split files with text, keys or annotator exports are included. Bengali characters appear only in the synthetic examples of the annotation guideline.",
+       "audited_code_base_commit": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3", "code_commit": __import__("os").environ.get("CODE_COMMIT", "UNSET"),
+       "note": "code_commit is the commit containing the v0.4 code, reports and manifests; the pinned Colab notebook is committed on top of it. sha256 pins content. No article text, credentials, model weights, split files with text, keys or annotator exports are included. Bengali characters appear only in the synthetic examples of the annotation guideline.",
        "report_files": [{"path": str(p.relative_to(pk)), "bytes": p.stat().st_size, "sha256": sha(p.read_bytes())} for p in cand],
        "code_files": [{"path": r, "bytes": (root / r).stat().st_size, "sha256": sha((root / r).read_bytes())} for r in code],
        "not_included": ["model weights/checkpoints", "article text and private split files", "llm_calls.jsonl", "evaluator review key, reviewer files, Gold-300 keys and annotator exports", "Bengali NER annotator export and key", "Colab share files (pending)", "v0.2/v0.3 packages (separate zips)"],

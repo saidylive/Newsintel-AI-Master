@@ -1,11 +1,12 @@
 {
   "package": "NewsIntel_Preprint_Validation_v0.4",
-  "generated_utc": "2026-12-26T06:54:28Z",
+  "generated_utc": "2026-12-26T06:55:14Z",
   "repo": "https://github.com/saidylive/Newsintel-AI-Master",
-  "base_commit_head": "005c664b56a8f129b6e555f9123585042436b2ee",
+  "base_commit_head": "56e13f0ab1b6ac1c22b4af93863968311a5e8f11",
   "branch": "preprint-validation-leakage-remediation",
   "audited_code_base_commit": "a34edb49dbd99d6f91d325ebfeccdb3842ba87f3",
-  "note": "v0.4 files were uncommitted when packaged; sha256 pins content. No article text, credentials, model weights, split files with text, keys or annotator exports are included. Bengali characters appear only in the synthetic examples of the annotation guideline.",
+  "code_commit": "56e13f0ab1b6ac1c22b4af93863968311a5e8f11",
+  "note": "code_commit is the commit containing the v0.4 code, reports and manifests; the pinned Colab notebook is committed on top of it. sha256 pins content. No article text, credentials, model weights, split files with text, keys or annotator exports are included. Bengali characters appear only in the synthetic examples of the annotation guideline.",
   "report_files": [
     {
       "path": "00_EXECUTIVE_SUMMARY.md",
@@ -36,6 +37,11 @@
       "path": "CLAIM_EVIDENCE_MATRIX.md",
       "bytes": 10397,
       "sha256": "70220fc65a1dd733b22b70218c349d00027cb003d1d693094723f3992a76d9f3"
+    },
+    {
+      "path": "COMMIT_PIN.md",
+      "bytes": 612,
+      "sha256": "145fe02b26fb63d0349136746f21b617b1367a83b20ca37ac2cc47104c022820"
     },
     {
       "path": "FP32_VS_INT8_REPORT.md",
@@ -104,8 +110,8 @@
     },
     {
       "path": "_build/build_package.py",
-      "bytes": 4971,
-      "sha256": "3b592c374f79229e03c8776bda487b93d2f3cc421625aad8fb224019a095e5d1"
+      "bytes": 5125,
+      "sha256": "88a7e0480fd4f8d8ffb8dcaa01f31ca5f1033ac5f50deaa8a4cb202e44c359b9"
     },
     {
       "path": "bn_ner_gold/ANNOTATION_GUIDELINES_bn_ner.md",
@@ -285,7 +291,7 @@
     {
       "path": "notebooks/retrain_v4_joint_colab.ipynb",
       "bytes": 16223,
-      "sha256": "a20c6712209e72b402dff65a4e0ef9188c9ec6fe3e5cce31424f2f1d22b6e386"
+      "sha256": "f18e8a2aa73c734f29507804fd4a64b6de5ea748bbd41bae17b58d421407d1ee"
     }
   ],
   "code_files": [
